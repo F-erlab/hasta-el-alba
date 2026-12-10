@@ -70,6 +70,11 @@ textarea{width:100%;height:84px;border-radius:12px;background:#081013;color:var(
 .aj b{color:var(--tenue)}.aj[aria-pressed=true] b{color:var(--verde)}
 #menu{justify-content:space-between}
 #menu .caja{margin:0 auto}
+.tope{position:sticky;top:calc(-20px - env(safe-area-inset-top));z-index:3;margin:calc(-20px - env(safe-area-inset-top)) -18px 2px;padding:calc(14px + env(safe-area-inset-top)) 18px 12px;background:linear-gradient(#081013 82%,#08101300);display:flex;align-items:center;gap:12px}
+.caja:has(>.tope){margin-top:0}
+.tope h2{font-size:27px;flex:1;min-width:0}
+.atras{flex:none;min-height:46px;padding:0 14px 0 10px;border-radius:12px;background:var(--panel2);font:700 18px var(--ti)}
+.tope .mon{display:flex;align-items:center;gap:5px;font-size:17px}.tope .mon canvas{width:22px;height:22px}
 .nota{font-size:13.5px;text-align:center}
 @media(max-height:520px){#menu{gap:16px}h1{font-size:54px}}
 </style>
@@ -618,29 +623,29 @@ function menu(){if(window.__recarga){location.reload();return}modo='menu';$('#av
   pant([h('div',{cl:'caja'},h('h1',{},'Hasta el alba'),h('p',{},'El farol está prendido y algo se mueve en el monte. Aguantá la noche.')),
    h('div',{cl:'caja'},...(leePartida()?[bt('Continuar partida',retomar,'pr'),bt('Partida nueva',prepara)]:[bt('Jugar',prepara,'pr')]),h('div',{cl:'dos'},bt('Mejoras',mejoras),bt('Bestiario',bestiario)),h('div',{cl:'dos'},bt('Guía',guia),bt('Habilidades',habilidades)),bt('Ajustes',ajustes),
     h('p',{cl:'nota'},D.part?[h('span',{cl:'mon'},D.mon+' monedas'),` · Mejor noche ${fmt(D.best)}`]:'Mové con un dedo. Las armas atacan solas.'))],{cl:'',id:'menu',crudo:1})}
-const cab=t=>h('div',{cl:'cab'},h('h2',{},t),h('span',{cl:'mon'},D.mon+' monedas'));
+const barra=(t,x)=>h('div',{cl:'tope'},h('button',{cl:'atras',on:menu},'‹ Volver'),h('h2',{},t),x||null);
+const cab=t=>{const c=document.createElement('canvas');c.width=c.height=60;c.getContext('2d').drawImage(IS.moneda,0,0,60,60);return barra(t,h('span',{cl:'mon','aria-label':D.mon+' monedas'},c,String(D.mon)))};
 function prepara(keep){const y0=keep&&$('.pant')?$('.pant').scrollTop:0;
-  pant([cab('¿Quién sale esta noche?'),...Object.keys(PERS).map(k=>{const p=PERS[k],t=D.pers.includes(k);
+  pant([cab('Nueva noche'),h('h3',{},'Personaje'),...Object.keys(PERS).map(k=>{const p=PERS[k],t=D.pers.includes(k);
     return h(t?'button':'div',{cl:'carta'+(D.p===k?' sel':''),...(t?{on(){D.p=k;guardar();prepara(1)}}:{})},cara(k),h('div',{},h('h3',{},`${p.n}, ${p.o.toLowerCase()}`),h('p',{},p.d)),!t&&h('button',{cl:'precio',disabled:D.mon<p.c,'aria-label':`Desbloquear a ${p.n} por ${p.c} monedas`,on(){D.mon-=p.c;D.pers.push(k);D.p=k;guardar();prepara(1)}},p.c))}),
    h('h3',{},'Lugar'),...ORDEN.map(cartaMapa),
    h('h3',{},'Dificultad'),h('div',{cl:'noches'},[0,1,2,3,4].map(i=>h('button',{cl:D.noche===i?'sel':'',disabled:i>D.max,'aria-label':'Noche '+(i+1),on(){D.noche=i;guardar();prepara(1)}},i+1))),
    h('p',{},D.noche?`Criaturas ${D.noche*35} % más duras, ${D.noche*30} % más monedas.`:D.max?'La noche original.':'Superá esta noche para abrir la siguiente.'),
-   bt('Salir al monte',empezar,'pr'),bt('Volver',menu)]);if(y0)$('.pant').scrollTop=y0}
+   bt('Salir al monte',empezar,'pr')]);if(y0)$('.pant').scrollTop=y0}
 function mejoras(){pant([cab('Mejoras'),h('p',{},'Quedan para siempre, en todas las partidas.'),...Object.keys(MEJ).map(k=>{const m=MEJ[k],l=mj(k),c=m.c*(l+1),x=l>=m.m;
-   return h('div',{cl:'carta'},h('div',{},h('h3',{},m.n,pips(l,m.m)),h('p',{},m.d)),h('button',{cl:'precio',disabled:x||D.mon<c,'aria-label':x?m.n+' al máximo':`Comprar ${m.n} por ${c} monedas`,on(){D.mon-=c;D.mej[k]=l+1;guardar();mejoras()}},x?'Máx.':c))}),bt('Volver',menu,'pr')])}
+   return h('div',{cl:'carta'},h('div',{},h('h3',{},m.n,pips(l,m.m)),h('p',{},m.d)),h('button',{cl:'precio',disabled:x||D.mon<c,'aria-label':x?m.n+' al máximo':`Comprar ${m.n} por ${c} monedas`,on(){D.mon-=c;D.mej[k]=l+1;guardar();mejoras()}},x?'Máx.':c))})])}
 function guia(){const L=(t,d)=>h('div',{cl:'carta',style:'min-height:0'},h('div',{},h('h3',{},t),h('p',{},d)));
-  pant([h('h2',{},'Guía'),L('Moverte','Arrastrá un dedo por la pantalla. En computadora, flechas o WASD. Las armas atacan solas.'),
+  pant([barra('Guía'),L('Moverte','Arrastrá un dedo por la pantalla. En computadora, flechas o WASD. Las armas atacan solas.'),
    L('Subir de nivel','Juntá las semillas que sueltan las criaturas. En cada nivel elegís una de tres cartas.'),
    L('Armas y objetos','Llevás hasta 4 de cada uno. Un arma en nivel 5 evoluciona si tenés su objeto. Todas están en Habilidades.'),
    L('Cántaros y cofres','Rompé los cántaros: dan mango, imán, petardo o monedas. Las criaturas que brillan en rojo sueltan cofres.'),
    L('Lugares','Cada lugar tiene sus criaturas y tres jefes. Vencé al segundo jefe para abrir el siguiente.'),
-   L('Pausa','Con el botón de arriba a la derecha, o Esc en computadora.'),bt('Volver',menu,'pr')])}
+   L('Pausa','Con el botón de arriba a la derecha, o Esc en computadora.')])}
 function habilidades(){const pip=(k,e)=>icono(k,e);
-  pant([h('h2',{},'Habilidades'),h('p',{},'Cada arma sube hasta nivel 5 y evoluciona si llevás su objeto.'),h('h3',{},'Armas'),
+  pant([barra('Habilidades'),h('p',{},'Cada arma sube hasta nivel 5 y evoluciona si llevás su objeto.'),h('h3',{},'Armas'),
    ...Object.keys(ARMAS).map(k=>{const w=ARMAS[k];return h('div',{cl:'carta'},pip(k),h('div',{},h('h3',{},w.n),h('p',{},w.d),h('small',{},`Con ${PASIVOS[w.pas].n} evoluciona a ${w.evo}: ${w.ed.charAt(0).toLowerCase()+w.ed.slice(1)}`)))}),
    h('h3',{},'Objetos'),
-   ...Object.keys(PASIVOS).map(k=>{const p=PASIVOS[k],w=Object.keys(ARMAS).find(a=>ARMAS[a].pas===k);return h('div',{cl:'carta'},pip(k),h('div',{},h('h3',{},p.n),h('p',{},p.d),w?h('small',{},'Hace evolucionar: '+ARMAS[w].n):null))}),
-   bt('Volver',menu,'pr')])}
+   ...Object.keys(PASIVOS).map(k=>{const p=PASIVOS[k],w=Object.keys(ARMAS).find(a=>ARMAS[a].pas===k);return h('div',{cl:'carta'},pip(k),h('div',{},h('h3',{},p.n),h('p',{},p.d),w?h('small',{},'Hace evolucionar: '+ARMAS[w].n):null))})])}
 function vistaMapa(id){const m=visual(MAPAS[id]),c=document.createElement('canvas');c.width=c.height=135;const g=c.getContext('2d');g.drawImage(m.sueloC,0,0,135,135,0,0,135,135);[[0,20,30],[2,72,12],[4,16,82],[1,80,76],[3,48,46]].forEach(([i,x,y])=>g.drawImage(m.decoC[i],x,y,40,40));const q=g.createRadialGradient(67,67,10,67,67,95);q.addColorStop(0,'#0000');q.addColorStop(1,'#061218cc');g.fillStyle=q;g.fillRect(0,0,135,135);return c}
 function cartaMapa(id){const m=MAPAS[id],ok=abierto(id),pv=MAPAS[ORDEN[ORDEN.indexOf(id)-1]],pr=D.prog[id]||0;
   return h(ok?'button':'div',{cl:'carta'+(D.mapa===id&&ok?' sel':''),...(ok?{on(){D.mapa=id;guardar();prepara(1)}}:{style:'opacity:.55'})},vistaMapa(id),h('div',{},h('h3',{},m.n),h('p',{},ok?m.d:`Vencé a ${NOM[pv.jefes[1][1]]} en ${pv.n} para abrirlo.`),ok&&pr>=3?h('small',{},'Ya amaneció acá'):null))}
@@ -648,12 +653,12 @@ function retrato(id,os){const c=document.createElement('canvas');c.width=c.heigh
 function ficha(t){const n=D.bes[t]||0;return h('div',{cl:'carta'},retrato(t==='mbopi'||t==='carancho'?t+'0':t,!n),h('div',{},h('h3',{},n?NOM[t]:'???'),h('p',{},n?LORE[t]:'Todavía no la venciste.'),n?h('small',{},(EN[t].jefe?'Jefe · ':'')+'Vencidas: '+n):null))}
 function bestiario(){const vistos=[],sec=[];
   for(const id of ORDEN){const m=MAPAS[id],ts=[],add=t=>{if(NOM[t]&&!vistos.includes(t)){vistos.push(t);ts.push(t)}};for(const[,o]of m.olas)for(const t in o)add(t);add(m.banda);add(m.cerco);m.el.forEach(l=>l.forEach(add));m.jefes.forEach(([,t])=>{add(t);if(t==='aoao')add('cria')});sec.push([m,ts])}
-  pant([h('h2',{},'Bestiario'),h('p',{},`${vistos.filter(t=>D.bes[t]).length} de ${vistos.length} criaturas descubiertas.`),...sec.flatMap(([m,ts])=>[h('h3',{},m.n),...ts.map(ficha)]),bt('Volver',menu,'pr')])}
+  pant([barra('Bestiario'),h('p',{},`${vistos.filter(t=>D.bes[t]).length} de ${vistos.length} criaturas descubiertas.`),...sec.flatMap(([m,ts])=>[h('h3',{},m.n),...ts.map(ficha)])])}
 function ajustes(){const ta=h('textarea',{value:codigo(),'aria-label':'Código de respaldo',spellcheck:false}),av=h('p',{role:'status'},guardaOk?'El progreso se guarda en este navegador. Copiá el código si vas a cambiar de teléfono o borrar datos.':'Abierto de esta forma, el navegador puede no guardar tu progreso. Copiá este código antes de cerrar y pegalo la próxima vez.');
   const it=(k,t)=>h('button',{cl:'aj','aria-pressed':String(!!D[k]),on(){D[k]=D[k]?0:1;guardar();const y=$('.pant').scrollTop;ajustes();$('.pant').scrollTop=y}},t,h('b',{},D[k]?'Sí':'No'));
-  pant([h('h2',{},'Ajustes'),it('mus','Música'),it('son','Efectos de sonido'),it('vib','Vibración'),it('tem','Temblor de pantalla'),
+  pant([barra('Ajustes'),it('mus','Música'),it('son','Efectos de sonido'),it('vib','Vibración'),it('tem','Temblor de pantalla'),
    h('h3',{},'Respaldo'),av,ta,h('div',{cl:'dos'},bt('Copiar código',async()=>{ta.value=codigo();let ok=0;try{await navigator.clipboard.writeText(ta.value);ok=1}catch(e){ta.focus();ta.select();try{ok=document.execCommand('copy')}catch(e){}}av.textContent=ok?'Código copiado.':'No se pudo copiar solo: mantené apretado el texto y copialo.'}),bt('Borrar casilla',()=>{ta.value='';ta.focus()})),
-   bt('Cargar el código pegado',()=>{try{cargarCodigo(ta.value);ajustes();$('.pant p').textContent='Progreso cargado.'}catch(e){av.textContent='Ese código no es válido. Revisá que esté completo, desde ALBA- hasta el final.'}}),bt('Volver',menu,'pr')])}
+   bt('Cargar el código pegado',()=>{try{cargarCodigo(ta.value);ajustes();$('.pant p').textContent='Progreso cargado.'}catch(e){av.textContent='Ese código no es válido. Revisá que esté completo, desde ALBA- hasta el final.'}})])}
 function empezar(){nueva();modo='juego';ui.replaceChildren();$('#hud').hidden=false;pintaItems();HU={};aviso(D.part?'Noche '+(G.n+1):'Arrastrá el dedo para moverte')}
 function sigue(){ui.replaceChildren();modo='juego';ant=performance.now();sueltaJ()}
 function pintaItems(){$('#items').replaceChildren(...Object.keys(G.w).map(k=>icono(k,G.w[k]>5)),...Object.keys(G.ps).map(k=>icono(k)))}
@@ -764,7 +769,7 @@ function sueltaJ(){IN.j=null;IN.x=IN.y=0}
 cv.addEventListener('pointerdown',e=>{audioOn();if(modo!=='juego'||IN.j)return;IN.j={id:e.pointerId,x:e.clientX,y:e.clientY};IN.x=IN.y=0;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
 cv.addEventListener('pointermove',e=>{const j=IN.j;if(!j||j.id!==e.pointerId)return;let dx=e.clientX-j.x,dy=e.clientY-j.y;const d=hyp(dx,dy);if(d>52){j.x+=dx*(1-52/d);j.y+=dy*(1-52/d);dx*=52/d;dy*=52/d}IN.x=dx/52;IN.y=dy/52;const m=hyp(IN.x,IN.y);if(m>.3){IN.x/=m;IN.y/=m}});
 for(const k of['pointerup','pointercancel'])cv.addEventListener(k,e=>{if(IN.j&&IN.j.id===e.pointerId)sueltaJ()});
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(/^arrow/.test(k)&&modo==='juego')e.preventDefault();TE[k]=1;if((k==='escape'||k==='p')&&!e.repeat){if(modo==='juego')pausa();else if(modo==='pausa')sigue()}if(modo==='nivel'&&/^[123]$/.test(k)){const b=document.querySelectorAll('button.carta')[k-1];b&&b.click()}});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(/^arrow/.test(k)&&modo==='juego')e.preventDefault();TE[k]=1;if(k==='escape'&&modo==='menu'&&$('.tope')){menu();return}if((k==='escape'||k==='p')&&!e.repeat){if(modo==='juego')pausa();else if(modo==='pausa')sigue()}if(modo==='nivel'&&/^[123]$/.test(k)){const b=document.querySelectorAll('button.carta')[k-1];b&&b.click()}});
 addEventListener('keyup',e=>TE[e.key.toLowerCase()]=0);addEventListener('blur',()=>{for(const k in TE)TE[k]=0});
 addEventListener('pagehide',guardaPartida);setInterval(()=>{if(modo==='juego')guardaPartida()},4000);
 addEventListener('contextmenu',e=>{if(e.target.tagName!=='TEXTAREA')e.preventDefault()});
