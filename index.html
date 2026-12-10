@@ -162,7 +162,7 @@ const EN={
 const OLAS=[[0,{mbopi:1}],[28,{mbopi:3,anima:2}],[75,{anima:3,vibora:2,mbopi:2}],[150,{vibora:3,jabali:1,mbopi:3}],[210,{jabali:2,lechuza:1,anima:5}],[300,{tronco:1,jabali:2,vibora:5,lechuza:1}],[375,{tronco:2,jabali:3,anima:5,mbopi:5,lechuza:1.2}]];
 const FIN=450;
 const MAPAS={
- monte:{n:'El monte',d:'Tierra colorada y monte cerrado.',olas:OLAS,jefes:[[150,'aoao'],[300,'monai'],[FIN,'luison']],banda:'mbopi',cerco:'anima',tb:'Una bandada cruza el monte',tc:'Las ánimas te rodean',
+ monte:{n:'El monte',d:'Tierra colorada y monte cerrado.',olas:OLAS,jefes:[[150,'aoao'],[300,'monai'],[FIN,'luison']],banda:'mbopi',cerco:'anima',tb:'Una bandada cruza el monte',tc:'Las póras te rodean',
   el:[['anima','mbopi'],['vibora','jabali'],['jabali','tronco','lechuza']],fin:'Luisón cayó y el monte vuelve a ser monte.',
   su:['#7d3a26',['#8a432c18','#6a2f1f22','#94502f16','#5f5a2c1c'],['#a5593a66','#55241888','#c27a4d44']]},
  chaco:{n:'Chaco seco',d:'Tierra rajada, espinas y polvo.',jefes:[[150,'jasy'],[300,'aoao'],[FIN,'teju']],banda:'carancho',cerco:'remolino',tb:'Bajan los caranchos',tc:'Los remolinos te encierran',
@@ -173,7 +173,7 @@ const MAPAS={
   olas:[[0,{mosquito:1}],[28,{mosquito:3,sapo:2}],[75,{sapo:3,anima:2,mosquito:3}],[150,{yacare:1,sapo:3,mosquito:4}],[210,{yacare:2,lechuza:1,anima:4,mosquito:4}],[300,{yacare:2.5,sapo:4,lechuza:1,anima:4}],[375,{yacare:3,sapo:5,mosquito:6,lechuza:1.2}]],
   el:[['sapo','mosquito'],['yacare','sapo'],['yacare','lechuza']],fin:"Mbói Tu'i se hundió en el lago. Amanece en Ypacaraí.",
   su:['#3c4a32',['#2f5a4a22','#4a5a3022','#24403a2a','#56603a1c'],['#6f7a4a66','#1e2e24aa','#86926044']]},
- cemen:{n:'El cementerio',d:'Cruces, velas y algo que silba.',jefes:[[150,'jasy'],[300,'luison'],[FIN,'pombero']],banda:'mbopi',cerco:'pora',tb:'Los murciélagos salen del campanario',tc:'Las póras te rodean',
+ cemen:{n:'El cementerio',d:'Cruces, velas y algo que silba.',jefes:[[150,'jasy'],[300,'luison'],[FIN,'pombero']],banda:'mbopi',cerco:'pora',tb:'Los murciélagos salen del campanario',tc:'Las almas en pena te rodean',
   olas:[[0,{calavera:1}],[28,{calavera:3,mbopi:2}],[75,{calavera:3,pora:2,mbopi:2}],[150,{pora:3,ataud:.6,calavera:3}],[210,{ataud:1,pora:3,lechuza:1,anima:3}],[300,{ataud:1.5,pora:4,calavera:5,lechuza:1}],[375,{ataud:2,pora:5,calavera:5,anima:4,lechuza:1.2}]],
   el:[['calavera','mbopi'],['pora','calavera'],['ataud','pora','lechuza']],fin:'Pombero se fue silbando. Amanece en el cementerio.',
   su:['#4f4842',['#5a52481a','#3e3a3622','#6a5e5016','#4a5a3a1c'],['#7a706466','#2e2a26aa','#8a806e44']]}
@@ -181,10 +181,10 @@ const MAPAS={
 const ORDEN=Object.keys(MAPAS);for(const k of ORDEN)MAPAS[k].id=k;
 const HPJ=[1100,3800,13500];
 const abierto=id=>{const i=ORDEN.indexOf(id);return i<1||(D.prog[ORDEN[i-1]]||0)>=2};
-const NOM={mbopi:'Mbopi',anima:'Ánima',vibora:'Mbói',jabali:"Kure ka'aguy",lechuza:'Suindá',tronco:'Árbol embrujado',cria:'Cría de Ao Ao',carancho:'Carancho',remolino:'Remolino',tatu:'Tatú',cardon:'Cardón',mosquito:"Ñati'ũ",sapo:'Kururu',yacare:'Jakare',calavera:'Calavera',pora:'Póra',ataud:'Ataúd',aoao:'Ao Ao',monai:'Moñái',luison:'Luisón',jasy:'Jasy Jateré',teju:'Teju Jagua',kurupi:'Kurupi',mboitui:"Mbói Tu'i",pombero:'Pombero'};
+const NOM={mbopi:'Mbopi',anima:'Póra',vibora:'Mbói',jabali:"Kure ka'aguy",lechuza:'Suindá',tronco:'Árbol embrujado',cria:'Cría de Ao Ao',carancho:'Carancho',remolino:'Remolino',tatu:'Tatú',cardon:'Cardón',mosquito:"Ñati'ũ",sapo:'Kururu',yacare:'Jakare',calavera:'Calavera',pora:'Alma en pena',ataud:'Ataúd',aoao:'Ao Ao',monai:'Moñái',luison:'Luisón',jasy:'Jasy Jateré',teju:'Teju Jagua',kurupi:'Kurupi',mboitui:"Mbói Tu'i",pombero:'Pombero'};
 const LORE={
  mbopi:'Así se dice murciélago en guaraní. Llegan en bandadas y cambian de rumbo sin aviso.',
- anima:'Almas en pena que, según se cuenta, vagan de noche por los caminos. Lentas, pero nunca solas.',
+ anima:'Póra es fantasma en guaraní. Según se cuenta, vagan de noche por los caminos. Lentas, pero nunca solas.',
  vibora:'Mbói es víbora en guaraní. Avanza en zigzag y cuesta acertarle.',
  jabali:'El pecarí del monte. Se agacha, tiembla y embiste en línea recta.',
  lechuza:'La suindá mira desde lejos y escupe bolas de fuego. Si te acercás, se aleja.',
@@ -198,7 +198,7 @@ const LORE={
  sapo:'Kururu, el sapo. Avanza a saltos.',
  yacare:'El yacaré sale del agua sin hacer ruido y embiste con la boca abierta.',
  calavera:'Huesos que se levantaron de su tumba. Caminan en fila.',
- pora:'Póra es aparición en guaraní. Por momentos se vuelve humo y los golpes la atraviesan.',
+ pora:'Un alma en pena con capucha. Por momentos se vuelve humo y los golpes la atraviesan.',
  ataud:'Un ataúd que salta. Cuando se rompe, salen calaveras.',
  aoao:'Uno de los siete hijos de Tau y Kerana. Parece una oveja enorme con colmillos. Según la leyenda, solo se lo esquiva subiendo a una palmera pindó.',
  monai:'Segundo hijo de Tau y Kerana. Serpiente con cuernos que hipnotiza y roba lo ajeno.',
