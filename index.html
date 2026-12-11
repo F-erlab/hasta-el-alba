@@ -788,7 +788,7 @@ if(TEST)window.T={retomar,leePartida,get G(){return G},get modo(){return modo},g
 menu();requestAnimationFrame(ciclo);
 if('serviceWorker' in navigator){const habia=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(habia){if(modo==='menu')location.reload();else window.__recarga=1}});
-  navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>setTimeout(()=>{if(modo==='menu'&&!habia)aviso('Listo para jugar sin conexión')},600)).catch(()=>{})}
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(()=>setTimeout(()=>{if(modo==='menu'&&!habia)aviso('Listo para jugar sin conexión')},600)).catch(()=>{})}
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 </script>
 </body>
