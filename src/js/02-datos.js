@@ -1,0 +1,445 @@
+// Datos: armas, objetos, personajes, mejoras, criaturas, lugares, nombres y leyendas del Bestiario.
+/* ───────── datos ───────── */
+const ARMAS = {
+  honda: {
+    n: 'Hondita',
+    d: 'Tira piedras al enemigo más cercano.',
+    pas: 'trebol',
+    evo: 'Lluvia de piedras',
+    ed: 'Siete piedras por tiro, casi sin pausa.',
+    lv: [
+      { dm: 13, cd: 0.72, n: 1, pi: 1 },
+      { dm: 13, cd: 0.68, n: 2, pi: 1 },
+      { dm: 18, cd: 0.68, n: 2, pi: 2 },
+      { dm: 18, cd: 0.62, n: 3, pi: 2 },
+      { dm: 25, cd: 0.58, n: 4, pi: 2 },
+      { dm: 28, cd: 0.42, n: 7, pi: 4 }
+    ]
+  },
+  machete: {
+    n: 'Machete',
+    d: 'Un tajo amplio que empuja lo que tengas cerca.',
+    pas: 'cana',
+    evo: 'Machete del monte',
+    ed: 'Corta en círculo completo y te cura al golpear.',
+    lv: [
+      { dm: 22, cd: 1.05, n: 1, ar: 76 },
+      { dm: 30, cd: 1.05, n: 1, ar: 84 },
+      { dm: 30, cd: 1, n: 2, ar: 90 },
+      { dm: 42, cd: 0.95, n: 2, ar: 98 },
+      { dm: 54, cd: 0.85, n: 2, ar: 108 },
+      { dm: 68, cd: 0.65, n: 1, ar: 138 }
+    ]
+  },
+  luci: {
+    n: 'Luciérnagas',
+    d: 'Giran a tu alrededor y queman al tocar.',
+    pas: 'iman',
+    evo: 'Enjambre',
+    ed: 'Nueve luciérnagas en dos anillos.',
+    lv: [
+      { dm: 10, n: 2, ar: 62 },
+      { dm: 11, n: 3, ar: 64 },
+      { dm: 15, n: 3, ar: 70 },
+      { dm: 16, n: 4, ar: 76 },
+      { dm: 21, n: 5, ar: 80 },
+      { dm: 29, n: 9, ar: 92 }
+    ]
+  },
+  rayo: {
+    n: 'Rayo',
+    d: 'Cae sobre un enemigo al azar y daña alrededor.',
+    pas: 'terere',
+    evo: 'Tormenta de Santa Rosa',
+    ed: 'Siete rayos por descarga.',
+    lv: [
+      { dm: 32, cd: 1.8, n: 1, ar: 40 },
+      { dm: 36, cd: 1.7, n: 2, ar: 42 },
+      { dm: 48, cd: 1.6, n: 2, ar: 46 },
+      { dm: 52, cd: 1.5, n: 3, ar: 50 },
+      { dm: 66, cd: 1.35, n: 4, ar: 54 },
+      { dm: 80, cd: 0.95, n: 7, ar: 64 }
+    ]
+  },
+  fogata: {
+    n: 'Fogata',
+    d: 'Enciende fuegos que queman a quien los pise.',
+    pas: 'ojo',
+    evo: 'Fogata de San Juan',
+    ed: 'Hogueras enormes que lanzan brasas.',
+    lv: [
+      { dm: 8, cd: 2.5, n: 1, ar: 38, du: 3 },
+      { dm: 10, cd: 2.3, n: 1, ar: 44, du: 3.2 },
+      { dm: 11, cd: 2.3, n: 2, ar: 46, du: 3.4 },
+      { dm: 15, cd: 2.1, n: 2, ar: 52, du: 3.8 },
+      { dm: 19, cd: 2, n: 3, ar: 56, du: 4 },
+      { dm: 27, cd: 1.7, n: 3, ar: 78, du: 4.5 }
+    ]
+  },
+  farol: {
+    n: 'Farol',
+    d: 'Tu luz daña sin parar a los que se acercan.',
+    pas: 'chipa',
+    evo: 'Luna llena',
+    ed: 'Luz que frena, daña y te cura.',
+    lv: [
+      { dm: 5, ar: 62 },
+      { dm: 7, ar: 68 },
+      { dm: 9, ar: 76 },
+      { dm: 12, ar: 84 },
+      { dm: 16, ar: 94 },
+      { dm: 24, ar: 124 }
+    ]
+  },
+  bole: {
+    n: 'Boleadora',
+    d: 'Atraviesa todo, va y vuelve.',
+    pas: 'alpar',
+    evo: 'Las Tres Marías',
+    ed: 'Giran gigantes en todas las direcciones.',
+    lv: [
+      { dm: 19, cd: 1.6, n: 1, ar: 15 },
+      { dm: 24, cd: 1.5, n: 1, ar: 18 },
+      { dm: 26, cd: 1.5, n: 2, ar: 19 },
+      { dm: 35, cd: 1.4, n: 2, ar: 22 },
+      { dm: 42, cd: 1.25, n: 3, ar: 24 },
+      { dm: 56, cd: 1, n: 6, ar: 32 }
+    ]
+  },
+  arco: {
+    n: 'Arco',
+    d: 'Dispara flechas que atraviesan al enemigo más fuerte.',
+    pas: 'pluma',
+    evo: 'Flechas de fuego',
+    ed: 'Cinco flechas ardientes que lo atraviesan todo.',
+    lv: [
+      { dm: 30, cd: 1.25, n: 1, pi: 3 },
+      { dm: 34, cd: 1.2, n: 1, pi: 4 },
+      { dm: 34, cd: 1.15, n: 2, pi: 4 },
+      { dm: 46, cd: 1.1, n: 2, pi: 5 },
+      { dm: 52, cd: 1, n: 3, pi: 6 },
+      { dm: 70, cd: 0.85, n: 5, pi: 99 }
+    ]
+  },
+  guampa: {
+    n: 'Guampa bendita',
+    d: 'Arroja agua que salpica, daña y frena.',
+    pas: 'rosario',
+    evo: 'Agua bendita',
+    ed: 'Deja charcos que frenan, dañan y te curan.',
+    lv: [
+      { dm: 16, cd: 1.5, n: 1, ar: 44 },
+      { dm: 20, cd: 1.45, n: 1, ar: 48 },
+      { dm: 22, cd: 1.4, n: 2, ar: 50 },
+      { dm: 28, cd: 1.3, n: 2, ar: 56 },
+      { dm: 34, cd: 1.2, n: 3, ar: 60 },
+      { dm: 42, cd: 1, n: 4, ar: 70 }
+    ]
+  },
+  nandu: {
+    n: 'Ñandutí',
+    d: 'Teje telas que atrapan a las criaturas.',
+    pas: 'poncho',
+    evo: 'Ñandutí de Itauguá',
+    ed: 'Telas enormes que las dejan casi quietas.',
+    lv: [
+      { dm: 4, cd: 3.2, n: 1, ar: 48, du: 3 },
+      { dm: 5, cd: 3, n: 1, ar: 54, du: 3.2 },
+      { dm: 6, cd: 3, n: 2, ar: 56, du: 3.4 },
+      { dm: 8, cd: 2.8, n: 2, ar: 62, du: 3.6 },
+      { dm: 10, cd: 2.6, n: 3, ar: 68, du: 4 },
+      { dm: 16, cd: 2.2, n: 3, ar: 96, du: 4.5 }
+    ]
+  }
+};
+const PASIVOS = {
+  terere: { n: 'Tereré', d: 'Tus armas recargan 7 % más rápido.' },
+  chipa: { n: 'Chipa', d: '+18 de vida máxima y regeneración lenta.' },
+  alpar: { n: 'Alpargatas', d: 'Te movés 7 % más rápido.' },
+  poncho: { n: 'Poncho', d: 'Cada golpe te quita 1 punto menos.' },
+  iman: { n: 'Piedra imán', d: 'Juntás experiencia desde 30 % más lejos.' },
+  cana: { n: 'Guaripola', d: 'Todo tu daño sube 9 %.' },
+  trebol: { n: 'Trébol', d: '+6 % de golpe crítico y mejores hallazgos.' },
+  ojo: { n: 'Ojo de lechuza', d: 'Tus áreas crecen 8 %.' },
+  pluma: { n: 'Pluma de ñandú', d: 'Tus proyectiles vuelan 12 % más rápido.' },
+  rosario: { n: 'Rosario', d: 'Cada criatura vencida te cura un poco.' }
+};
+const ETQ = { dm: 'Daño', cd: 'Recarga', n: 'Cantidad', pi: 'Atraviesa', ar: 'Alcance', du: 'Duración' };
+const PERS = {
+  jacinta: {
+    n: 'Jacinta',
+    o: 'Farolera',
+    arma: 'honda',
+    d: 'Equilibrada. Empieza con la hondita.',
+    c: 0,
+    col: ['#c8452f', '#f1d9a0', '#8d2a1d']
+  },
+  ramon: {
+    n: 'Ramón',
+    o: 'Arriero',
+    arma: 'bole',
+    d: '12 % más rápido. Empieza con la boleadora.',
+    c: 250,
+    col: ['#33718a', '#e2c078', '#1f4b5e']
+  },
+  tomasa: {
+    n: 'Doña Tomasa',
+    o: 'Curandera',
+    arma: 'luci',
+    d: 'Se regenera, gana 15 % más experiencia y arranca con tres luciérnagas.',
+    c: 450,
+    col: ['#5d8a4a', '#ecdcb4', '#3b5d2f']
+  },
+  blas: {
+    n: 'Blas',
+    o: 'Hachero',
+    arma: 'machete',
+    d: '+40 de vida y 8 % más lento. Empieza con el machete.',
+    c: 700,
+    col: ['#b98a2c', '#d8b36b', '#6f4f17']
+  }
+};
+const MEJ = {
+  vida: { n: 'Aguante', d: '+10 de vida máxima', m: 5, c: 40 },
+  fuer: { n: 'Fuerza', d: '+5 % de daño', m: 5, c: 50 },
+  vel: { n: 'Piernas', d: '+3 % de velocidad', m: 3, c: 60 },
+  exp: { n: 'Sabiduría', d: '+5 % de experiencia', m: 5, c: 50 },
+  mon: { n: 'Buen ojo', d: '+12 % de monedas', m: 5, c: 45 },
+  cam: { n: 'Segunda opinión', d: '+1 cambio de cartas por partida', m: 3, c: 70 },
+  rev: { n: 'Promesa', d: 'Revivís una vez por partida', m: 1, c: 400 }
+};
+const EN = {
+  mbopi: { hp: 8, sp: 80, r: 10, dm: 6, xp: 1 },
+  anima: { hp: 19, sp: 47, r: 12, dm: 8, xp: 1 },
+  vibora: { hp: 27, sp: 64, r: 12, dm: 9, xp: 2 },
+  jabali: { hp: 75, sp: 50, r: 17, dm: 13, xp: 4 },
+  lechuza: { hp: 42, sp: 44, r: 13, dm: 8, xp: 3 },
+  tronco: { hp: 210, sp: 32, r: 23, dm: 17, xp: 8 },
+  cria: { hp: 22, sp: 88, r: 11, dm: 8, xp: 1 },
+  cantaro: { hp: 1, sp: 0, r: 13, dm: 0, xp: 0 },
+  aoao: { hp: 1100, sp: 58, r: 34, dm: 18, xp: 40, jefe: 'Ao Ao' },
+  monai: { hp: 3800, sp: 92, r: 27, dm: 18, xp: 70, jefe: 'Moñái', segs: 'seg' },
+  seg: { hp: 1e9, sp: 0, r: 19, dm: 12, xp: 0 },
+  luison: { hp: 13500, sp: 70, r: 32, dm: 24, xp: 100, jefe: 'Luisón' },
+  carancho: { hp: 8, sp: 92, r: 11, dm: 6, xp: 1 },
+  remolino: { hp: 11, sp: 55, r: 13, dm: 8, xp: 1 },
+  tatu: { hp: 34, sp: 50, r: 14, dm: 10, xp: 3 },
+  cardon: { hp: 190, sp: 28, r: 17, dm: 15, xp: 8 },
+  mosquito: { hp: 6, sp: 95, r: 8, dm: 5, xp: 1 },
+  sapo: { hp: 24, sp: 70, r: 13, dm: 8, xp: 2 },
+  yacare: { hp: 110, sp: 40, r: 20, dm: 14, xp: 6 },
+  calavera: { hp: 9, sp: 52, r: 12, dm: 8, xp: 1 },
+  pora: { hp: 22, sp: 58, r: 12, dm: 9, xp: 2 },
+  ataud: { hp: 150, sp: 30, r: 16, dm: 14, xp: 7 },
+  jasy: { hp: 1100, sp: 72, r: 20, dm: 16, xp: 40, jefe: 'Jasy Jateré' },
+  kurupi: { hp: 3800, sp: 88, r: 24, dm: 18, xp: 70, jefe: 'Kurupi' },
+  teju: { hp: 13500, sp: 50, r: 40, dm: 24, xp: 100, jefe: 'Teju Jagua' },
+  mboitui: { hp: 13500, sp: 96, r: 30, dm: 22, xp: 100, jefe: "Mbói Tu'i", segs: 'segm' },
+  segm: { hp: 1e9, sp: 0, r: 20, dm: 12, xp: 0 },
+  pombero: { hp: 13500, sp: 82, r: 26, dm: 24, xp: 100, jefe: 'Pombero' }
+};
+const OLAS = [
+  [0, { mbopi: 1 }],
+  [28, { mbopi: 3, anima: 2 }],
+  [75, { anima: 3, vibora: 2, mbopi: 2 }],
+  [150, { vibora: 3, jabali: 1, mbopi: 3 }],
+  [210, { jabali: 2, lechuza: 1, anima: 5 }],
+  [300, { tronco: 1, jabali: 2, vibora: 5, lechuza: 1 }],
+  [375, { tronco: 2, jabali: 3, anima: 5, mbopi: 5, lechuza: 1.2 }]
+];
+const FIN = 450;
+const MAPAS = {
+  monte: {
+    n: 'El monte',
+    go: 'Salir al monte',
+    d: 'Tierra colorada y monte cerrado.',
+    olas: OLAS,
+    jefes: [
+      [150, 'aoao'],
+      [300, 'monai'],
+      [FIN, 'luison']
+    ],
+    banda: 'mbopi',
+    cerco: 'anima',
+    tb: 'Una bandada cruza el monte',
+    tc: 'Las póras te rodean',
+    el: [
+      ['anima', 'mbopi'],
+      ['vibora', 'jabali'],
+      ['jabali', 'tronco', 'lechuza']
+    ],
+    fin: 'Luisón cayó y el monte vuelve a ser monte.',
+    su: [
+      '#7d3a26',
+      ['#8a432c18', '#6a2f1f22', '#94502f16', '#5f5a2c1c'],
+      ['#a5593a66', '#55241888', '#c27a4d44']
+    ]
+  },
+  chaco: {
+    n: 'Chaco seco',
+    go: 'Salir al Chaco',
+    d: 'Tierra rajada, espinas y polvo.',
+    jefes: [
+      [150, 'jasy'],
+      [300, 'aoao'],
+      [FIN, 'teju']
+    ],
+    banda: 'carancho',
+    cerco: 'remolino',
+    tb: 'Bajan los caranchos',
+    tc: 'Los remolinos te encierran',
+    olas: [
+      [0, { remolino: 0.6, carancho: 1 }],
+      [28, { carancho: 2, remolino: 2, vibora: 1 }],
+      [75, { tatu: 1, carancho: 2, vibora: 2 }],
+      [150, { tatu: 2, remolino: 2, jabali: 1, carancho: 2 }],
+      [210, { cardon: 0.6, tatu: 2, carancho: 4, jabali: 1.5 }],
+      [300, { cardon: 1, tatu: 3, remolino: 3, carancho: 4, jabali: 2 }],
+      [375, { cardon: 1.5, tatu: 3, jabali: 3, carancho: 5, remolino: 3 }]
+    ],
+    el: [
+      ['remolino', 'carancho'],
+      ['tatu', 'jabali'],
+      ['cardon', 'tatu']
+    ],
+    fin: 'Teju Jagua volvió a su cueva. Amanece sobre el Chaco.',
+    su: [
+      '#9a663a',
+      ['#b07a4418', '#8a582f22', '#c48d5516', '#7a6a3c1c'],
+      ['#c9955c66', '#6e4426aa', '#d9a86e44']
+    ]
+  },
+  ypa: {
+    n: 'Ypacaraí de noche',
+    go: 'Ir al lago',
+    d: 'Barro, juncos y bruma sobre el lago.',
+    jefes: [
+      [150, 'monai'],
+      [300, 'kurupi'],
+      [FIN, 'mboitui']
+    ],
+    banda: 'mosquito',
+    cerco: 'sapo',
+    tb: 'Llega una nube de mosquitos',
+    tc: 'Los sapos te rodean',
+    olas: [
+      [0, { mosquito: 1 }],
+      [28, { mosquito: 3, sapo: 2 }],
+      [75, { sapo: 3, anima: 2, mosquito: 3 }],
+      [150, { yacare: 1, sapo: 3, mosquito: 4 }],
+      [210, { yacare: 2, lechuza: 1, anima: 4, mosquito: 4 }],
+      [300, { yacare: 2.5, sapo: 4, lechuza: 1, anima: 4 }],
+      [375, { yacare: 3, sapo: 5, mosquito: 6, lechuza: 1.2 }]
+    ],
+    el: [
+      ['sapo', 'mosquito'],
+      ['yacare', 'sapo'],
+      ['yacare', 'lechuza']
+    ],
+    fin: "Mbói Tu'i se hundió en el lago. Amanece en Ypacaraí.",
+    su: [
+      '#3c4a32',
+      ['#2f5a4a22', '#4a5a3022', '#24403a2a', '#56603a1c'],
+      ['#6f7a4a66', '#1e2e24aa', '#86926044']
+    ]
+  },
+  cemen: {
+    n: 'El cementerio',
+    go: 'Entrar al cementerio',
+    d: 'Cruces, velas y algo que silba.',
+    jefes: [
+      [150, 'jasy'],
+      [300, 'luison'],
+      [FIN, 'pombero']
+    ],
+    banda: 'mbopi',
+    cerco: 'pora',
+    tb: 'Los murciélagos salen del campanario',
+    tc: 'Las malas visiones te rodean',
+    olas: [
+      [0, { calavera: 1 }],
+      [28, { calavera: 3, mbopi: 2 }],
+      [75, { calavera: 3, pora: 2, mbopi: 2 }],
+      [150, { pora: 3, ataud: 0.6, calavera: 3 }],
+      [210, { ataud: 1, pora: 3, lechuza: 1, anima: 3 }],
+      [300, { ataud: 1.5, pora: 4, calavera: 5, lechuza: 1 }],
+      [375, { ataud: 2, pora: 5, calavera: 5, anima: 4, lechuza: 1.2 }]
+    ],
+    el: [
+      ['calavera', 'mbopi'],
+      ['pora', 'calavera'],
+      ['ataud', 'pora', 'lechuza']
+    ],
+    fin: 'Pombero se fue silbando. Amanece en el cementerio.',
+    su: [
+      '#4f4842',
+      ['#5a52481a', '#3e3a3622', '#6a5e5016', '#4a5a3a1c'],
+      ['#7a706466', '#2e2a26aa', '#8a806e44']
+    ]
+  }
+};
+const ORDEN = Object.keys(MAPAS);
+for (const k of ORDEN) MAPAS[k].id = k;
+const HPJ = [1100, 3800, 13500];
+const abierto = id => {
+  const i = ORDEN.indexOf(id);
+  return i < 1 || (D.prog[ORDEN[i - 1]] || 0) >= 2;
+};
+const NOM = {
+  mbopi: 'Mbopi',
+  anima: 'Póra',
+  vibora: 'Mbói',
+  jabali: "Kure ka'aguy",
+  lechuza: 'Suindá',
+  tronco: 'Árbol embrujado',
+  cria: 'Cría de Ao Ao',
+  carancho: 'Carancho',
+  remolino: 'Remolino',
+  tatu: 'Tatú',
+  cardon: 'Cardón',
+  mosquito: "Ñati'ũ",
+  sapo: 'Kururu',
+  yacare: 'Jakare',
+  calavera: 'Calavera',
+  pora: 'Mala Visión',
+  ataud: 'Ataúd',
+  aoao: 'Ao Ao',
+  monai: 'Moñái',
+  luison: 'Luisón',
+  jasy: 'Jasy Jateré',
+  teju: 'Teju Jagua',
+  kurupi: 'Kurupi',
+  mboitui: "Mbói Tu'i",
+  pombero: 'Pombero'
+};
+const LORE = {
+  mbopi: 'Así se dice murciélago en guaraní. Llegan en bandadas y cambian de rumbo sin aviso.',
+  anima:
+    'Póra es fantasma en guaraní. Según se cuenta, vagan de noche por los caminos. Lentas, pero nunca solas.',
+  vibora: 'Mbói es víbora en guaraní. Avanza en zigzag y cuesta acertarle.',
+  jabali: 'El pecarí del monte. Se agacha, tiembla y embiste en línea recta.',
+  lechuza: 'La suindá mira desde lejos y escupe bolas de fuego. Si te acercás, se aleja.',
+  tronco: 'Un árbol viejo que despierta cuando se apaga el último fogón. Duro como el quebracho.',
+  cria: 'Las crías de Ao Ao. Rápidas y siempre con hambre.',
+  carancho: 'Ave rapaz del Chaco. Planea en círculos y se lanza en picada.',
+  remolino: 'Dicen que en los remolinos de tierra viaja algo más que polvo. Se mueve sin rumbo fijo.',
+  tatu: 'Se hace bola y rueda a toda velocidad. Mientras camina, su caparazón aguanta los golpes.',
+  cardon: 'Un cardón que aprendió a caminar. Lento, pero dispara espinas en cruz.',
+  mosquito: "Ñati'ũ es mosquito en guaraní. Pequeño, rápido y siempre en enjambre.",
+  sapo: 'Kururu, el sapo. Avanza a saltos.',
+  yacare: 'El yacaré sale del agua sin hacer ruido y embiste con la boca abierta.',
+  calavera: 'Huesos que se levantaron de su tumba. Caminan en fila.',
+  pora: 'Un alma alta, vestida de blanco y con ramas en vez de cabello; a veces es solo un remolino de humo. Grita en la oscuridad: no respondas a su llamado.',
+  ataud: 'Un ataúd que salta. Cuando se rompe, salen calaveras.',
+  aoao: 'Uno de los siete hijos de Tau y Kerana. Parece una oveja enorme con colmillos. Según la leyenda, solo se lo esquiva subiendo a una palmera pindó.',
+  monai: 'Segundo hijo de Tau y Kerana. Serpiente con cuernos que hipnotiza y roba lo ajeno.',
+  luison: 'Séptimo hijo de Tau y Kerana, señor de la muerte. Ronda los cementerios.',
+  jasy: 'Cuarto hijo de Tau y Kerana. Un niño rubio con un bastón de oro que silba a la hora de la siesta. Sin su bastón, pierde el poder.',
+  teju: 'Primer hijo de Tau y Kerana. Un lagarto gigante con siete cabezas de perro que, según algunas versiones, echa fuego por los ojos. Cuida cuevas y tesoros.',
+  kurupi:
+    'Quinto hijo de Tau y Kerana. Ronda el monte a la hora de la siesta y atrapa a sus víctimas con su largo miembro viril.',
+  mboitui:
+    'Tercer hijo de Tau y Kerana. Serpiente enorme con cabeza de loro que cuida los esteros y lo que vive en ellos. Su grito se oye de lejos.',
+  pombero:
+    'No es hijo de Tau y Kerana, pero es igual de famoso. Señor de la noche: imita el canto de los pájaros y puede volverse invisible. Hay quien le deja tabaco para tenerlo contento.'
+};
