@@ -127,14 +127,46 @@ textarea:focus-visible {
 }
 #items {
   display: flex;
-  gap: 3px;
-  flex-wrap: wrap;
-  max-width: 124px;
-  margin-top: 4px;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 6px;
+}
+#items .fila-it {
+  display: flex;
+  gap: 5px;
+}
+#items .it {
+  position: relative;
+  width: 34px;
+  height: 34px;
 }
 #items canvas {
-  width: 28px;
-  height: 28px;
+  width: 34px;
+  height: 34px;
+}
+#items .it b {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
+  border-radius: 8px;
+  background: var(--noche);
+  border: 1.5px solid var(--linea);
+  color: var(--hueso);
+  font: 700 11px/13px var(--tx);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+#items .it b.max {
+  border-color: var(--farol);
+  color: var(--farol);
+}
+#items .it b.evo {
+  background: var(--farol);
+  border-color: var(--farol);
+  color: #2a1705;
 }
 #jefe {
   width: min(440px, 86%);

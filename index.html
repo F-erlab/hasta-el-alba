@@ -140,14 +140,46 @@ textarea:focus-visible {
 }
 #items {
   display: flex;
-  gap: 3px;
-  flex-wrap: wrap;
-  max-width: 124px;
-  margin-top: 4px;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 6px;
+}
+#items .fila-it {
+  display: flex;
+  gap: 5px;
+}
+#items .it {
+  position: relative;
+  width: 34px;
+  height: 34px;
 }
 #items canvas {
-  width: 28px;
-  height: 28px;
+  width: 34px;
+  height: 34px;
+}
+#items .it b {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
+  border-radius: 8px;
+  background: var(--noche);
+  border: 1.5px solid var(--linea);
+  color: var(--hueso);
+  font: 700 11px/13px var(--tx);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+#items .it b.max {
+  border-color: var(--farol);
+  color: var(--farol);
+}
+#items .it b.evo {
+  background: var(--farol);
+  border-color: var(--farol);
+  color: #2a1705;
 }
 #jefe {
   width: min(440px, 86%);
@@ -463,10 +495,11 @@ textarea {
 <div id="hud" hidden>
   <div id="xp"><i></i></div>
   <div class="fila">
-    <div><div id="nivel"></div><div id="items"></div></div>
+    <div id="nivel"></div>
     <div id="reloj"></div>
     <div id="der"><span id="cuenta"></span><button id="bpausa" aria-label="Pausar"></button></div>
   </div>
+  <div id="items"></div>
   <div id="jefe" hidden><span></span><div><i></i></div></div>
 </div>
 <div id="ui"></div>
@@ -2597,7 +2630,14 @@ function mata(e) {
   if (!G.demo) {
     const c = D.bes[e.t] || 0;
     D.bes[e.t] = c + 1;
-    if (!c && NOM[e.t]) texto(e.x, e.y - e.r - 18, '¡Nueva en el bestiario!', '#ffc45e', 1);
+    if (!c && NOM[e.t])
+      texto(
+        e.x,
+        Math.max(e.y - e.r - 18, G.p.y - H / 2 / Z + 150 / Z),
+        '¡Nueva en el bestiario!',
+        '#ffc45e',
+        1
+      );
   }
   if (G.ps.rosario) cura(G.ps.rosario * 0.08);
   if (e.t === 'ataud') for (let i = 0; i < 3; i++) crea('calavera', e.x + rnd(-22, 22), e.y + rnd(-22, 22));
@@ -4211,10 +4251,24 @@ function sigue() {
   sueltaJ();
 }
 function pintaItems() {
-  $('#items').replaceChildren(
-    ...Object.keys(G.w).map(k => icono(k, G.w[k] > 5)),
-    ...Object.keys(G.ps).map(k => icono(k))
-  );
+  // Íconos del marcador con su nivel: número, borde dorado en nivel 5 y estrella si evolucionó.
+  const it = (k, l, arma) => {
+    const evo = arma && l > 5;
+    return h(
+      'span',
+      {
+        cl: 'it',
+        'aria-label': (arma ? ARMAS[k].n : PASIVOS[k].n) + (evo ? ', evolucionada' : ', nivel ' + l)
+      },
+      icono(k, evo),
+      h('b', { cl: evo ? 'evo' : l >= 5 ? 'max' : '' }, evo ? '★' : String(l))
+    );
+  };
+  const filas = [
+    Object.keys(G.w).map(k => it(k, G.w[k], 1)),
+    Object.keys(G.ps).map(k => it(k, G.ps[k], 0))
+  ].filter(f => f.length);
+  $('#items').replaceChildren(...filas.map(f => h('div', { cl: 'fila-it' }, f)));
 }
 function cartaO(o, on) {
   const d = describe(o);

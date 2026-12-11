@@ -477,10 +477,24 @@ function sigue() {
   sueltaJ();
 }
 function pintaItems() {
-  $('#items').replaceChildren(
-    ...Object.keys(G.w).map(k => icono(k, G.w[k] > 5)),
-    ...Object.keys(G.ps).map(k => icono(k))
-  );
+  // Íconos del marcador con su nivel: número, borde dorado en nivel 5 y estrella si evolucionó.
+  const it = (k, l, arma) => {
+    const evo = arma && l > 5;
+    return h(
+      'span',
+      {
+        cl: 'it',
+        'aria-label': (arma ? ARMAS[k].n : PASIVOS[k].n) + (evo ? ', evolucionada' : ', nivel ' + l)
+      },
+      icono(k, evo),
+      h('b', { cl: evo ? 'evo' : l >= 5 ? 'max' : '' }, evo ? '★' : String(l))
+    );
+  };
+  const filas = [
+    Object.keys(G.w).map(k => it(k, G.w[k], 1)),
+    Object.keys(G.ps).map(k => it(k, G.ps[k], 0))
+  ].filter(f => f.length);
+  $('#items').replaceChildren(...filas.map(f => h('div', { cl: 'fila-it' }, f)));
 }
 function cartaO(o, on) {
   const d = describe(o);

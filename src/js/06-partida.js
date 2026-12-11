@@ -372,7 +372,14 @@ function mata(e) {
   if (!G.demo) {
     const c = D.bes[e.t] || 0;
     D.bes[e.t] = c + 1;
-    if (!c && NOM[e.t]) texto(e.x, e.y - e.r - 18, '¡Nueva en el bestiario!', '#ffc45e', 1);
+    if (!c && NOM[e.t])
+      texto(
+        e.x,
+        Math.max(e.y - e.r - 18, G.p.y - H / 2 / Z + 150 / Z),
+        '¡Nueva en el bestiario!',
+        '#ffc45e',
+        1
+      );
   }
   if (G.ps.rosario) cura(G.ps.rosario * 0.08);
   if (e.t === 'ataud') for (let i = 0; i < 3; i++) crea('calavera', e.x + rnd(-22, 22), e.y + rnd(-22, 22));
