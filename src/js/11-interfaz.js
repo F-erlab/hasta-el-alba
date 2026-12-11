@@ -539,8 +539,7 @@ function subeNivel(re) {
 function abreCofre(n) {
   modo = 'cofre';
   $('#aviso').style.opacity = 0;
-  son('evo');
-  vib([30, 40, 60]);
+  son('golpe');
   const g = [];
   for (let i = 0; i < n; i++) {
     const ev = Object.keys(G.w).find(puedeEvo);
@@ -557,21 +556,55 @@ function abreCofre(n) {
       ];
       o = c.length ? pick(c) : { x: 'moneda' };
     }
-    g.push(cartaO(o));
+    const c = cartaO(o);
+    c.classList.add('revela');
+    c.style.setProperty('--i', i);
+    g.push(c);
     aplica(o);
   }
-  const listo = performance.now() + 400;
-  pant([
-    h('h2', {}, 'Encontraste un cofre'),
-    ...g,
-    bt(
-      'Seguir',
-      () => {
-        if (performance.now() > listo) sigue();
-      },
-      'pr'
-    )
-  ]);
+  // El cofre tiembla, se abre con un destello y después aparecen las cartas de a una.
+  const espera = D.tem ? 0.9 : 0.15,
+    listo = performance.now() + (espera + 0.35 + n * 0.28 + 0.3) * 1000;
+  const seguir = bt(
+    'Seguir',
+    () => {
+      if (performance.now() > listo) sigue();
+    },
+    'pr'
+  );
+  seguir.classList.add('revela');
+  seguir.style.setProperty('--i', n);
+  pant([h('h2', {}, 'Encontraste un cofre'), cofreAnimado(), ...g, seguir]);
+  const p = $('.pant');
+  if (!D.tem) p.classList.add('sin-mov');
+  const abrir = () => {
+    if (p.classList.contains('cofre-abierto')) return;
+    p.classList.add('cofre-abierto');
+    son('evo');
+    vib([30, 40, 60]);
+  };
+  setTimeout(abrir, espera * 1000);
+  p.addEventListener('pointerdown', abrir);
+}
+function cofreAnimado() {
+  // El ícono del cofre partido en dos piezas: la tapa sale volando y la caja queda.
+  const pieza = (y0, y1) => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 144;
+    const g = c.getContext('2d');
+    g.beginPath();
+    g.rect(0, y0 * 3, 144, (y1 - y0) * 3);
+    g.clip();
+    g.drawImage(IS.cofre, 0, 0);
+    return c;
+  };
+  return h(
+    'div',
+    { cl: 'cofre-anim', 'aria-hidden': 'true' },
+    h('div', { cl: 'cofre-luz' }),
+    pieza(22.5, 48),
+    h('div', { cl: 'cofre-tapa' }, pieza(0, 22.5))
+  );
 }
 function pausa() {
   if (modo !== 'juego' || G.fin > 0) return;
