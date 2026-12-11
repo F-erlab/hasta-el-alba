@@ -1,2 +1,59 @@
-{"name":"Hasta el alba","short_name":"Hasta el alba","lang":"es-PY","start_url":"./","scope":"./","display":"standalone","background_color":"#0b1518","theme_color":"#0b1518",
-"icons":[{"src":"icono-180.png","sizes":"180x180","type":"image/png"},{"src":"icono-512.png","sizes":"512x512","type":"image/png","purpose":"any"}]}
+{
+ "id": "./",
+ "name": "Hasta el alba",
+ "short_name": "Hasta el alba",
+ "description": "Sobreviví la noche enfrentando criaturas de la mitología guaraní. Funciona sin conexión.",
+ "lang": "es-PY",
+ "dir": "ltr",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#0b1518",
+ "theme_color": "#0b1518",
+ "categories": [
+  "games"
+ ],
+ "icons": [
+  {
+   "src": "icono-180.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  },
+  {
+   "src": "icono-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icono-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "screenshots": [
+  {
+   "src": "captura-1.jpg",
+   "sizes": "1170x2532",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "Menú principal"
+  },
+  {
+   "src": "captura-2.jpg",
+   "sizes": "1170x2532",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "Una noche en el Chaco seco"
+  },
+  {
+   "src": "captura-3.jpg",
+   "sizes": "1170x2532",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "El bestiario"
+  }
+ ]
+}

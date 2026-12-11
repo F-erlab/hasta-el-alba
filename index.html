@@ -167,18 +167,18 @@ const EN={
 const OLAS=[[0,{mbopi:1}],[28,{mbopi:3,anima:2}],[75,{anima:3,vibora:2,mbopi:2}],[150,{vibora:3,jabali:1,mbopi:3}],[210,{jabali:2,lechuza:1,anima:5}],[300,{tronco:1,jabali:2,vibora:5,lechuza:1}],[375,{tronco:2,jabali:3,anima:5,mbopi:5,lechuza:1.2}]];
 const FIN=450;
 const MAPAS={
- monte:{n:'El monte',d:'Tierra colorada y monte cerrado.',olas:OLAS,jefes:[[150,'aoao'],[300,'monai'],[FIN,'luison']],banda:'mbopi',cerco:'anima',tb:'Una bandada cruza el monte',tc:'Las póras te rodean',
+ monte:{n:'El monte',go:'Salir al monte',d:'Tierra colorada y monte cerrado.',olas:OLAS,jefes:[[150,'aoao'],[300,'monai'],[FIN,'luison']],banda:'mbopi',cerco:'anima',tb:'Una bandada cruza el monte',tc:'Las póras te rodean',
   el:[['anima','mbopi'],['vibora','jabali'],['jabali','tronco','lechuza']],fin:'Luisón cayó y el monte vuelve a ser monte.',
   su:['#7d3a26',['#8a432c18','#6a2f1f22','#94502f16','#5f5a2c1c'],['#a5593a66','#55241888','#c27a4d44']]},
- chaco:{n:'Chaco seco',d:'Tierra rajada, espinas y polvo.',jefes:[[150,'jasy'],[300,'aoao'],[FIN,'teju']],banda:'carancho',cerco:'remolino',tb:'Bajan los caranchos',tc:'Los remolinos te encierran',
+ chaco:{n:'Chaco seco',go:'Salir al Chaco',d:'Tierra rajada, espinas y polvo.',jefes:[[150,'jasy'],[300,'aoao'],[FIN,'teju']],banda:'carancho',cerco:'remolino',tb:'Bajan los caranchos',tc:'Los remolinos te encierran',
   olas:[[0,{remolino:.6,carancho:1}],[28,{carancho:2,remolino:2,vibora:1}],[75,{tatu:1,carancho:2,vibora:2}],[150,{tatu:2,remolino:2,jabali:1,carancho:2}],[210,{cardon:.6,tatu:2,carancho:4,jabali:1.5}],[300,{cardon:1,tatu:3,remolino:3,carancho:4,jabali:2}],[375,{cardon:1.5,tatu:3,jabali:3,carancho:5,remolino:3}]],
   el:[['remolino','carancho'],['tatu','jabali'],['cardon','tatu']],fin:'Teju Jagua volvió a su cueva. Amanece sobre el Chaco.',
   su:['#9a663a',['#b07a4418','#8a582f22','#c48d5516','#7a6a3c1c'],['#c9955c66','#6e4426aa','#d9a86e44']]},
- ypa:{n:'Ypacaraí de noche',d:'Barro, juncos y bruma sobre el lago.',jefes:[[150,'monai'],[300,'kurupi'],[FIN,'mboitui']],banda:'mosquito',cerco:'sapo',tb:'Llega una nube de mosquitos',tc:'Los sapos te rodean',
+ ypa:{n:'Ypacaraí de noche',go:'Ir al lago',d:'Barro, juncos y bruma sobre el lago.',jefes:[[150,'monai'],[300,'kurupi'],[FIN,'mboitui']],banda:'mosquito',cerco:'sapo',tb:'Llega una nube de mosquitos',tc:'Los sapos te rodean',
   olas:[[0,{mosquito:1}],[28,{mosquito:3,sapo:2}],[75,{sapo:3,anima:2,mosquito:3}],[150,{yacare:1,sapo:3,mosquito:4}],[210,{yacare:2,lechuza:1,anima:4,mosquito:4}],[300,{yacare:2.5,sapo:4,lechuza:1,anima:4}],[375,{yacare:3,sapo:5,mosquito:6,lechuza:1.2}]],
   el:[['sapo','mosquito'],['yacare','sapo'],['yacare','lechuza']],fin:"Mbói Tu'i se hundió en el lago. Amanece en Ypacaraí.",
   su:['#3c4a32',['#2f5a4a22','#4a5a3022','#24403a2a','#56603a1c'],['#6f7a4a66','#1e2e24aa','#86926044']]},
- cemen:{n:'El cementerio',d:'Cruces, velas y algo que silba.',jefes:[[150,'jasy'],[300,'luison'],[FIN,'pombero']],banda:'mbopi',cerco:'pora',tb:'Los murciélagos salen del campanario',tc:'Las malas visiones te rodean',
+ cemen:{n:'El cementerio',go:'Entrar al cementerio',d:'Cruces, velas y algo que silba.',jefes:[[150,'jasy'],[300,'luison'],[FIN,'pombero']],banda:'mbopi',cerco:'pora',tb:'Los murciélagos salen del campanario',tc:'Las malas visiones te rodean',
   olas:[[0,{calavera:1}],[28,{calavera:3,mbopi:2}],[75,{calavera:3,pora:2,mbopi:2}],[150,{pora:3,ataud:.6,calavera:3}],[210,{ataud:1,pora:3,lechuza:1,anima:3}],[300,{ataud:1.5,pora:4,calavera:5,lechuza:1}],[375,{ataud:2,pora:5,calavera:5,anima:4,lechuza:1.2}]],
   el:[['calavera','mbopi'],['pora','calavera'],['ataud','pora','lechuza']],fin:'Pombero se fue silbando. Amanece en el cementerio.',
   su:['#4f4842',['#5a52481a','#3e3a3622','#6a5e5016','#4a5a3a1c'],['#7a706466','#2e2a26aa','#8a806e44']]}
@@ -240,7 +240,7 @@ function guardaPartida(){if(!G||G.demo||G.fin>0||!['juego','pausa','nivel','cofr
   try{localStorage.setItem('hasta_el_alba_partida',JSON.stringify(o))}catch(e){}guardar()}
 function borraPartida(){try{localStorage.removeItem('hasta_el_alba_partida')}catch(e){}}
 function leePartida(){try{const o=JSON.parse(localStorage.getItem('hasta_el_alba_partida'));return o&&PERS[o.q]&&o.w?o:null}catch(e){return null}}
-function retomar(){const o=leePartida();if(!o)return menu();D.p=o.q;if(MAPAS[o.m])D.mapa=o.m;nueva();for(const k of CAMPOS)if(o[k]!==undefined)G[k]=o[k];
+function retomar(){const o=leePartida();if(!o)return menu();guarda();D.p=o.q;if(MAPAS[o.m])D.mapa=o.m;nueva();for(const k of CAMPOS)if(o[k]!==undefined)G[k]=o[k];
   calc();G.p.hp=Math.max(1,o.hp);G.p.inv=3;G.can=G.t+6;modo='juego';ui.replaceChildren();$('#hud').hidden=false;pintaItems();HU={};ac2=0;aviso('Seguís donde estabas')}
 
 /* ───────── sonido ───────── */
@@ -401,6 +401,8 @@ let suelo,DECO,mapaVis;
 function ponMapa(id){if(mapaVis===id)return;mapaVis=id;const m=visual(MAPAS[id]);suelo=m.sueloC;DECO=m.decoC;pat=null}
 const brillo=(c0,c1)=>lienzo(128,128,1,g=>{const q=g.createRadialGradient(64,64,0,64,64,64);q.addColorStop(0,c0);q.addColorStop(1,c1);g.fillStyle=q;g.fillRect(0,0,128,128)});
 const LUZ=brillo('#ffb55a','#ffb55a00'),LUZV=brillo('#dfff7a','#dfff7a00'),LUZF=brillo('#ff8a30','#ff8a3000'),LUZR=brillo('#ff5040','#ff504000');
+function red(s,sc){const q=Math.max(.25,Math.round(sc*4)/4),m=s._m||(s._m=new Map());let c=m.get(q);
+  if(!c){c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(s.w*q));c.height=Math.max(1,Math.ceil(s.h*q));const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(s,0,0,c.width,c.height);c.w=s.w;c.h=s.h;m.set(q,c)}return c}
 let W=0,H=0,dpr=1,Z=1,sombra;
 function medir(){W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,2);cv.width=W*dpr;cv.height=H*dpr;Z=clamp(Math.sqrt(W*H)/610,.7,2.4);
   sombra=lienzo(Math.ceil(W/3),Math.ceil(H/3),1,g=>{const w=W/3,h=H/3,q=g.createRadialGradient(w/2,h/2,0,w/2,h/2,hyp(w,h)/2);q.addColorStop(0,'#06121800');q.addColorStop(.28,'#06121838');q.addColorStop(.62,'#061218b8');q.addColorStop(1,'#061218ee');g.fillStyle=q;g.fillRect(0,0,w+1,h+1)})}
@@ -623,12 +625,13 @@ function describe(o){
 const ui=$('#ui');
 function h(tag,at={},...hi){const e=document.createElement(tag);for(const k in at){if(k==='on')e.addEventListener('click',ev=>{audioOn();son('boton');at.on(ev)});else if(k==='cl')e.className=at[k];else if(k in e&&k!=='style')e[k]=at[k];else e.setAttribute(k,at[k])}for(const x of hi.flat())if(x!=null&&x!==false)e.append(x);return e}
 const bt=(t,on,cl='')=>h('button',{cl:'bt '+cl,on},t);
-function pant(hijos,o={}){ui.replaceChildren(h('div',{cl:'pant '+(o.cl??'velo'),id:o.id||''},o.crudo?hijos:h('div',{cl:'caja'},hijos)))}
+let ignorar=0;const guarda=()=>{if(!(history.state&&history.state.hea))try{history.pushState({hea:1},'')}catch(e){}};
+function pant(hijos,o={}){if(!o.raiz)guarda();ui.replaceChildren(h('div',{cl:'pant '+(o.cl??'velo'),id:o.id||''},o.crudo?hijos:h('div',{cl:'caja'},hijos)))}
 const pips=(l,m=5)=>h('span',{cl:'pips'},Array.from({length:m},(_,i)=>h('b',{cl:i<l?'on':''})));
-function menu(){if(window.__recarga){location.reload();return}modo='menu';$('#aviso').style.opacity=0;$('#hud').hidden=true;nueva(1);
+function menu(){if(history.state&&history.state.hea){ignorar=1;try{history.back()}catch(e){}}if(window.__recarga){location.reload();return}modo='menu';$('#aviso').style.opacity=0;$('#hud').hidden=true;nueva(1);
   pant([h('div',{cl:'caja'},h('h1',{},'Hasta el alba'),h('p',{},'El farol está prendido y algo se mueve en el monte. Aguantá la noche.')),
    h('div',{cl:'caja'},...(leePartida()?[bt('Continuar partida',retomar,'pr'),bt('Partida nueva',prepara)]:[bt('Jugar',prepara,'pr')]),h('div',{cl:'dos'},bt('Mejoras',mejoras),bt('Bestiario',bestiario)),h('div',{cl:'dos'},bt('Guía',guia),bt('Habilidades',habilidades)),bt('Ajustes',ajustes),
-    h('p',{cl:'nota'},D.part?[h('span',{cl:'mon'},D.mon+' monedas'),` · Mejor noche ${fmt(D.best)}`]:'Mové con un dedo. Las armas atacan solas.'))],{cl:'',id:'menu',crudo:1})}
+    h('p',{cl:'nota'},D.part?[h('span',{cl:'mon'},D.mon+' monedas'),` · Mejor noche ${fmt(D.best)}`]:'Mové con un dedo. Las armas atacan solas.'))],{cl:'',id:'menu',crudo:1,raiz:1})}
 const barra=(t,x)=>h('div',{cl:'tope'},h('button',{cl:'atras',on:menu},'‹ Volver'),h('h2',{},t),x||null);
 const cab=t=>{const c=document.createElement('canvas');c.width=c.height=60;c.getContext('2d').drawImage(IS.moneda,0,0,60,60);return barra(t,h('span',{cl:'mon','aria-label':D.mon+' monedas'},c,String(D.mon)))};
 function prepara(keep){const y0=keep&&$('.pant')?$('.pant').scrollTop:0;
@@ -637,7 +640,7 @@ function prepara(keep){const y0=keep&&$('.pant')?$('.pant').scrollTop:0;
    h('h3',{},'Lugar'),...ORDEN.map(cartaMapa),
    h('h3',{},'Dificultad'),h('div',{cl:'noches'},[0,1,2,3,4].map(i=>h('button',{cl:D.noche===i?'sel':'',disabled:i>D.max,'aria-label':'Noche '+(i+1),on(){D.noche=i;guardar();prepara(1)}},i+1))),
    h('p',{},D.noche?`Criaturas ${D.noche*35} % más duras, ${D.noche*30} % más monedas.`:D.max?'La noche original.':'Superá esta noche para abrir la siguiente.'),
-   bt('Salir al monte',empezar,'pr')]);if(y0)$('.pant').scrollTop=y0}
+   bt((MAPAS[D.mapa]||MAPAS.monte).go,empezar,'pr')]);if(y0)$('.pant').scrollTop=y0}
 function mejoras(){pant([cab('Mejoras'),h('p',{},'Quedan para siempre, en todas las partidas.'),...Object.keys(MEJ).map(k=>{const m=MEJ[k],l=mj(k),c=m.c*(l+1),x=l>=m.m;
    return h('div',{cl:'carta'},h('div',{},h('h3',{},m.n,pips(l,m.m)),h('p',{},m.d)),h('button',{cl:'precio',disabled:x||D.mon<c,'aria-label':x?m.n+' al máximo':`Comprar ${m.n} por ${c} monedas`,on(){D.mon-=c;D.mej[k]=l+1;guardar();mejoras()}},x?'Máx.':c))})])}
 function guia(){const L=(t,d)=>h('div',{cl:'carta',style:'min-height:0'},h('div',{},h('h3',{},t),h('p',{},d)));
@@ -665,7 +668,7 @@ function ajustes(){const ta=h('textarea',{value:codigo(),'aria-label':'Código d
   pant([barra('Ajustes'),it('mus','Música'),it('son','Efectos de sonido'),it('vib','Vibración'),it('tem','Temblor de pantalla'),
    h('h3',{},'Respaldo'),av,ta,h('div',{cl:'dos'},bt('Copiar código',async()=>{ta.value=codigo();let ok=0;try{await navigator.clipboard.writeText(ta.value);ok=1}catch(e){ta.focus();ta.select();try{ok=document.execCommand('copy')}catch(e){}}av.textContent=ok?'Código copiado.':'No se pudo copiar solo: mantené apretado el texto y copialo.'}),bt('Borrar casilla',()=>{ta.value='';ta.focus()})),
    bt('Cargar el código pegado',()=>{try{cargarCodigo(ta.value);ajustes();$('.pant p').textContent='Progreso cargado.'}catch(e){av.textContent='Ese código no es válido. Revisá que esté completo, desde ALBA- hasta el final.'}})])}
-function empezar(){nueva();modo='juego';ui.replaceChildren();$('#hud').hidden=false;pintaItems();HU={};aviso(D.part?'Noche '+(G.n+1):'Arrastrá el dedo para moverte')}
+function empezar(){guarda();nueva();modo='juego';ui.replaceChildren();$('#hud').hidden=false;pintaItems();HU={};aviso(D.part?'Noche '+(G.n+1):'Arrastrá el dedo para moverte')}
 function sigue(){ui.replaceChildren();modo='juego';ant=performance.now();sueltaJ()}
 function pintaItems(){$('#items').replaceChildren(...Object.keys(G.w).map(k=>icono(k,G.w[k]>5)),...Object.keys(G.ps).map(k=>icono(k)))}
 function cartaO(o,on){const d=describe(o);return h(on?'button':'div',{cl:'carta'+(d.evo?' evo':''),...(on?{on}:{})},icono(d.i,d.evo),h('div',{},h('h3',{},d.t,d.l?pips(d.l):null),h('p',{},d.d),d.h?h('small',{},d.h):null))}
@@ -675,11 +678,12 @@ function subeNivel(re){modo='nivel';$('#aviso').style.opacity=0;if(!re){son('niv
 function abreCofre(n){modo='cofre';$('#aviso').style.opacity=0;son('evo');vib([30,40,60]);const g=[];
   for(let i=0;i<n;i++){const ev=Object.keys(G.w).find(puedeEvo);let o;if(ev)o={a:1,k:ev,l:6};else{const c=[...Object.keys(G.w).filter(k=>G.w[k]<5).map(k=>({a:1,k,l:G.w[k]+1})),...Object.keys(G.ps).filter(k=>G.ps[k]<5).map(k=>({a:0,k,l:G.ps[k]+1}))];o=c.length?pick(c):{x:'moneda'}}g.push(cartaO(o));aplica(o)}
   const listo=performance.now()+400;pant([h('h2',{},'Encontraste un cofre'),...g,bt('Seguir',()=>{if(performance.now()>listo)sigue()},'pr')])}
-function pausa(){if(modo!=='juego'||G.fin>0)return;modo='pausa';sueltaJ();pant([h('h2',{},'En pausa'),bt('Seguir',sigue,'pr'),...Object.keys(G.w).map(k=>cartaO2(k)),bt('Guardar y salir al menú',()=>{guardaPartida();menu()}),bt('Abandonar la noche',perder)])}
+function pausa(){if(modo!=='juego'||G.fin>0)return;modo='pausa';sueltaJ();pant([h('h2',{},'En pausa'),bt('Seguir',sigue,'pr'),...Object.keys(G.w).map(k=>cartaO2(k)),bt('Guardar y salir al menú',()=>{guardaPartida();menu()}),bt('Abandonar la noche',confirma)])}
 const cartaO2=k=>{const l=G.w[k],w=ARMAS[k];return h('div',{cl:'carta'+(l>5?' evo':'')},icono(k,l>5),h('div',{},h('h3',{},l>5?w.evo:w.n,l<6?pips(l):null),h('p',{},l>5?w.ed:'Evoluciona con: '+PASIVOS[w.pas].n+(G.ps[w.pas]?' (ya lo tenés)':''))))};
 function cuentas(){borraPartida();const bo=G.t/6*(1+G.n*.3);G.mon+=bo-(G.bo||0);G.bo=bo;const m=Math.round(G.mon-(G.cob||0));G.cob=(G.cob||0)+m;D.mon+=m;D.best=Math.max(D.best,G.t|0);D.kills+=G.kills-(G.ck||0);G.ck=G.kills;if(!G.cp){G.cp=1;D.part++}guardar()}
 const tabla=()=>h('table',{},[['Tiempo',fmt(G.t)],['Criaturas vencidas',G.kills],['Nivel',G.lv],['Monedas ganadas',Math.round(G.mon)]].map(([a,b])=>h('tr',{},h('td',{},a),h('td',{},b))));
 const avG=()=>guardaOk?null:h('p',{cl:'nota'},'Este navegador puede no guardar el progreso. Copiá tu código en Ajustes.');
+function confirma(){pant([h('h2',{},'¿Abandonar la noche?'),h('p',{},'Se termina esta partida. Te quedás con las monedas que juntaste.'),bt('No, seguir jugando',sigue,'pr'),bt('Sí, abandonar',perder)])}
 function perder(){if(modo==='fin')return;modo='fin';$('#aviso').style.opacity=0;sueltaJ();cuentas();son('fin');vib([60,50,160]);const f=FIN-G.t;
   pant([h('h2',{},G.gano?'Hasta acá llegaste':'La noche te alcanzó'),h('p',{},G.gano?'Ya habías visto el amanecer. Esto fue de regalo.':f>0?`Faltaban ${fmt(f)} para enfrentar a ${NOM[G.m.jefes[2][1]]}.`:'Estuviste a un paso del amanecer.'),tabla(),avG(),bt('Otra vez',empezar,'pr'),h('div',{cl:'dos'},bt('Mejoras',mejoras),bt('Menú',menu))])}
 function victoria(){modo='fin';sueltaJ();G.mon+=40*(1+G.n*.3);D.vict++;const nu=G.n===D.max&&D.max<4;if(nu)D.max++;cuentas();
@@ -694,7 +698,7 @@ function hud(){const set=(k,v,f)=>{if(HU[k]!==v){HU[k]=v;f(v)}};
 /* ───────── dibujo de la escena ───────── */
 const hash=(x,y)=>{let n=Math.imul(x,374761393)^Math.imul(y,668265263);n=Math.imul(n^(n>>>13),1274126177);return(n^(n>>>16))>>>0};
 let pat;
-function esc(id,x,y,k,mi,rot,fl,sy=1){const s=SP[fl?id+'!':id];cx.save();cx.translate(x,y);if(rot)cx.rotate(rot);cx.scale(k*mi,k*sy);cx.drawImage(s,-s.w/2,-s.h/2,s.w,s.h);cx.restore()}
+function esc(id,x,y,k,mi,rot,fl,sy=1){const s=red(SP[fl?id+'!':id],dpr*Z*Math.abs(k));cx.save();cx.translate(x,y);if(rot)cx.rotate(rot);cx.scale(k*mi,k*sy);cx.drawImage(s,-s.w/2,-s.h/2,s.w,s.h);cx.restore()}
 const halo=(s,x,y,r,a)=>{cx.globalAlpha=a;cx.drawImage(s,x-r,y-r,r*2,r*2)};
 function dibuja(now){
   const p=G.p,t=now/1000;let ox=p.x,oy=p.y+(modo==='menu'?0:0);
@@ -702,7 +706,7 @@ function dibuja(now){
   const s=dpr*Z,vw=W/2/Z,vh=H/2/Z;
   cx.setTransform(s,0,0,s,(W/2-ox*Z)*dpr,(H/2-oy*Z)*dpr);
   pat=pat||cx.createPattern(suelo,'repeat');cx.fillStyle=pat;cx.fillRect(ox-vw-4,oy-vh-4,vw*2+8,vh*2+8);
-  for(let i=Math.floor((ox-vw-40)/92);i<=(ox+vw+40)/92;i++)for(let j=Math.floor((oy-vh-40)/92);j<=(oy+vh+40)/92;j++){const q=hash(i,j),u=q%11;if(u>7)continue;const d=DECO[[0,0,0,1,1,2,3,4][u]];cx.drawImage(d,i*92+(q>>8)%52-20,j*92+(q>>16)%52-20,40,40)}
+  for(let i=Math.floor((ox-vw-40)/92);i<=(ox+vw+40)/92;i++)for(let j=Math.floor((oy-vh-40)/92);j<=(oy+vh+40)/92;j++){const q=hash(i,j),u=q%11;if(u>7)continue;const d=DECO[[0,0,0,1,1,2,3,4][u]];cx.drawImage(red(d,dpr*Z),i*92+(q>>8)%52-20,j*92+(q>>16)%52-20,40,40)}
   cx.globalCompositeOperation='lighter';const tit=1+Math.sin(t*9)*.012+Math.sin(t*23)*.008;halo(LUZ,p.x,p.y,210*tit,.3*(1-G.alba));
   if(G.w.farol){const L=G.w.farol,r=ARMAS.farol.lv[L-1].ar*G.S.area;halo(LUZ,p.x,p.y,r*1.25,.42);cx.globalAlpha=.35;cx.strokeStyle='#ffd37a';cx.lineWidth=2;cx.beginPath();cx.arc(p.x,p.y,r,0,TAU);cx.stroke()}
   for(const f of G.fu)if(!f.k)halo(LUZF,f.x,f.y,f.r*1.5,.6*Math.min(1,f.l*2));cx.globalAlpha=1;cx.globalCompositeOperation='source-over';
@@ -711,7 +715,7 @@ function dibuja(now){
   peligros(t);
   const vis=(o,m=60)=>Math.abs(o.x-ox)<vw+m&&Math.abs(o.y-oy)<vh+m;
   for(const g of G.ge)if(vis(g)){const r=g.v>9?6.5:g.v>3?5.4:g.v>1?4.6:3.9;cx.fillStyle=g.v>9?'#ff8f5a':g.v>3?'#ffd75e':g.v>1?'#7fd3e0':'#9be07f';cx.beginPath();cx.moveTo(g.x,g.y-r*1.4);cx.quadraticCurveTo(g.x+r*1.3,g.y,g.x,g.y+r);cx.quadraticCurveTo(g.x-r*1.3,g.y,g.x,g.y-r*1.4);cx.fill()}
-  for(const o of G.ob)if(vis(o)){const k=o.t==='cofre'?38:o.t==='moneda'?19:28,y=o.y+Math.sin(o.f*4)*2.5;cx.globalCompositeOperation='lighter';halo(LUZ,o.x,y,k*1.1,.5);cx.globalAlpha=1;cx.globalCompositeOperation='source-over';cx.drawImage(IS[o.t],o.x-k/2,y-k/2,k,k)}
+  for(const o of G.ob)if(vis(o)){const k=o.t==='cofre'?38:o.t==='moneda'?19:28,y=o.y+Math.sin(o.f*4)*2.5;cx.globalCompositeOperation='lighter';halo(LUZ,o.x,y,k*1.1,.5);cx.globalAlpha=1;cx.globalCompositeOperation='source-over';cx.drawImage(red(IS[o.t],dpr*Z*k/48),o.x-k/2,y-k/2,k,k)}
   /* avisos de embestida */
   for(const e of G.en)if(e.es===1&&!e.dead){const l=e.jf?250:150;cx.globalAlpha=.35+.2*Math.sin(t*30);cx.strokeStyle='#ff5a3c';cx.lineWidth=e.r*1.2;cx.lineCap='round';cx.beginPath();cx.moveTo(e.x,e.y);cx.lineTo(e.x+Math.cos(e.an)*l,e.y+Math.sin(e.an)*l);cx.stroke()}cx.globalAlpha=1;
   G.en.sort((a,b)=>a.y-b.y);let pj=false;
@@ -785,9 +789,13 @@ addEventListener('contextmenu',e=>{if(e.target.tagName!=='TEXTAREA')e.preventDef
 document.addEventListener('gesturestart',e=>e.preventDefault());
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pausa();guardaPartida();if(ac)ac.suspend()}else if(ac)ac.resume()});
 $('#bpausa').addEventListener('click',pausa);
+addEventListener('popstate',()=>{if(ignorar){ignorar=0;return}
+  if(modo==='juego'){pausa();guarda();return}
+  if(modo==='pausa'||modo==='nivel'||modo==='cofre'){guarda();return}
+  if(modo==='fin'||modo==='menu'&&$('.tope'))menu()});
 
 /* ───────── ciclo ───────── */
-const TEST=location.hash==='#prueba';
+const TEST=false;
 let ant=performance.now(),ac2=0;
 function ciclo(now){requestAnimationFrame(ciclo);let dt=Math.min(.08,(now-ant)/1000);ant=now;if(dt<0)dt=0;
   if(modo==='juego'&&!window.__para){if(G.lento>0){G.lento-=dt;dt*=.3}ac2+=dt;let n=0;while(ac2>=1/60&&modo==='juego'&&n++<5){ac2-=1/60;paso1(1/60)}if(ac2>.05)ac2=0;hud()}
