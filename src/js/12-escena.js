@@ -15,6 +15,22 @@ function esc(id, x, y, k, mi, rot, fl, sy = 1) {
   cx.drawImage(s, -s.w / 2, -s.h / 2, s.w, s.h);
   cx.restore();
 }
+const FUENTE_G = '800 17px sans-serif-condensed,"Arial Narrow",sans-serif',
+  FUENTE_C = '700 12px sans-serif-condensed,"Arial Narrow",sans-serif';
+/* balas enemigas pre-dibujadas, una por color */
+const BALAS = new Map();
+const balaS = c => {
+  let s = BALAS.get(c);
+  if (!s) {
+    s = lienzo(18, 18, 4, g => {
+      ov(g, 9, 9, 8.5, 8.5, '#3a0d0acc');
+      ov(g, 9, 9, 6.2, 6.2, c);
+      ov(g, 8, 8, 2.6, 2.6, '#ffe1c9');
+    });
+    BALAS.set(c, s);
+  }
+  return s;
+};
 const halo = (s, x, y, r, a) => {
   cx.globalAlpha = a;
   cx.drawImage(s, x - r, y - r, r * 2, r * 2);
@@ -100,21 +116,23 @@ function dibuja(now) {
       cx.quadraticCurveTo(g.x - r * 1.3, g.y, g.x, g.y - r * 1.4);
       cx.fill();
     }
+  /* objetos: primero todos los halos, después los íconos */
+  const tamOb = o => (o.t === 'cofre' ? 38 : o.t === 'moneda' ? 19 : 28);
+  cx.globalCompositeOperation = 'lighter';
+  for (const o of G.ob) if (vis(o)) halo(LUZ, o.x, o.y + Math.sin(o.f * 4) * 2.5, tamOb(o) * 1.1, 0.5);
+  cx.globalAlpha = 1;
+  cx.globalCompositeOperation = 'source-over';
   for (const o of G.ob)
     if (vis(o)) {
-      const k = o.t === 'cofre' ? 38 : o.t === 'moneda' ? 19 : 28,
+      const k = tamOb(o),
         y = o.y + Math.sin(o.f * 4) * 2.5;
-      cx.globalCompositeOperation = 'lighter';
-      halo(LUZ, o.x, y, k * 1.1, 0.5);
-      cx.globalAlpha = 1;
-      cx.globalCompositeOperation = 'source-over';
       cx.drawImage(red(IS[o.t], (dpr * Z * k) / 48), o.x - k / 2, y - k / 2, k, k);
     }
   /* avisos de embestida */
   for (const e of G.en)
     if (e.es === 1 && !e.dead) {
       const l = e.jf ? 250 : 150;
-      cx.globalAlpha = 0.35 + 0.2 * Math.sin(t * 30);
+      cx.globalAlpha = D.des ? 0.45 : 0.35 + 0.2 * Math.sin(t * 30);
       cx.strokeStyle = '#ff5a3c';
       cx.lineWidth = e.r * 1.2;
       cx.lineCap = 'round';
@@ -125,6 +143,22 @@ function dibuja(now) {
     }
   cx.globalAlpha = 1;
   G.en.sort((a, b) => a.y - b.y);
+  /* sombras de todas las criaturas en un solo trazo */
+  cx.fillStyle = '#0005';
+  cx.beginPath();
+  for (const e of G.en) {
+    if (!vis(e, 90)) continue;
+    const sx = e.x,
+      sy = e.y + e.r * (e.t === 'mbopi' || e.t === 'carancho' || e.t === 'mosquito' ? 1.9 : 1.05);
+    cx.moveTo(sx + e.r * 0.9, sy);
+    cx.ellipse(sx, sy, e.r * 0.9, e.r * 0.35, 0, 0, TAU);
+  }
+  cx.fill();
+  /* halos de las élites en una sola pasada */
+  cx.globalCompositeOperation = 'lighter';
+  for (const e of G.en) if (e.el && vis(e, 90)) halo(LUZR, e.x, e.y, e.r * 2.6, 0.55);
+  cx.globalAlpha = 1;
+  cx.globalCompositeOperation = 'source-over';
   let pj = false;
   for (const e of G.en) {
     if (!pj && e.y > p.y) {
@@ -132,24 +166,6 @@ function dibuja(now) {
       pj = true;
     }
     if (!vis(e, 90)) continue;
-    cx.fillStyle = '#0005';
-    cx.beginPath();
-    cx.ellipse(
-      e.x,
-      e.y + e.r * (e.t === 'mbopi' || e.t === 'carancho' || e.t === 'mosquito' ? 1.9 : 1.05),
-      e.r * 0.9,
-      e.r * 0.35,
-      0,
-      0,
-      TAU
-    );
-    cx.fill();
-    if (e.el) {
-      cx.globalCompositeOperation = 'lighter';
-      halo(LUZR, e.x, e.y, e.r * 2.6, 0.55);
-      cx.globalAlpha = 1;
-      cx.globalCompositeOperation = 'source-over';
-    }
     let id = e.t,
       ro = 0,
       sy = 1,
@@ -185,7 +201,7 @@ function dibuja(now) {
     else ro = Math.sin(e.f * 9) * 0.06;
     if (e.int) cx.globalAlpha = e.t === 'jasy' ? clamp(e.cd / 0.45, 0.05, 1) : e.t === 'pora' ? 0.18 : 0.07;
     if (e.es === 1) tx = rnd(-2, 2);
-    esc(id, e.x + tx, e.y + dy, e.k, e.mi || 1, ro, e.fl > 0, sy);
+    esc(id, e.x + tx, e.y + dy, e.k, e.mi || 1, ro, e.fl > 0 && !D.des, sy);
     cx.globalAlpha = 1;
     if (e.el) {
       cx.fillStyle = '#0009';
@@ -230,12 +246,6 @@ function dibuja(now) {
       cx.fillStyle = '#d9402c';
       cx.fillRect(-15, -3, 5, 6);
       cx.restore();
-      if (q.ev) {
-        cx.globalCompositeOperation = 'lighter';
-        halo(LUZF, q.x, q.y, 22, 0.7);
-        cx.globalAlpha = 1;
-        cx.globalCompositeOperation = 'source-over';
-      }
     } else if (q.t === 'gu') {
       const u = Math.min(1, q.tt / q.du),
         hh = Math.sin(Math.PI * u) * 46;
@@ -248,12 +258,20 @@ function dibuja(now) {
       ov(cx, q.x, q.y, 5, 5, '#dfe7e8');
     }
   }
+  /* halos de flechas de fuego y de balas especiales en una sola pasada */
+  cx.globalCompositeOperation = 'lighter';
+  for (const q of G.pr) if (q.t === 'fl' && q.ev) halo(LUZF, q.x, q.y, 22, 0.7);
+  for (const b of G.eb) if (b.hm && vis(b, 30)) halo(LUZ, b.x, b.y, 30, 0.9);
+  cx.globalAlpha = 1;
+  cx.globalCompositeOperation = 'source-over';
+  const sb = dpr * Z;
   for (const b of G.eb) {
+    if (b.lz) {
+      soga(b.lz, b.x, b.y);
+      continue;
+    }
+    if (!vis(b, 30)) continue;
     if (b.hm) {
-      cx.globalCompositeOperation = 'lighter';
-      halo(LUZ, b.x, b.y, 30, 0.9);
-      cx.globalAlpha = 1;
-      cx.globalCompositeOperation = 'source-over';
       cx.save();
       cx.translate(b.x, b.y);
       cx.rotate(t * 5);
@@ -269,13 +287,7 @@ function dibuja(now) {
       ov(cx, b.x, b.y, 2.6, 2.6, '#fff');
       continue;
     }
-    if (b.lz) {
-      soga(b.lz, b.x, b.y);
-      continue;
-    }
-    ov(cx, b.x, b.y, 8.5, 8.5, '#3a0d0acc');
-    ov(cx, b.x, b.y, 6.2, 6.2, b.c || '#ff5d45');
-    ov(cx, b.x - 1, b.y - 1, 2.6, 2.6, '#ffe1c9');
+    cx.drawImage(red(balaS(b.c || '#ff5d45'), sb), b.x - 9, b.y - 9, 18, 18);
   }
   if (p.tir > 0 && p.tirE && !p.tirE.dead) soga(p.tirE, p.x, p.y - 2);
   for (const e of G.ef) {
@@ -353,9 +365,11 @@ function dibuja(now) {
   cx.textAlign = 'center';
   cx.lineWidth = 3;
   cx.strokeStyle = '#000a';
+  let fuente = '';
   for (const x of G.tx) {
     cx.globalAlpha = Math.min(1, x.l * 3);
-    cx.font = (x.g ? '800 17px ' : '700 12px ') + 'sans-serif-condensed,"Arial Narrow",sans-serif';
+    const f = x.g ? FUENTE_G : FUENTE_C;
+    if (f !== fuente) cx.font = fuente = f;
     cx.strokeText(x.s, x.x, x.y);
     cx.fillStyle = x.c;
     cx.fillText(x.s, x.x, x.y);
@@ -379,7 +393,7 @@ function dibuja(now) {
     cx.globalAlpha = 1;
   }
   if (G.flash > 0) {
-    cx.globalAlpha = Math.min(0.55, G.flash) * (D.tem ? 1 : 0.4);
+    cx.globalAlpha = Math.min(0.55, G.flash) * (D.tem && !D.des ? 1 : 0.4);
     cx.fillStyle = '#fff3d6';
     cx.fillRect(0, 0, W, H);
     cx.globalAlpha = 1;

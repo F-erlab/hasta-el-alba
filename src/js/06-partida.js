@@ -292,7 +292,11 @@ function chispas(x, y, c, n, v = 90) {
   }
 }
 function texto(x, y, s, c, g) {
-  if (G.tx.length < 45 || g) G.tx.push({ x: x + rnd(-6, 6), y, s, c, l: 0.7, g });
+  if (G.tx.length < 45 || g) {
+    const o = { x: x + rnd(-6, 6), y, s, c, l: 0.7, g };
+    G.tx.push(o);
+    return o;
+  }
 }
 const COLM = {
   mbopi: '#a487b5',
@@ -342,8 +346,19 @@ function pega(e, dm, kx = 0, ky = 0) {
     e.kx += kx * m;
     e.ky += ky * m;
   }
-  if (e.t !== 'cantaro')
-    texto(e.x, e.y - e.r * 1.3, Math.max(1, Math.round(dm)), cr ? '#ffc45e' : '#fff', cr ? 1 : 0);
+  if (e.t !== 'cantaro') {
+    // Golpes seguidos a la misma criatura se suman en un solo número.
+    const n = Math.max(1, Math.round(dm)),
+      u = e.tn;
+    if (!cr && u && u.l > 0.45) {
+      u.s += n;
+      u.l = 0.7;
+      u.y = e.y - e.r * 1.3;
+    } else {
+      const o = texto(e.x, e.y - e.r * 1.3, n, cr ? '#ffc45e' : '#fff', cr ? 1 : 0);
+      if (!cr) e.tn = o;
+    }
+  }
   son('golpe', 0.05);
   if (e.hp <= 0) mata(e);
 }

@@ -112,7 +112,7 @@ function enemigos(dt) {
         case 'remolino': {
           const w = Math.sin(e.f * 1.3) * 1.8;
           [vx, vy] = [vx - vy * w, vy + vx * w];
-          const q = hyp(vx, vy) / e.sp;
+          const q = hyp(vx, vy) / e.sp || 1; // q = 0 si la criatura está justo encima del jugador
           vx /= q;
           vy /= q;
           break;
@@ -285,7 +285,7 @@ function enemigos(dt) {
           } else {
             const s = d < 130 ? 1.6 : Math.sin(e.f * 1.1) * 1.1 + 0.5;
             [vx, vy] = [vx - vy * s, vy + vx * s];
-            const q = hyp(vx, vy) / e.sp;
+            const q = hyp(vx, vy) / e.sp || 1; // q = 0 si la criatura está justo encima del jugador
             vx /= q;
             vy /= q;
             e.cd -= dt;
@@ -294,9 +294,9 @@ function enemigos(dt) {
               for (let i = -2; i <= 2; i++) bala(e.x, e.y, a + i * 0.2, 170, e.dm * 0.6, '#9be07f');
               son('tiro');
             }
-            e.d2 = (e.d2 ?? 6) - dt;
-            if (e.d2 < 0) {
-              e.d2 = f ? 5 : 7;
+            e.zb = (e.zb ?? 6) - dt;
+            if (e.zb < 0) {
+              e.zb = f ? 5 : 7;
               e.dv = 2;
               son('jefe');
             }
@@ -368,7 +368,7 @@ function enemigos(dt) {
         case 'monai': {
           const s = d < 130 ? 1.6 : Math.sin(e.f * 1.1) * 1.1 + 0.5;
           [vx, vy] = [vx - vy * s, vy + vx * s];
-          const q = hyp(vx, vy) / e.sp;
+          const q = hyp(vx, vy) / e.sp || 1; // q = 0 si la criatura está justo encima del jugador
           vx /= q;
           vy /= q;
           e.cd -= dt;

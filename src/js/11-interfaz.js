@@ -415,6 +415,7 @@ function ajustes() {
     it('son', 'Efectos de sonido'),
     it('vib', 'Vibración'),
     it('tem', 'Temblor de pantalla'),
+    it('des', 'Reducir destellos'),
     h('h3', {}, 'Respaldo'),
     av,
     ta,

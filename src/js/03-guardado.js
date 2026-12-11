@@ -18,6 +18,7 @@ const BASE = () => ({
   son: 1,
   mus: 1,
   vib: 1,
+  des: 0,
   tem: matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 1
 });
 let D = BASE();
