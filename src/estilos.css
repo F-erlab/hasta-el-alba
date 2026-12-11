@@ -260,6 +260,14 @@ p {
 .bt:disabled {
   opacity: 0.45;
 }
+.revivir {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.revivir .nota {
+  margin: 0;
+}
 .dos {
   display: grid;
   grid-template-columns: 1fr 1fr;

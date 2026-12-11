@@ -81,7 +81,8 @@ const CAMPOS = [
   'cob',
   'ck',
   'cp',
-  'bo'
+  'bo',
+  'rv'
 ];
 function guardaPartida() {
   if (!G || G.demo || G.fin > 0 || !['juego', 'pausa', 'nivel', 'cofre'].includes(modo)) return;

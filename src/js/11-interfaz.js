@@ -678,6 +678,33 @@ function confirma() {
     bt('Sí, abandonar', perder)
   ]);
 }
+/* Revivir con monedas: 50 + 25 por minuto aguantado, más caro en noches altas,
+   y se duplica cada vez que revivís en la misma partida. */
+const costoRev = () => Math.round((50 + (G.t / 60) * 25) * (1 + G.n * 0.3) * 2 ** (G.rv || 0));
+function revivir() {
+  const c = costoRev();
+  if (D.mon < c || G.p.hp > 0) return;
+  D.mon -= c;
+  G.rv = (G.rv || 0) + 1;
+  guardar();
+  G.p.hp = G.S.vida * 0.6;
+  G.p.inv = 3;
+  sigue();
+  explota(200, 200);
+  son('evo');
+  aviso('Te levantás otra vez');
+}
+const botonRev = () => {
+  if (G.demo || G.p.hp > 0) return null;
+  const c = costoRev(),
+    ok = D.mon >= c;
+  return h(
+    'div',
+    { cl: 'revivir' },
+    h('button', { cl: 'bt' + (ok ? ' pr' : ''), disabled: !ok, on: revivir }, `Revivir por ${c} monedas`),
+    h('p', { cl: 'nota' }, ok ? `Tenés ${D.mon} monedas.` : `Tenés ${D.mon} monedas: te faltan ${c - D.mon}.`)
+  );
+};
 function perder() {
   if (modo === 'fin') return;
   modo = 'fin';
@@ -686,7 +713,8 @@ function perder() {
   cuentas();
   son('fin');
   vib([60, 50, 160]);
-  const f = FIN - G.t;
+  const f = FIN - G.t,
+    rev = botonRev();
   pant([
     h('h2', {}, G.gano ? 'Hasta acá llegaste' : 'La noche te alcanzó'),
     h(
@@ -701,7 +729,8 @@ function perder() {
     tabla(),
     abrio(),
     avG(),
-    bt('Otra vez', empezar, 'pr'),
+    rev,
+    bt('Otra vez', empezar, rev && D.mon >= costoRev() ? '' : 'pr'),
     h('div', { cl: 'dos' }, bt('Mejoras', mejoras), bt('Menú', menu))
   ]);
 }
