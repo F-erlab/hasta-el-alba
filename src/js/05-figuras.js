@@ -646,23 +646,47 @@ const IC = {
     li(g, 'M21.5 6V11', '#e8c48e', 1.2);
   },
   piola: g => {
-    // Piola enrollada con la punta suelta en S, como la cuerda del trompo.
+    // Rollo de piola en dos lazos, atado al medio con una vuelta.
     const c = '#efe4c8',
       o = '#8f7d58',
-      cola = 'M28 31Q41 31 39 38Q37 45 46 45';
-    li(g, cola, o, 5.6);
-    li(g, cola, c, 3.6);
-    for (const [y, rx] of [
-      [9, 5],
-      [14, 9],
-      [20, 12],
-      [27, 14]
-    ]) {
-      ov(g, 19, y, rx + 1.3, 5.3, o);
-      ov(g, 19, y, rx, 4, c);
-      for (let x = -rx + 2.5; x < rx - 1; x += 3.2) li(g, `M${19 + x} ${y + 2.4}l2.2 -4.4`, o, 1);
-    }
-    for (let k = 0; k < 4; k++) li(g, `M${31 + k * 3.2} ${31.5 + (k > 1 ? 4 : 0)}l1.6 -3`, o, 0.9);
+      lazo = (x, y, rx, ry, r) => {
+        g.save();
+        g.translate(x, y);
+        g.rotate(r);
+        g.beginPath();
+        g.ellipse(0, 0, rx, ry, 0, 0, TAU);
+        g.strokeStyle = o;
+        g.lineWidth = 4.6;
+        g.stroke();
+        g.strokeStyle = c;
+        g.lineWidth = 2.8;
+        g.stroke();
+        // trenzado
+        g.strokeStyle = o;
+        g.lineWidth = 0.9;
+        for (let a = 0; a < TAU; a += 0.42) {
+          const px = Math.cos(a) * rx,
+            py = Math.sin(a) * ry;
+          g.beginPath();
+          g.moveTo(px - 1.1, py - 1.1);
+          g.lineTo(px + 1.1, py + 1.1);
+          g.stroke();
+        }
+        g.restore();
+      };
+    lazo(13.5, 24, 10, 8.5, -0.12);
+    lazo(15, 23.5, 7.5, 5.5, -0.08);
+    lazo(34.5, 24, 11, 9.5, 0.12);
+    lazo(33, 24.5, 8.5, 6.5, 0.1);
+    // vuelta del medio
+    g.beginPath();
+    g.roundRect ? g.roundRect(21, 12.5, 7, 23, 3.5) : g.rect(21, 12.5, 7, 23);
+    g.fillStyle = c;
+    g.fill();
+    g.strokeStyle = o;
+    g.lineWidth = 1.4;
+    g.stroke();
+    for (let y = 15; y < 34; y += 3.2) li(g, `M22 ${y + 1.6}L27 ${y - 0.4}`, o, 0.9);
   },
   kai: g => {
     // Ka'i ladrillo: bloque de maní con caramelo, en tres cuartos.
