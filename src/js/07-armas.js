@@ -178,8 +178,98 @@ const DISPARA = {
         f: R() * 9
       });
     }
+  },
+  trompo(s, ev) {
+    const p = G.p,
+      e = proximos(1, 340)[0];
+    if (!e) return 0.15;
+    son('tiro');
+    G.pr.push({
+      t: 'tr',
+      x: p.x,
+      y: p.y - 4,
+      tg: e,
+      ul: null,
+      v: 520 * G.S.vp,
+      rb: s.rb,
+      dm: s.dm,
+      r: 12,
+      l: 7,
+      g: 0,
+      ev,
+      ar: (s.ar || 0) * G.S.area,
+      du: s.du || 0
+    });
   }
 };
+/* Trompo: busca la criatura más cercana que no sea la última que golpeó. */
+function proxTrompo(q, r) {
+  let m = null,
+    md = r * r;
+  for (const e of cerca(q.x, q.y, r)) {
+    if (e === q.ul || e.t === 'cantaro') continue;
+    const d = (e.x - q.x) ** 2 + (e.y - q.y) ** 2;
+    if (d < md) {
+      md = d;
+      m = e;
+    }
+  }
+  return m;
+}
+function trompo(q, dt) {
+  q.g += dt * 22;
+  if (q.bl) {
+    // Trompo bailarín: se queda girando, atrae y daña a las criaturas cercanas.
+    q.bt -= dt;
+    q.tk = (q.tk || 0) - dt;
+    const pega1 = q.tk <= 0;
+    if (pega1) q.tk = 0.3;
+    for (const e of cerca(q.x, q.y, q.ar)) {
+      const dx = q.x - e.x,
+        dy = q.y - e.y,
+        d = hyp(dx, dy) || 1;
+      if (!e.jf && !e.cab && d > 8) {
+        e.x += (dx / d) * 120 * dt;
+        e.y += (dy / d) * 120 * dt;
+      }
+      if (pega1) pega(e, q.dm * 0.35);
+    }
+    if (q.bt <= 0) q.l = 0;
+    return;
+  }
+  const e = q.tg;
+  if (!e || e.dead || e.int) {
+    q.tg = proxTrompo(q, 260);
+    if (!q.tg) termina(q);
+    return;
+  }
+  const dx = e.x - q.x,
+    dy = e.y - q.y,
+    d = hyp(dx, dy) || 1;
+  if (d < e.r + q.r) {
+    pega(e, q.dm, (dx / d) * 160, (dy / d) * 160);
+    chispas(q.x, q.y, '#e6c58e', 4, 90);
+    q.ul = e;
+    if (--q.rb <= 0) return termina(q);
+    q.tg = proxTrompo(q, 230);
+    if (!q.tg) termina(q);
+    return;
+  }
+  const v = Math.min(d, q.v * dt);
+  q.x += (dx / d) * v;
+  q.y += (dy / d) * v;
+}
+function termina(q) {
+  if (q.ev && !q.bl) {
+    q.bl = 1;
+    q.bt = q.du;
+    q.l = q.du + 0.1;
+    son('tajo');
+  } else if (!q.bl) {
+    q.l = 0;
+    chispas(q.x, q.y, '#c9a26a', 6, 70);
+  }
+}
 function salpica(q) {
   son('golpe');
   G.ef.push({ t: 'agua', x: q.tx, y: q.ty, r: q.ar, l: 0.35, m: 0.35 });

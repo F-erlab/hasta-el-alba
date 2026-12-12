@@ -150,6 +150,21 @@ const ARMAS = {
       { dm: 10, cd: 2.6, n: 3, ar: 68, du: 4 },
       { dm: 16, cd: 2.2, n: 3, ar: 96, du: 4.5 }
     ]
+  },
+  trompo: {
+    n: 'Trompo',
+    d: 'Rebota de criatura en criatura haciéndoles daño.',
+    pas: 'piola',
+    evo: 'Trompo bailarín',
+    ed: 'Rebota 12 veces y al final se queda bailando: atrae y daña a las criaturas cercanas.',
+    lv: [
+      { dm: 12, cd: 1.6, rb: 3 },
+      { dm: 14, cd: 1.5, rb: 4 },
+      { dm: 18, cd: 1.5, rb: 5 },
+      { dm: 22, cd: 1.4, rb: 6 },
+      { dm: 26, cd: 1.3, rb: 8 },
+      { dm: 34, cd: 1.2, rb: 12, ar: 80, du: 2.5 }
+    ]
   }
 };
 const PASIVOS = {
@@ -162,9 +177,10 @@ const PASIVOS = {
   trebol: { n: 'Trébol', d: '+6 % de golpe crítico y mejores hallazgos.' },
   ojo: { n: 'Ojo de lechuza', d: 'Tus áreas crecen 8 %.' },
   pluma: { n: 'Pluma de ñandú', d: 'Tus proyectiles vuelan 12 % más rápido.' },
-  rosario: { n: 'Rosario', d: 'Cada criatura vencida te cura un poco.' }
+  rosario: { n: 'Rosario', d: 'Cada criatura vencida te cura un poco.' },
+  piola: { n: 'Piola', d: 'Tus golpes empujan 15 % más fuerte a las criaturas.' }
 };
-const ETQ = { dm: 'Daño', cd: 'Recarga', n: 'Cantidad', pi: 'Atraviesa', ar: 'Alcance', du: 'Duración' };
+const ETQ = { dm: 'Daño', cd: 'Recarga', n: 'Cantidad', pi: 'Atraviesa', ar: 'Alcance', du: 'Duración', rb: 'Rebotes' };
 const PERS = {
   jacinta: {
     n: 'Jacinta',

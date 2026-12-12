@@ -232,7 +232,33 @@ function dibuja(now) {
     for (let i = 0; i < G.lu.length; i += 2) ov(cx, G.lu[i], G.lu[i + 1], 4.6, 4.6, '#f6ffd0');
   }
   for (const q of G.pr) {
-    if (q.t === 'bo') {
+    if (q.t === 'tr') {
+      const k = q.bl ? 34 : 26,
+        ro = Math.sin(q.g * 0.7) * (q.bl ? 0.12 : 0.25);
+      if (q.bl) {
+        // remolino del trompo bailarín
+        cx.strokeStyle = '#e6c58e';
+        cx.lineWidth = 2;
+        for (let i = 0; i < 3; i++) {
+          cx.globalAlpha = 0.18 + i * 0.08;
+          cx.beginPath();
+          cx.arc(q.x, q.y + 6, q.ar * (0.35 + i * 0.3), -q.g * 0.5 + i * 2, -q.g * 0.5 + i * 2 + 1.7);
+          cx.stroke();
+        }
+        cx.globalAlpha = 1;
+      }
+      ov(cx, q.x, q.y + k * 0.44, k * 0.3, k * 0.1, '#0006');
+      cx.save();
+      cx.translate(q.x, q.y);
+      cx.rotate(ro);
+      cx.drawImage(red(IS.trompo, (dpr * Z * k) / 48), -k / 2, -k / 2, k, k);
+      cx.strokeStyle = '#fff9';
+      cx.lineWidth = 1.4;
+      cx.beginPath();
+      cx.ellipse(0, -k * 0.08, k * 0.3, k * 0.09, 0, q.g % TAU, (q.g % TAU) + 1.5);
+      cx.stroke();
+      cx.restore();
+    } else if (q.t === 'bo') {
       cx.save();
       cx.translate(q.x, q.y);
       cx.rotate(q.g);

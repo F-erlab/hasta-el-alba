@@ -627,6 +627,43 @@ const IC = {
     pa(g, 'M16 13H33V42H16Z', '#c8402c');
     pa(g, 'M16 18H33V22H16ZM16 33H33V37H16Z', '#f0d9a6');
   },
+  trompo: g => {
+    // Trompo de madera clara con rayas oscuras y púa de metal.
+    const cuerpo = new Path2D('M24 44L12.5 28Q8.5 15 19 11H29Q39.5 15 35.5 28Z');
+    li(g, 'M24 41V47', '#cfd6d8', 2.8);
+    ov(g, 24, 47, 1.4, 1.4, '#8a959a');
+    g.fillStyle = '#d9b27a';
+    g.fill(cuerpo);
+    g.save();
+    g.clip(cuerpo);
+    pa(g, 'M29 10Q41 15 36 28L24 46L27 28Q30 17 27 10Z', '#b98b54');
+    li(g, 'M8 19Q24 25 40 19', '#5a3a1e', 2.2);
+    li(g, 'M8 25Q24 31 40 25', '#5a3a1e', 2.2);
+    li(g, 'M10 31Q24 36 38 31', '#5a3a1e', 1.7);
+    li(g, 'M18 14Q15.5 21 18.5 28', '#f6e2bc', 1.8);
+    g.restore();
+    pa(g, 'M20 4.5Q24 3 28 4.5V12H20Z', '#c99a5e');
+    li(g, 'M21.5 6V11', '#e8c48e', 1.2);
+  },
+  piola: g => {
+    // Piola enrollada con la punta suelta en S, como la cuerda del trompo.
+    const c = '#efe4c8',
+      o = '#8f7d58',
+      cola = 'M28 31Q41 31 39 38Q37 45 46 45';
+    li(g, cola, o, 5.6);
+    li(g, cola, c, 3.6);
+    for (const [y, rx] of [
+      [9, 5],
+      [14, 9],
+      [20, 12],
+      [27, 14]
+    ]) {
+      ov(g, 19, y, rx + 1.3, 5.3, o);
+      ov(g, 19, y, rx, 4, c);
+      for (let x = -rx + 2.5; x < rx - 1; x += 3.2) li(g, `M${19 + x} ${y + 2.4}l2.2 -4.4`, o, 1);
+    }
+    for (let k = 0; k < 4; k++) li(g, `M${31 + k * 3.2} ${31.5 + (k > 1 ? 4 : 0)}l1.6 -3`, o, 0.9);
+  },
   kai: g => {
     // Ka'i ladrillo: bloque de maní con caramelo, en tres cuartos.
     g.save();

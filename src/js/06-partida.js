@@ -73,7 +73,8 @@ function calc() {
     cri: 0.05 + l('trebol') * 0.06,
     exp: 1 + mj('exp') * 0.05 + (p === 'tomasa' ? 0.15 : 0),
     suerte: 1 + l('trebol') * 0.2,
-    vp: 1 + l('pluma') * 0.12
+    vp: 1 + l('pluma') * 0.12,
+    emp: 1 + l('piola') * 0.15
   };
   if (o && G.S.vida > o) G.p.hp += G.S.vida - o;
   if (G.p.hp > G.S.vida) G.p.hp = G.S.vida;
@@ -345,8 +346,8 @@ function pega(e, dm, kx = 0, ky = 0) {
   e.fl = 0.09;
   if (!e.jf && e.t !== 'cantaro') {
     const m = e.el || e.t === 'tronco' ? 0.25 : 1;
-    e.kx += kx * m;
-    e.ky += ky * m;
+    e.kx += kx * m * G.S.emp;
+    e.ky += ky * m * G.S.emp;
   }
   if (e.t !== 'cantaro') {
     // Golpes seguidos a la misma criatura se suman en un solo número.

@@ -793,6 +793,21 @@ const ARMAS = {
       { dm: 10, cd: 2.6, n: 3, ar: 68, du: 4 },
       { dm: 16, cd: 2.2, n: 3, ar: 96, du: 4.5 }
     ]
+  },
+  trompo: {
+    n: 'Trompo',
+    d: 'Rebota de criatura en criatura haciéndoles daño.',
+    pas: 'piola',
+    evo: 'Trompo bailarín',
+    ed: 'Rebota 12 veces y al final se queda bailando: atrae y daña a las criaturas cercanas.',
+    lv: [
+      { dm: 12, cd: 1.6, rb: 3 },
+      { dm: 14, cd: 1.5, rb: 4 },
+      { dm: 18, cd: 1.5, rb: 5 },
+      { dm: 22, cd: 1.4, rb: 6 },
+      { dm: 26, cd: 1.3, rb: 8 },
+      { dm: 34, cd: 1.2, rb: 12, ar: 80, du: 2.5 }
+    ]
   }
 };
 const PASIVOS = {
@@ -805,9 +820,10 @@ const PASIVOS = {
   trebol: { n: 'Trébol', d: '+6 % de golpe crítico y mejores hallazgos.' },
   ojo: { n: 'Ojo de lechuza', d: 'Tus áreas crecen 8 %.' },
   pluma: { n: 'Pluma de ñandú', d: 'Tus proyectiles vuelan 12 % más rápido.' },
-  rosario: { n: 'Rosario', d: 'Cada criatura vencida te cura un poco.' }
+  rosario: { n: 'Rosario', d: 'Cada criatura vencida te cura un poco.' },
+  piola: { n: 'Piola', d: 'Tus golpes empujan 15 % más fuerte a las criaturas.' }
 };
-const ETQ = { dm: 'Daño', cd: 'Recarga', n: 'Cantidad', pi: 'Atraviesa', ar: 'Alcance', du: 'Duración' };
+const ETQ = { dm: 'Daño', cd: 'Recarga', n: 'Cantidad', pi: 'Atraviesa', ar: 'Alcance', du: 'Duración', rb: 'Rebotes' };
 const PERS = {
   jacinta: {
     n: 'Jacinta',
@@ -2042,6 +2058,43 @@ const IC = {
     pa(g, 'M16 13H33V42H16Z', '#c8402c');
     pa(g, 'M16 18H33V22H16ZM16 33H33V37H16Z', '#f0d9a6');
   },
+  trompo: g => {
+    // Trompo de madera clara con rayas oscuras y púa de metal.
+    const cuerpo = new Path2D('M24 44L12.5 28Q8.5 15 19 11H29Q39.5 15 35.5 28Z');
+    li(g, 'M24 41V47', '#cfd6d8', 2.8);
+    ov(g, 24, 47, 1.4, 1.4, '#8a959a');
+    g.fillStyle = '#d9b27a';
+    g.fill(cuerpo);
+    g.save();
+    g.clip(cuerpo);
+    pa(g, 'M29 10Q41 15 36 28L24 46L27 28Q30 17 27 10Z', '#b98b54');
+    li(g, 'M8 19Q24 25 40 19', '#5a3a1e', 2.2);
+    li(g, 'M8 25Q24 31 40 25', '#5a3a1e', 2.2);
+    li(g, 'M10 31Q24 36 38 31', '#5a3a1e', 1.7);
+    li(g, 'M18 14Q15.5 21 18.5 28', '#f6e2bc', 1.8);
+    g.restore();
+    pa(g, 'M20 4.5Q24 3 28 4.5V12H20Z', '#c99a5e');
+    li(g, 'M21.5 6V11', '#e8c48e', 1.2);
+  },
+  piola: g => {
+    // Piola enrollada con la punta suelta en S, como la cuerda del trompo.
+    const c = '#efe4c8',
+      o = '#8f7d58',
+      cola = 'M28 31Q41 31 39 38Q37 45 46 45';
+    li(g, cola, o, 5.6);
+    li(g, cola, c, 3.6);
+    for (const [y, rx] of [
+      [9, 5],
+      [14, 9],
+      [20, 12],
+      [27, 14]
+    ]) {
+      ov(g, 19, y, rx + 1.3, 5.3, o);
+      ov(g, 19, y, rx, 4, c);
+      for (let x = -rx + 2.5; x < rx - 1; x += 3.2) li(g, `M${19 + x} ${y + 2.4}l2.2 -4.4`, o, 1);
+    }
+    for (let k = 0; k < 4; k++) li(g, `M${31 + k * 3.2} ${31.5 + (k > 1 ? 4 : 0)}l1.6 -3`, o, 0.9);
+  },
   kai: g => {
     // Ka'i ladrillo: bloque de maní con caramelo, en tres cuartos.
     g.save();
@@ -2489,7 +2542,8 @@ function calc() {
     cri: 0.05 + l('trebol') * 0.06,
     exp: 1 + mj('exp') * 0.05 + (p === 'tomasa' ? 0.15 : 0),
     suerte: 1 + l('trebol') * 0.2,
-    vp: 1 + l('pluma') * 0.12
+    vp: 1 + l('pluma') * 0.12,
+    emp: 1 + l('piola') * 0.15
   };
   if (o && G.S.vida > o) G.p.hp += G.S.vida - o;
   if (G.p.hp > G.S.vida) G.p.hp = G.S.vida;
@@ -2761,8 +2815,8 @@ function pega(e, dm, kx = 0, ky = 0) {
   e.fl = 0.09;
   if (!e.jf && e.t !== 'cantaro') {
     const m = e.el || e.t === 'tronco' ? 0.25 : 1;
-    e.kx += kx * m;
-    e.ky += ky * m;
+    e.kx += kx * m * G.S.emp;
+    e.ky += ky * m * G.S.emp;
   }
   if (e.t !== 'cantaro') {
     // Golpes seguidos a la misma criatura se suman en un solo número.
@@ -3086,8 +3140,98 @@ const DISPARA = {
         f: R() * 9
       });
     }
+  },
+  trompo(s, ev) {
+    const p = G.p,
+      e = proximos(1, 340)[0];
+    if (!e) return 0.15;
+    son('tiro');
+    G.pr.push({
+      t: 'tr',
+      x: p.x,
+      y: p.y - 4,
+      tg: e,
+      ul: null,
+      v: 520 * G.S.vp,
+      rb: s.rb,
+      dm: s.dm,
+      r: 12,
+      l: 7,
+      g: 0,
+      ev,
+      ar: (s.ar || 0) * G.S.area,
+      du: s.du || 0
+    });
   }
 };
+/* Trompo: busca la criatura más cercana que no sea la última que golpeó. */
+function proxTrompo(q, r) {
+  let m = null,
+    md = r * r;
+  for (const e of cerca(q.x, q.y, r)) {
+    if (e === q.ul || e.t === 'cantaro') continue;
+    const d = (e.x - q.x) ** 2 + (e.y - q.y) ** 2;
+    if (d < md) {
+      md = d;
+      m = e;
+    }
+  }
+  return m;
+}
+function trompo(q, dt) {
+  q.g += dt * 22;
+  if (q.bl) {
+    // Trompo bailarín: se queda girando, atrae y daña a las criaturas cercanas.
+    q.bt -= dt;
+    q.tk = (q.tk || 0) - dt;
+    const pega1 = q.tk <= 0;
+    if (pega1) q.tk = 0.3;
+    for (const e of cerca(q.x, q.y, q.ar)) {
+      const dx = q.x - e.x,
+        dy = q.y - e.y,
+        d = hyp(dx, dy) || 1;
+      if (!e.jf && !e.cab && d > 8) {
+        e.x += (dx / d) * 120 * dt;
+        e.y += (dy / d) * 120 * dt;
+      }
+      if (pega1) pega(e, q.dm * 0.35);
+    }
+    if (q.bt <= 0) q.l = 0;
+    return;
+  }
+  const e = q.tg;
+  if (!e || e.dead || e.int) {
+    q.tg = proxTrompo(q, 260);
+    if (!q.tg) termina(q);
+    return;
+  }
+  const dx = e.x - q.x,
+    dy = e.y - q.y,
+    d = hyp(dx, dy) || 1;
+  if (d < e.r + q.r) {
+    pega(e, q.dm, (dx / d) * 160, (dy / d) * 160);
+    chispas(q.x, q.y, '#e6c58e', 4, 90);
+    q.ul = e;
+    if (--q.rb <= 0) return termina(q);
+    q.tg = proxTrompo(q, 230);
+    if (!q.tg) termina(q);
+    return;
+  }
+  const v = Math.min(d, q.v * dt);
+  q.x += (dx / d) * v;
+  q.y += (dy / d) * v;
+}
+function termina(q) {
+  if (q.ev && !q.bl) {
+    q.bl = 1;
+    q.bt = q.du;
+    q.l = q.du + 0.1;
+    son('tajo');
+  } else if (!q.bl) {
+    q.l = 0;
+    chispas(q.x, q.y, '#c9a26a', 6, 70);
+  }
+}
 function salpica(q) {
   son('golpe');
   G.ef.push({ t: 'agua', x: q.tx, y: q.ty, r: q.ar, l: 0.35, m: 0.35 });
@@ -3670,6 +3814,10 @@ function paso1(dt) {
   armas(dt);
   for (const q of G.pr) {
     q.l -= dt;
+    if (q.t === 'tr') {
+      trompo(q, dt);
+      continue;
+    }
     if (q.t === 'gu') {
       q.tt += dt;
       const u = Math.min(1, q.tt / q.du);
@@ -5061,7 +5209,33 @@ function dibuja(now) {
     for (let i = 0; i < G.lu.length; i += 2) ov(cx, G.lu[i], G.lu[i + 1], 4.6, 4.6, '#f6ffd0');
   }
   for (const q of G.pr) {
-    if (q.t === 'bo') {
+    if (q.t === 'tr') {
+      const k = q.bl ? 34 : 26,
+        ro = Math.sin(q.g * 0.7) * (q.bl ? 0.12 : 0.25);
+      if (q.bl) {
+        // remolino del trompo bailarín
+        cx.strokeStyle = '#e6c58e';
+        cx.lineWidth = 2;
+        for (let i = 0; i < 3; i++) {
+          cx.globalAlpha = 0.18 + i * 0.08;
+          cx.beginPath();
+          cx.arc(q.x, q.y + 6, q.ar * (0.35 + i * 0.3), -q.g * 0.5 + i * 2, -q.g * 0.5 + i * 2 + 1.7);
+          cx.stroke();
+        }
+        cx.globalAlpha = 1;
+      }
+      ov(cx, q.x, q.y + k * 0.44, k * 0.3, k * 0.1, '#0006');
+      cx.save();
+      cx.translate(q.x, q.y);
+      cx.rotate(ro);
+      cx.drawImage(red(IS.trompo, (dpr * Z * k) / 48), -k / 2, -k / 2, k, k);
+      cx.strokeStyle = '#fff9';
+      cx.lineWidth = 1.4;
+      cx.beginPath();
+      cx.ellipse(0, -k * 0.08, k * 0.3, k * 0.09, 0, q.g % TAU, (q.g % TAU) + 1.5);
+      cx.stroke();
+      cx.restore();
+    } else if (q.t === 'bo') {
       cx.save();
       cx.translate(q.x, q.y);
       cx.rotate(q.g);

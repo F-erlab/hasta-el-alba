@@ -64,6 +64,10 @@ function paso1(dt) {
   armas(dt);
   for (const q of G.pr) {
     q.l -= dt;
+    if (q.t === 'tr') {
+      trompo(q, dt);
+      continue;
+    }
     if (q.t === 'gu') {
       q.tt += dt;
       const u = Math.min(1, q.tt / q.du);
