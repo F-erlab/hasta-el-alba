@@ -14,6 +14,11 @@ function paso1(dt) {
       return;
     }
   } else if (G.gano && G.alba > 0) G.alba = Math.max(0, G.alba - dt / 4);
+  if (G.kai > 0 && (G.kai -= dt) <= 0) {
+    G.kai = 0;
+    calc();
+    aviso("Se terminó el ka'i");
+  }
   let ix = IN.x,
     iy = IN.y;
   const kx = (TE.d || TE.arrowright ? 1 : 0) - (TE.a || TE.arrowleft ? 1 : 0),
@@ -248,5 +253,13 @@ function toma(o) {
     const v = o.v * (1 + mj('mon') * 0.12) * (1 + G.n * 0.3);
     G.mon += v;
     texto(G.p.x, G.p.y - 30, '+' + Math.round(v), '#ffc45e', 1);
+  } else if (o.t === 'kai') {
+    G.kai = KAI;
+    calc();
+    son('evo');
+    vib([40, 30, 80]);
+    aviso("¡Ka'i ladrillo! Potenciador");
+    if (!D.des) G.flash = 0.35;
+    chispas(G.p.x, G.p.y, '#ffc45e', 30, 220);
   } else G.cofre = o.v;
 }

@@ -248,6 +248,7 @@ const OLAS = [
   [375, { tronco: 2, jabali: 3, anima: 5, mbopi: 5, lechuza: 1.2 }]
 ];
 const FIN = 450;
+const KAI = 5; // segundos que dura el ka'i ladrillo
 const MAPAS = {
   monte: {
     n: 'El monte',

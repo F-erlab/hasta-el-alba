@@ -223,6 +223,10 @@ function guia() {
       'Rompé los cántaros: dan mango, imán, petardo o monedas. Las criaturas que brillan en rojo sueltan cofres.'
     ),
     L(
+      "Ka'i ladrillo",
+      'Muy de vez en cuando una criatura suelta un ka\'i ladrillo: por 5 segundos todas tus armas y objetos quedan al máximo.'
+    ),
+    L(
       'Lugares',
       'Cada lugar tiene sus criaturas y tres jefes. Vencé al segundo jefe para abrir el siguiente.'
     ),

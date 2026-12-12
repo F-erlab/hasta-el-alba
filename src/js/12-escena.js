@@ -63,7 +63,7 @@ function dibuja(now) {
   const tit = 1 + Math.sin(t * 9) * 0.012 + Math.sin(t * 23) * 0.008;
   halo(LUZ, p.x, p.y, 210 * tit, 0.3 * (1 - G.alba));
   if (G.w.farol) {
-    const L = G.w.farol,
+    const L = G.kai > 0 ? 6 : G.w.farol,
       r = ARMAS.farol.lv[L - 1].ar * G.S.area;
     halo(LUZ, p.x, p.y, r * 1.25, 0.42);
     cx.globalAlpha = 0.35;
@@ -74,6 +74,17 @@ function dibuja(now) {
     cx.stroke();
   }
   for (const f of G.fu) if (!f.k) halo(LUZF, f.x, f.y, f.r * 1.5, 0.6 * Math.min(1, f.l * 2));
+  if (G.kai > 0) {
+    // Aura dorada del ka'i ladrillo y anillo con el tiempo que queda.
+    const pu = D.des ? 1 : 1 + Math.sin(t * 10) * 0.06;
+    halo(LUZ, p.x, p.y, 95 * pu, 0.45);
+    cx.globalAlpha = 0.9;
+    cx.strokeStyle = '#ffd37a';
+    cx.lineWidth = 3;
+    cx.beginPath();
+    cx.arc(p.x, p.y - 4, 34, -Math.PI / 2, -Math.PI / 2 + TAU * (G.kai / KAI));
+    cx.stroke();
+  }
   cx.globalAlpha = 1;
   cx.globalCompositeOperation = 'source-over';
   noche(1);
@@ -117,7 +128,7 @@ function dibuja(now) {
       cx.fill();
     }
   /* objetos: primero todos los halos, después los íconos */
-  const tamOb = o => (o.t === 'cofre' ? 38 : o.t === 'moneda' ? 19 : 28);
+  const tamOb = o => (o.t === 'cofre' ? 38 : o.t === 'moneda' ? 19 : o.t === 'kai' ? 32 : 28);
   cx.globalCompositeOperation = 'lighter';
   for (const o of G.ob) if (vis(o)) halo(LUZ, o.x, o.y + Math.sin(o.f * 4) * 2.5, tamOb(o) * 1.1, 0.5);
   cx.globalAlpha = 1;

@@ -213,7 +213,7 @@ const cura = n => {
 function armas(dt) {
   const p = G.p;
   for (const k in G.w) {
-    const L = G.w[k],
+    const L = G.kai > 0 ? 6 : G.w[k],
       s = ARMAS[k].lv[L - 1],
       ev = L > 5;
     if (k === 'luci') {

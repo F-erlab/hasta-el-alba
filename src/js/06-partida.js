@@ -57,7 +57,8 @@ function nueva(demo) {
   G.p.hp = G.S.vida;
 }
 function calc() {
-  const l = k => G.ps[k] || 0,
+  // Con el ka'i ladrillo activo, todos los objetos cuentan como si estuvieran al máximo.
+  const l = k => (G.kai > 0 ? 5 : G.ps[k] || 0),
     p = D.p,
     o = G.S.vida || 0;
   G.S = {
@@ -75,6 +76,7 @@ function calc() {
     vp: 1 + l('pluma') * 0.12
   };
   if (o && G.S.vida > o) G.p.hp += G.S.vida - o;
+  if (G.p.hp > G.S.vida) G.p.hp = G.S.vida;
 }
 const falta = () => Math.round(1 + G.lv * 3.2 + Math.pow(G.lv, 1.8) * 0.9);
 const dur = () => {
@@ -408,6 +410,7 @@ function mata(e) {
   if (q < 0.035) objeto('moneda', e.x, e.y, 1 + ((G.t / 150) | 0));
   else if (q < 0.0385) objeto('mango', e.x, e.y);
   else if (q < 0.0395) objeto('iman', e.x, e.y);
+  else if (q < 0.0401 && !G.kai && !G.demo && G.t > 30) objeto('kai', e.x, e.y);
   if (e.el) objeto('cofre', e.x, e.y, 1);
   if (e.jf) {
     G.jefe = null;

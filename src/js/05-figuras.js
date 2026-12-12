@@ -627,6 +627,44 @@ const IC = {
     pa(g, 'M16 13H33V42H16Z', '#c8402c');
     pa(g, 'M16 18H33V22H16ZM16 33H33V37H16Z', '#f0d9a6');
   },
+  kai: g => {
+    // Ka'i ladrillo: bloque de maní con caramelo, en tres cuartos.
+    g.save();
+    g.shadowColor = '#ffb347';
+    g.shadowBlur = 8;
+    pa(g, 'M6 21L28 12L43 19L21 29Z', '#d48a36'); // cara de arriba
+    g.restore();
+    pa(g, 'M6 21L21 29V41L6 33Z', '#8f4a17'); // frente
+    pa(g, 'M21 29L43 19V31L21 41Z', '#b0621f'); // costado
+    const mani = (x, y, a, b, r) => {
+      ov(g, x, y, a + 0.9, b + 0.9, '#7a3d12', r);
+      ov(g, x, y, a, b, '#f3dcaa', r);
+      ov(g, x - a * 0.3, y - b * 0.35, a * 0.4, b * 0.35, '#fff6dc', r);
+    };
+    for (const [x, y, a, b, r] of [
+      [15, 19, 3.6, 2.4, -0.4],
+      [24, 16, 3.2, 2.2, 0.3],
+      [33, 18, 3.4, 2.3, -0.2],
+      [22, 23, 3.4, 2.3, 0.5],
+      [30, 23, 2.8, 2, -0.5],
+      [12, 28, 2.2, 3, 0.3],
+      [17, 34, 2, 2.6, -0.2],
+      [27, 31, 2.6, 2.2, 0.4],
+      [37, 27, 2.4, 2, -0.3],
+      [33, 34, 2.2, 1.8, 0.2]
+    ])
+      mani(x, y, a, b, r);
+    for (const [x, y] of [
+      [19, 15],
+      [29, 20],
+      [10, 23],
+      [36, 22],
+      [24, 36],
+      [14, 31]
+    ])
+      ov(g, x, y, 0.9, 0.6, '#f0e3c0');
+    li(g, 'M9 20L27 13M30 13L41 18', '#ffe7a8', 1.4); // brillo del caramelo
+  },
   cofre: g => {
     pa(g, 'M5 22Q5 9 16 9H32Q43 9 43 22V40H5Z', '#8a4f2b');
     pa(g, 'M5 21H43V26H5ZM5 36H43V40H5Z', '#ffc45e');
