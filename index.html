@@ -273,6 +273,10 @@ p {
 .bt:disabled {
   opacity: 0.45;
 }
+.bt.peligro {
+  background: var(--tierra);
+  color: var(--hueso);
+}
 .revivir {
   display: flex;
   flex-direction: column;
@@ -4356,7 +4360,51 @@ function ajustes() {
       } catch (e) {
         av.textContent = 'Ese código no es válido. Revisá que esté completo, desde ALBA- hasta el final.';
       }
-    })
+    }),
+    h('h3', {}, 'Restablecer progreso'),
+    h('p', { cl: 'nota' }, 'Borra monedas, mejoras, personajes, lugares abiertos, Bestiario y la partida en curso.'),
+    bt('Restablecer progreso', borrar1, 'peligro')
+  ]);
+}
+/* Restablecer progreso: dos confirmaciones para que no se apriete sin querer. */
+function borrar1() {
+  pant([
+    h('h2', {}, '¿Borrar todo tu progreso?'),
+    h(
+      'p',
+      {},
+      `Perdés ${D.mon} monedas, todas las mejoras, los personajes y lugares abiertos, el Bestiario y la partida en curso. No se puede deshacer.`
+    ),
+    h('p', { cl: 'nota' }, 'Si querés guardarlo, copiá antes tu código de respaldo en Ajustes.'),
+    bt('No, volver a Ajustes', ajustes, 'pr'),
+    bt('Sí, quiero borrarlo', borrar2, 'peligro')
+  ]);
+}
+function borrar2() {
+  // El botón de borrar queda arriba (donde antes estaba "No, volver") y se habilita
+  // al segundo, para que un doble toque en la pantalla anterior no lo confirme.
+  const fin = h(
+    'button',
+    {
+      cl: 'bt peligro',
+      disabled: true,
+      on() {
+        const aj = { son: D.son, mus: D.mus, vib: D.vib, tem: D.tem, des: D.des };
+        borraPartida();
+        D = Object.assign(BASE(), aj);
+        guardar();
+        menu();
+        aviso('Progreso restablecido');
+      }
+    },
+    'Sí, borrar todo'
+  );
+  setTimeout(() => (fin.disabled = false), 1000);
+  pant([
+    h('h2', {}, 'Última confirmación'),
+    h('p', {}, 'Se borra todo tu progreso para siempre. ¿Seguro?'),
+    fin,
+    bt('Cancelar', ajustes, 'pr')
   ]);
 }
 function empezar() {

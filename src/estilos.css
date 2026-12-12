@@ -260,6 +260,10 @@ p {
 .bt:disabled {
   opacity: 0.45;
 }
+.bt.peligro {
+  background: var(--tierra);
+  color: var(--hueso);
+}
 .revivir {
   display: flex;
   flex-direction: column;
