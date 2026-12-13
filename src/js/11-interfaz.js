@@ -539,11 +539,17 @@ function pintaItems() {
       h('b', { cl: evo ? 'evo' : l >= 5 ? 'max' : '' }, evo ? '★' : String(l))
     );
   };
-  const filas = [
-    Object.keys(G.w).map(k => it(k, G.w[k], 1)),
-    Object.keys(G.ps).map(k => it(k, G.ps[k], 0))
-  ].filter(f => f.length);
-  $('#items').replaceChildren(...filas.map(f => h('div', { cl: 'fila-it' }, f)));
+  // Con el ka'i ladrillo activo, los íconos muestran el poder del momento:
+  // armas evolucionadas y objetos en nivel 5, con un brillo dorado.
+  const kai = G.kai > 0,
+    filas = [
+      Object.keys(G.w).map(k => it(k, kai ? 6 : G.w[k], 1)),
+      Object.keys(G.ps).map(k => it(k, kai ? 5 : G.ps[k], 0))
+    ].filter(f => f.length),
+    el = $('#items');
+  el.classList.toggle('kai', kai);
+  el.classList.toggle('quieto', !!D.des);
+  el.replaceChildren(...filas.map(f => h('div', { cl: 'fila-it' }, f)));
 }
 function cartaO(o, on) {
   const d = describe(o);

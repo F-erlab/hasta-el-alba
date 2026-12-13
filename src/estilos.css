@@ -168,6 +168,20 @@ textarea:focus-visible {
   border-color: var(--farol);
   color: #2a1705;
 }
+/* ka'i ladrillo activo: íconos con brillo dorado que late */
+#items.kai canvas {
+  border-radius: 9px;
+  box-shadow: 0 0 0 2px var(--farol), 0 0 12px #ffb347;
+  animation: kai 0.6s ease-in-out infinite alternate;
+}
+#items.kai.quieto canvas {
+  animation: none;
+}
+@keyframes kai {
+  to {
+    box-shadow: 0 0 0 2px #ffe09a, 0 0 20px #ffd37a;
+  }
+}
 #jefe {
   width: min(440px, 86%);
   margin: 6px auto 0;

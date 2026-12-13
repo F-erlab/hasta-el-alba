@@ -17,6 +17,7 @@ function paso1(dt) {
   if (G.kai > 0 && (G.kai -= dt) <= 0) {
     G.kai = 0;
     calc();
+    pintaItems();
     aviso("Se terminó el ka'i");
   }
   let ix = IN.x,
@@ -260,6 +261,7 @@ function toma(o) {
   } else if (o.t === 'kai') {
     G.kai = KAI;
     calc();
+    pintaItems();
     son('evo');
     vib([40, 30, 80]);
     aviso("¡Ka'i ladrillo! Potenciador");

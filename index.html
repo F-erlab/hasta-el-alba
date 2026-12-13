@@ -181,6 +181,20 @@ textarea:focus-visible {
   border-color: var(--farol);
   color: #2a1705;
 }
+/* ka'i ladrillo activo: íconos con brillo dorado que late */
+#items.kai canvas {
+  border-radius: 9px;
+  box-shadow: 0 0 0 2px var(--farol), 0 0 12px #ffb347;
+  animation: kai 0.6s ease-in-out infinite alternate;
+}
+#items.kai.quieto canvas {
+  animation: none;
+}
+@keyframes kai {
+  to {
+    box-shadow: 0 0 0 2px #ffe09a, 0 0 20px #ffd37a;
+  }
+}
 #jefe {
   width: min(440px, 86%);
   margin: 6px auto 0;
@@ -3791,6 +3805,7 @@ function paso1(dt) {
   if (G.kai > 0 && (G.kai -= dt) <= 0) {
     G.kai = 0;
     calc();
+    pintaItems();
     aviso("Se terminó el ka'i");
   }
   let ix = IN.x,
@@ -4034,6 +4049,7 @@ function toma(o) {
   } else if (o.t === 'kai') {
     G.kai = KAI;
     calc();
+    pintaItems();
     son('evo');
     vib([40, 30, 80]);
     aviso("¡Ka'i ladrillo! Potenciador");
@@ -4674,11 +4690,17 @@ function pintaItems() {
       h('b', { cl: evo ? 'evo' : l >= 5 ? 'max' : '' }, evo ? '★' : String(l))
     );
   };
-  const filas = [
-    Object.keys(G.w).map(k => it(k, G.w[k], 1)),
-    Object.keys(G.ps).map(k => it(k, G.ps[k], 0))
-  ].filter(f => f.length);
-  $('#items').replaceChildren(...filas.map(f => h('div', { cl: 'fila-it' }, f)));
+  // Con el ka'i ladrillo activo, los íconos muestran el poder del momento:
+  // armas evolucionadas y objetos en nivel 5, con un brillo dorado.
+  const kai = G.kai > 0,
+    filas = [
+      Object.keys(G.w).map(k => it(k, kai ? 6 : G.w[k], 1)),
+      Object.keys(G.ps).map(k => it(k, kai ? 5 : G.ps[k], 0))
+    ].filter(f => f.length),
+    el = $('#items');
+  el.classList.toggle('kai', kai);
+  el.classList.toggle('quieto', !!D.des);
+  el.replaceChildren(...filas.map(f => h('div', { cl: 'fila-it' }, f)));
 }
 function cartaO(o, on) {
   const d = describe(o);
