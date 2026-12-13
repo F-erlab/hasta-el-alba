@@ -5,23 +5,35 @@
 const RJ = 52, // radio de la palanca, en píxeles de pantalla
   MUERTA = 0.12, // fracción del radio que no mueve (evita temblores del dedo)
   PLENA = 0.7; // fracción del radio a la que ya vas a velocidad máxima
+/* Dedos apoyados en la pantalla. La palanca la maneja siempre el último dedo que tocó:
+   si la palma o el otro pulgar quedaron apoyados en el borde, no le roban el control.
+   Si se levanta el dedo de la palanca y queda otro apoyado, la palanca pasa a ese. */
+const DEDOS = new Map();
 function sueltaJ() {
   IN.j = null;
+  IN.x = IN.y = IN.kx = IN.ky = 0;
+}
+function tomaJ(id, x, y) {
+  IN.j = { id, x, y };
   IN.x = IN.y = IN.kx = IN.ky = 0;
 }
 cv.addEventListener('pointerdown', e => {
   audioOn();
   if (modo !== 'juego') return;
-  // Un dedo nuevo "principal" significa que no queda ningún otro apoyado:
-  // si la palanca quedó trabada de antes, la reemplaza.
-  if (IN.j && !e.isPrimary) return;
-  IN.j = { id: e.pointerId, x: e.clientX, y: e.clientY };
-  IN.x = IN.y = IN.kx = IN.ky = 0;
+  DEDOS.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  tomaJ(e.pointerId, e.clientX, e.clientY);
   try {
     cv.setPointerCapture(e.pointerId);
   } catch (_) {}
 });
 cv.addEventListener('pointermove', e => {
+  const f = DEDOS.get(e.pointerId);
+  if (f) {
+    f.x = e.clientX;
+    f.y = e.clientY;
+  }
+  // un dedo que quedó apoyado mientras había un menú vuelve a manejar la palanca
+  if (!IN.j && f && modo === 'juego') tomaJ(e.pointerId, e.clientX, e.clientY);
   const j = IN.j;
   if (!j || j.id !== e.pointerId) return;
   let dx = e.clientX - j.x,
@@ -43,7 +55,12 @@ cv.addEventListener('pointermove', e => {
 });
 for (const k of ['pointerup', 'pointercancel', 'lostpointercapture'])
   cv.addEventListener(k, e => {
-    if (IN.j && IN.j.id === e.pointerId) sueltaJ();
+    if (!DEDOS.delete(e.pointerId) && k === 'lostpointercapture') return;
+    if (IN.j && IN.j.id === e.pointerId) {
+      const otro = [...DEDOS].pop();
+      if (otro && modo === 'juego') tomaJ(otro[0], otro[1].x, otro[1].y);
+      else sueltaJ();
+    }
   });
 addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
@@ -65,6 +82,7 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => (TE[e.key.toLowerCase()] = 0));
 addEventListener('blur', () => {
   for (const k in TE) TE[k] = 0;
+  DEDOS.clear();
   sueltaJ();
 });
 addEventListener('pagehide', guardaPartida);
