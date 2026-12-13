@@ -3774,7 +3774,7 @@ function enemigos(dt) {
 
 // Cuadro: lo que avanza en cada cuadro: movimiento, proyectiles, peligros y recolección.
 /* avance de cada cuadro */
-const IN = { x: 0, y: 0, j: null },
+const IN = { x: 0, y: 0, kx: 0, ky: 0, j: null },
   TE = {};
 function paso1(dt) {
   const p = G.p;
@@ -3810,7 +3810,7 @@ function paso1(dt) {
     [ix, iy] = [(ix * c - iy * s) * 0.75, (ix * s + iy * c) * 0.75];
   }
   const im = hyp(ix, iy);
-  if (im > 0.12) {
+  if (im > 0.01) {
     p.x += ix * G.S.vel * dt;
     p.y += iy * G.S.vel * dt;
     p.dx = ix / im;
@@ -5470,10 +5470,10 @@ function dibuja(now) {
       cx.lineWidth = 3;
       cx.strokeStyle = '#f4e8d0';
       cx.beginPath();
-      cx.arc(j.x, j.y, 52, 0, TAU);
+      cx.arc(j.x, j.y, RJ, 0, TAU);
       cx.stroke();
       cx.globalAlpha = 0.5;
-      ov(cx, j.x + IN.x * 52, j.y + IN.y * 52, 22, 22, '#f4e8d0');
+      ov(cx, j.x + IN.kx, j.y + IN.ky, 22, 22, '#f4e8d0');
       cx.globalAlpha = 1;
     }
   }
@@ -5629,15 +5629,23 @@ function jugador(t) {
 
 // Entrada: controles táctiles, teclado y botón atrás.
 /* ───────── entrada ───────── */
+/* Palanca táctil: aparece donde apoyás el dedo y lo sigue si te pasás del borde.
+   La velocidad sube suave desde una zona muerta chica hasta el máximo. */
+const RJ = 52, // radio de la palanca, en píxeles de pantalla
+  MUERTA = 0.12, // fracción del radio que no mueve (evita temblores del dedo)
+  PLENA = 0.7; // fracción del radio a la que ya vas a velocidad máxima
 function sueltaJ() {
   IN.j = null;
-  IN.x = IN.y = 0;
+  IN.x = IN.y = IN.kx = IN.ky = 0;
 }
 cv.addEventListener('pointerdown', e => {
   audioOn();
-  if (modo !== 'juego' || IN.j) return;
+  if (modo !== 'juego') return;
+  // Un dedo nuevo "principal" significa que no queda ningún otro apoyado:
+  // si la palanca quedó trabada de antes, la reemplaza.
+  if (IN.j && !e.isPrimary) return;
   IN.j = { id: e.pointerId, x: e.clientX, y: e.clientY };
-  IN.x = IN.y = 0;
+  IN.x = IN.y = IN.kx = IN.ky = 0;
   try {
     cv.setPointerCapture(e.pointerId);
   } catch (_) {}
@@ -5646,23 +5654,23 @@ cv.addEventListener('pointermove', e => {
   const j = IN.j;
   if (!j || j.id !== e.pointerId) return;
   let dx = e.clientX - j.x,
-    dy = e.clientY - j.y;
-  const d = hyp(dx, dy);
-  if (d > 52) {
-    j.x += dx * (1 - 52 / d);
-    j.y += dy * (1 - 52 / d);
-    dx *= 52 / d;
-    dy *= 52 / d;
+    dy = e.clientY - j.y,
+    d = hyp(dx, dy);
+  if (d > RJ) {
+    j.x += dx * (1 - RJ / d);
+    j.y += dy * (1 - RJ / d);
+    dx *= RJ / d;
+    dy *= RJ / d;
+    d = RJ;
   }
-  IN.x = dx / 52;
-  IN.y = dy / 52;
-  const m = hyp(IN.x, IN.y);
-  if (m > 0.3) {
-    IN.x /= m;
-    IN.y /= m;
-  }
+  IN.kx = dx;
+  IN.ky = dy;
+  const m = d / RJ,
+    v = m <= MUERTA ? 0 : Math.min(1, (m - MUERTA) / (PLENA - MUERTA));
+  IN.x = d ? (dx / d) * v : 0;
+  IN.y = d ? (dy / d) * v : 0;
 });
-for (const k of ['pointerup', 'pointercancel'])
+for (const k of ['pointerup', 'pointercancel', 'lostpointercapture'])
   cv.addEventListener(k, e => {
     if (IN.j && IN.j.id === e.pointerId) sueltaJ();
   });
@@ -5686,6 +5694,7 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => (TE[e.key.toLowerCase()] = 0));
 addEventListener('blur', () => {
   for (const k in TE) TE[k] = 0;
+  sueltaJ();
 });
 addEventListener('pagehide', guardaPartida);
 setInterval(() => {

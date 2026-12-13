@@ -1,6 +1,6 @@
 // Cuadro: lo que avanza en cada cuadro: movimiento, proyectiles, peligros y recolección.
 /* avance de cada cuadro */
-const IN = { x: 0, y: 0, j: null },
+const IN = { x: 0, y: 0, kx: 0, ky: 0, j: null },
   TE = {};
 function paso1(dt) {
   const p = G.p;
@@ -36,7 +36,7 @@ function paso1(dt) {
     [ix, iy] = [(ix * c - iy * s) * 0.75, (ix * s + iy * c) * 0.75];
   }
   const im = hyp(ix, iy);
-  if (im > 0.12) {
+  if (im > 0.01) {
     p.x += ix * G.S.vel * dt;
     p.y += iy * G.S.vel * dt;
     p.dx = ix / im;

@@ -469,10 +469,10 @@ function dibuja(now) {
       cx.lineWidth = 3;
       cx.strokeStyle = '#f4e8d0';
       cx.beginPath();
-      cx.arc(j.x, j.y, 52, 0, TAU);
+      cx.arc(j.x, j.y, RJ, 0, TAU);
       cx.stroke();
       cx.globalAlpha = 0.5;
-      ov(cx, j.x + IN.x * 52, j.y + IN.y * 52, 22, 22, '#f4e8d0');
+      ov(cx, j.x + IN.kx, j.y + IN.ky, 22, 22, '#f4e8d0');
       cx.globalAlpha = 1;
     }
   }
