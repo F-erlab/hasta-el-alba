@@ -56,43 +56,221 @@ function menu() {
   $('#aviso').style.opacity = 0;
   $('#hud').hidden = true;
   nueva(1);
+  const est = totalEst(),
+    tope = Object.keys(DEPTOS).length * 3,
+    hay = leePartida();
   pant(
     [
+      cielo(est / tope),
       h(
         'div',
         { cl: 'caja' },
+        h(
+          'div',
+          { cl: 'fichas' },
+          h('span', { 'aria-label': `${est} de ${tope} estrellas` }, '★ ' + est + '/' + tope),
+          h('span', { cl: 'mon', 'aria-label': D.mon + ' monedas' }, moneda(), String(D.mon))
+        ),
         h('h1', {}, 'Hasta el alba'),
-        h('p', {}, 'El farol está prendido y algo se mueve en el monte. Aguantá la noche.')
+        h(
+          'p',
+          {},
+          est >= tope
+            ? 'Amaneció en todo el Paraguay.'
+            : est
+              ? 'Cada estrella que ganás en la ruta acerca el amanecer.'
+              : 'El farol está prendido y algo se mueve en el monte. Aguantá la noche.'
+        )
       ),
       h(
         'div',
         { cl: 'caja' },
-        ...(leePartida()
-          ? [bt('Continuar partida', retomar, 'pr'), h('div', { cl: 'dos' }, bt('Ruta del alba', ruta), bt('Noche libre', prepara))]
-          : [bt('Ruta del alba', ruta, 'pr'), bt('Noche libre', prepara)]),
-        h('div', { cl: 'dos' }, bt('Mejoras', mejoras), bt('Bestiario', bestiario)),
-        h('div', { cl: 'dos' }, bt('Guía', guia), bt('Habilidades', habilidades)),
-        bt('Ajustes', ajustes),
+        hay ? bt('Continuar partida', retomar, 'pr') : null,
+        bt('Jugar', jugar, hay ? '' : 'pr'),
         h(
-          'p',
-          { cl: 'nota' },
-          D.part
-            ? [h('span', { cl: 'mon' }, D.mon + ' monedas'), ` · Mejor noche ${fmt(D.best)}`]
-            : (tactil() ? 'Mové con un dedo.' : 'Movete con las flechas o WASD.') + ' Las armas atacan solas.'
-        )
+          'nav',
+          { cl: 'iconos' },
+          ico('Mejoras', 'mej', mejoras),
+          ico('Bestiario', 'bes', bestiario),
+          ico('Habilidades', 'hab', habilidades),
+          ico('Guía', 'gui', guia),
+          ico('Ajustes', 'aju', ajustes)
+        ),
+        D.part ? null : h('p', { cl: 'nota' }, (tactil() ? 'Mové con un dedo.' : 'Movete con las flechas o WASD.') + ' Las armas atacan solas.')
       )
     ],
     { cl: '', id: 'menu', crudo: 1, raiz: 1 }
   );
 }
-const barra = (t, x) =>
-  h('div', { cl: 'tope' }, h('button', { cl: 'atras', on: menu }, '‹ Volver'), h('h2', {}, t), x || null);
-const cab = t => {
+const moneda = () => {
   const c = document.createElement('canvas');
   c.width = c.height = 60;
   c.getContext('2d').drawImage(IS.moneda, 0, 0, 60, 60);
-  return barra(t, h('span', { cl: 'mon', 'aria-label': D.mon + ' monedas' }, c, String(D.mon)));
+  return c;
 };
+/* íconos del menú: dibujados con el mismo estilo que los objetos del juego */
+const ICO = { mej: 'mejora', bes: 'libro', hab: 'machete', gui: 'farol', aju: 'engranaje' };
+// recorta lo dibujado de cada ícono y lo centra, así todos ocupan lo mismo
+const centrado = s => {
+  const w = s.width,
+    d = s.getContext('2d').getImageData(0, 0, w, s.height).data;
+  let x0 = w,
+    y0 = w,
+    x1 = 0,
+    y1 = 0;
+  for (let y = 0; y < s.height; y++)
+    for (let x = 0; x < w; x++)
+      if (d[(y * w + x) * 4 + 3] > 40) {
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+        if (y < y0) y0 = y;
+        if (y > y1) y1 = y;
+      }
+  return [x0, y0, x1 - x0 + 1, y1 - y0 + 1];
+};
+const ico = (t, k, on) => {
+  const c = document.createElement('canvas'),
+    s = IS[ICO[k]],
+    [x, y, w, hh] = centrado(s),
+    e = 84 / Math.max(w, hh);
+  c.width = c.height = 96;
+  c.getContext('2d').drawImage(s, x, y, w, hh, 48 - (w * e) / 2, 48 - (hh * e) / 2, w * e, hh * e);
+  c.setAttribute('aria-hidden', 'true');
+  return h('button', { cl: 'ico', on }, c, h('span', {}, t));
+};
+/* Cielo del menú: el sol sube detrás del monte a medida que se juntan estrellas en la ruta. */
+function cielo(p) {
+  const c = document.createElement('canvas'),
+    w = 360,
+    hh = 300,
+    k = Math.min(2, devicePixelRatio || 1);
+  c.width = w * k;
+  c.height = hh * k;
+  c.className = 'cielo';
+  c.setAttribute('aria-hidden', 'true');
+  const g = c.getContext('2d');
+  g.scale(k, k);
+  const mx = (a, b, t) => {
+    const x = parseInt(a.slice(1), 16),
+      y = parseInt(b.slice(1), 16);
+    let s = '#';
+    for (const d of [16, 8, 0]) s += Math.round(((x >> d) & 255) + (((y >> d) & 255) - ((x >> d) & 255)) * t).toString(16).padStart(2, '0');
+    return s;
+  };
+  const q = Math.min(1, p),
+    hz = 232;
+  const f = g.createLinearGradient(0, 0, 0, hz);
+  f.addColorStop(0, mx('#060d1a', '#2a5a8a', q));
+  f.addColorStop(0.6, mx('#0c1a2e', '#e8925a', q * q));
+  f.addColorStop(1, mx('#1a2236', '#ffcf7a', q));
+  g.fillStyle = f;
+  g.fillRect(0, 0, w, hh);
+  // estrellas que se apagan cuando aclara
+  let sd = 7;
+  const rn = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+  g.fillStyle = '#ffffff';
+  for (let i = 0; i < 60; i++) {
+    g.globalAlpha = (1 - q) * (0.3 + rn() * 0.6);
+    g.fillRect(rn() * w, rn() * hz * 0.85, 1.4, 1.4);
+  }
+  g.globalAlpha = 1;
+  // sol: arranca escondido bajo el horizonte y sube con el progreso
+  const sy = hz + 26 - q * 120,
+    sx = w * 0.62;
+  const hal = g.createRadialGradient(sx, sy, 10, sx, sy, 90 + q * 60);
+  hal.addColorStop(0, `rgba(255,200,110,${0.25 + q * 0.45})`);
+  hal.addColorStop(1, 'rgba(255,170,80,0)');
+  g.fillStyle = hal;
+  g.fillRect(0, 0, w, hh);
+  g.fillStyle = mx('#e8703a', '#ffe08a', q);
+  g.beginPath();
+  g.arc(sx, sy, 24, 0, TAU);
+  g.fill();
+  // cerros y palmeras en silueta
+  const sil = mx('#081013', '#3a2a2a', q * 0.5);
+  g.fillStyle = mx('#0e1a20', '#6a4a42', q * 0.6);
+  g.beginPath();
+  g.moveTo(0, hz - 8);
+  g.quadraticCurveTo(70, hz - 46, 150, hz - 14);
+  g.quadraticCurveTo(230, hz - 40, 300, hz - 18);
+  g.quadraticCurveTo(340, hz - 30, w, hz - 22);
+  g.lineTo(w, hh);
+  g.lineTo(0, hh);
+  g.fill();
+  g.fillStyle = sil;
+  g.beginPath();
+  g.moveTo(0, hz + 6);
+  g.quadraticCurveTo(90, hz - 18, 180, hz + 2);
+  g.quadraticCurveTo(270, hz - 14, w, hz + 4);
+  g.lineTo(w, hh);
+  g.lineTo(0, hh);
+  g.fill();
+  const palma = (x, y, s) => {
+    g.strokeStyle = sil;
+    g.lineWidth = 3 * s;
+    g.beginPath();
+    g.moveTo(x, y);
+    g.quadraticCurveTo(x + 6 * s, y - 30 * s, x + 2 * s, y - 58 * s);
+    g.stroke();
+    g.fillStyle = sil;
+    for (let i = 0; i < 7; i++) {
+      const a = -Math.PI + (i / 6) * Math.PI;
+      g.beginPath();
+      g.ellipse(x + 2 * s + Math.cos(a) * 13 * s, y - 58 * s + Math.sin(a) * 6 * s + 4 * s, 15 * s, 3 * s, a * 0.6, 0, TAU);
+      g.fill();
+    }
+  };
+  palma(78, hz + 6, 1);
+  palma(100, hz + 4, 0.75);
+  palma(292, hz + 6, 0.9);
+  return c;
+}
+// mapa chico de la ruta: solo colores, el departamento elegido en dorado
+function miniRuta() {
+  const c = h('canvas', { cl: 'mini-ruta', 'aria-hidden': 'true' }),
+    g = c.getContext('2d'),
+    P = caminos(),
+    k = 0.25;
+  c.width = RW * k;
+  c.height = RH * k;
+  g.scale(k, k);
+  for (const id in P) {
+    g.fillStyle = id === D.rutaSel ? '#ffc45e' : rutaAbierta(id) ? TONO[estrellas(id)] : '#3a5a60';
+    g.fill(P[id]);
+    g.strokeStyle = '#0b1518';
+    g.lineWidth = 6;
+    g.stroke(P[id]);
+  }
+  return c;
+}
+function jugar() {
+  const tope = Object.keys(DEPTOS).length * 3,
+    abiertos = ORDEN.filter(abierto).length;
+  pant([
+    cab('Jugar'),
+    h(
+      'button',
+      { cl: 'carta modo', on: ruta },
+      miniRuta(),
+      h('div', {}, h('h3', {}, 'Ruta del alba'), h('p', {}, 'Recorré el Paraguay de departamento en departamento.'), h('b', {}, `★ ${totalEst()} de ${tope}`))
+    ),
+    h(
+      'button',
+      { cl: 'carta modo', on: prepara },
+      vistaMapa(abierto(D.mapa) ? D.mapa : 'monte'),
+      h(
+        'div',
+        {},
+        h('h3', {}, 'Noche libre'),
+        h('p', {}, 'Elegí lugar, personaje y dificultad.'),
+        h('b', {}, `${abiertos} de ${ORDEN.length} lugares · Mejor noche ${fmt(D.best)}`)
+      )
+    )
+  ]);
+}
+const barra = (t, x) =>
+  h('div', { cl: 'tope' }, h('button', { cl: 'atras', on: menu }, '‹ Volver'), h('h2', {}, t), x || null);
+const cab = t => barra(t, h('span', { cl: 'mon', 'aria-label': D.mon + ' monedas' }, moneda(), String(D.mon)));
 function prepara(keep) {
   if (!abierto(D.mapa)) D.mapa = 'monte';
   const y0 = keep && $('.pant') ? $('.pant').scrollTop : 0;

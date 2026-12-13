@@ -871,6 +871,47 @@ const IC = {
     }
     li(g, 'M24 32V36', '#8a4f2b', 1.6);
     pa(g, 'M22.5 36H25.5V39H29V42H25.5V47H22.5V42H19V39H22.5Z', '#ffc45e');
+  },
+  /* íconos del menú principal */
+  mejora: g => {
+    for (const [y, c] of [
+      [40, '#c98a2a'],
+      [34, '#e0a83a'],
+      [28, '#ffc45e']
+    ]) {
+      ov(g, 18, y, 13, 4.6, '#8a5a1a');
+      ov(g, 18, y - 1.6, 13, 4.6, c);
+    }
+    pa(g, 'M36 6L46 19H40V34H32V19H26Z', '#7fbf7a');
+    pa(g, 'M36 6L41 12.5H31Z', '#b4e0a8');
+  },
+  libro: g => {
+    pa(g, 'M7 9Q16 6 24 10V44Q16 40 7 43Z', '#8a3a2a');
+    pa(g, 'M41 9Q32 6 24 10V44Q32 40 41 43Z', '#a5452f');
+    pa(g, 'M9 11Q16 9 23 12V41Q16 38 9 40Z', '#efe2c4');
+    pa(g, 'M39 11Q32 9 25 12V41Q32 38 39 40Z', '#f6ecd4');
+    li(g, 'M24 10V44', '#5a2418', 2);
+    for (const y of [17, 22, 27, 32]) li(g, `M12 ${y}Q16 ${y - 1} 20 ${y}`, '#b9a888', 1.2);
+    g.save();
+    g.shadowColor = '#ff5a3c';
+    g.shadowBlur = 8;
+    ov(g, 32, 24, 5, 3.4, '#ff6a3c');
+    g.restore();
+    ov(g, 32, 24, 1.4, 2.6, '#2a0d05');
+  },
+  engranaje: g => {
+    g.fillStyle = '#9aa4a8';
+    g.beginPath();
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * TAU,
+        r = i % 2 ? 15 : 20;
+      g.lineTo(24 + Math.cos(a - 0.12) * r, 24 + Math.sin(a - 0.12) * r);
+      g.lineTo(24 + Math.cos(a + 0.12) * r, 24 + Math.sin(a + 0.12) * r);
+    }
+    g.fill();
+    ov(g, 24, 24, 13, 13, '#c4ccd0');
+    ov(g, 24, 24, 5.5, 5.5, '#0b1518');
+    li(g, 'M15 17A11 11 0 0 1 31 14', '#e8eef0', 2);
   }
 };
 const IS = {};
