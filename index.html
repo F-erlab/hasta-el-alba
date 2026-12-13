@@ -966,6 +966,77 @@ textarea {
   }
 }
 
+/* Mejoras en fichas de a dos */
+.mej-grilla {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.mej {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 8px;
+  border-radius: 16px;
+  background: var(--panel);
+  border: 2px solid var(--linea);
+  text-align: center;
+}
+.mej > canvas {
+  width: 46px;
+  height: 46px;
+}
+.mej-tx {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  flex: 1;
+}
+.mej h3 {
+  font-size: 18px;
+}
+.mej p {
+  font-size: 13px;
+  line-height: 1.25;
+}
+.mej .pips {
+  margin: 2px 0 0;
+}
+.mej .precio {
+  width: 100%;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.precio canvas {
+  width: 18px;
+  height: 18px;
+}
+.mej.max {
+  border-color: #3f6a44;
+}
+.mej.max .precio {
+  color: var(--verde);
+}
+.mej.ancha {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  text-align: left;
+  padding: 10px 12px;
+}
+.mej.ancha .mej-tx {
+  align-items: flex-start;
+}
+.mej.ancha .precio {
+  width: auto;
+  min-width: 96px;
+  padding: 0 12px;
+}
+
 </style>
 </head>
 <body>
@@ -2863,6 +2934,29 @@ const IC = {
     }
     li(g, 'M24 32V36', '#8a4f2b', 1.6);
     pa(g, 'M22.5 36H25.5V39H29V42H25.5V47H22.5V42H19V39H22.5Z', '#ffc45e');
+  },
+  /* íconos de Mejoras */
+  corazon: g => {
+    pa(g, 'M24 42Q6 30 6 18Q6 8 15 8Q21 8 24 14Q27 8 33 8Q42 8 42 18Q42 30 24 42Z', '#b4452c');
+    pa(g, 'M24 38Q10 28 10 18Q10 12 15 12Q20 12 24 18Q28 12 33 12Q38 12 38 18Q38 28 24 38Z', '#e2593a');
+    ov(g, 15, 17, 3.4, 2.4, '#ffb39a', -0.6);
+  },
+  cartas: g => {
+    g.save();
+    g.translate(20, 26);
+    g.rotate(-0.28);
+    pa(g, 'M-10 -15H10V15H-10Z', '#1d343a');
+    pa(g, 'M-8 -13H8V13H-8Z', '#31515a');
+    g.restore();
+    g.save();
+    g.translate(29, 24);
+    g.rotate(0.2);
+    pa(g, 'M-10 -15H10V15H-10Z', '#7a4f12');
+    pa(g, 'M-8 -13H8V13H-8Z', '#f4e8d0');
+    pa(g, 'M0 -7L5 0L0 7L-5 0Z', '#ffc45e');
+    g.restore();
+    li(g, 'M8 42Q16 46 24 42', '#7fbf7a', 2.6);
+    pa(g, 'M24 38L29 42L23 45Z', '#7fbf7a');
   },
   /* íconos del menú principal */
   mejora: g => {
@@ -5531,37 +5625,56 @@ function prepara(keep) {
   ]);
   if (y0) $('.pant').scrollTop = y0;
 }
+/* Mejoras en fichas de a dos; la Promesa ocupa la fila entera */
+const ICMEJ = { vida: 'corazon', fuer: 'machete', vel: 'alpar', exp: 'pluma', mon: 'ojo', cam: 'cartas', rev: 'rosario' };
+const dibujo = (id, px) => {
+  const c = document.createElement('canvas'),
+    s = IS[id],
+    [x, y, w, hh] = centrado(s),
+    e = (px * 0.86) / Math.max(w, hh);
+  c.width = c.height = px;
+  c.getContext('2d').drawImage(s, x, y, w, hh, px / 2 - (w * e) / 2, px / 2 - (hh * e) / 2, w * e, hh * e);
+  c.setAttribute('aria-hidden', 'true');
+  return c;
+};
 function mejoras() {
+  const y0 = $('.pant') && $('.pant').scrollTop;
   pant([
     cab('Mejoras'),
     h('p', {}, 'Quedan para siempre, en todas las partidas.'),
-    ...Object.keys(MEJ).map(k => {
-      const m = MEJ[k],
-        l = mj(k),
-        c = m.c * (l + 1),
-        x = l >= m.m;
-      return h(
-        'div',
-        { cl: 'carta' },
-        h('div', {}, h('h3', {}, m.n, pips(l, m.m)), h('p', {}, m.d)),
-        h(
-          'button',
-          {
-            cl: 'precio',
-            disabled: x || D.mon < c,
-            'aria-label': x ? m.n + ' al máximo' : `Comprar ${m.n} por ${c} monedas`,
-            on() {
-              D.mon -= c;
-              D.mej[k] = l + 1;
-              guardar();
-              mejoras();
-            }
-          },
-          x ? 'Máx.' : c
-        )
-      );
-    })
+    h(
+      'div',
+      { cl: 'mej-grilla' },
+      Object.keys(MEJ).map(k => {
+        const m = MEJ[k],
+          l = mj(k),
+          c = m.c * (l + 1),
+          x = l >= m.m;
+        return h(
+          'div',
+          { cl: 'mej' + (m.m === 1 ? ' ancha' : '') + (x ? ' max' : '') },
+          dibujo(ICMEJ[k], 96),
+          h('div', { cl: 'mej-tx' }, h('h3', {}, m.n), h('p', {}, m.d), m.m > 1 ? pips(l, m.m) : null),
+          h(
+            'button',
+            {
+              cl: 'precio',
+              disabled: x || D.mon < c,
+              'aria-label': x ? m.n + ' al máximo' : `Comprar ${m.n} por ${c} monedas`,
+              on() {
+                D.mon -= c;
+                D.mej[k] = l + 1;
+                guardar();
+                mejoras();
+              }
+            },
+            x ? 'Máx.' : [moneda(), String(c)]
+          )
+        );
+      })
+    )
   ]);
+  if (y0) $('.pant').scrollTop = y0;
 }
 function guia() {
   const L = (t, d) =>

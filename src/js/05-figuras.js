@@ -872,6 +872,29 @@ const IC = {
     li(g, 'M24 32V36', '#8a4f2b', 1.6);
     pa(g, 'M22.5 36H25.5V39H29V42H25.5V47H22.5V42H19V39H22.5Z', '#ffc45e');
   },
+  /* íconos de Mejoras */
+  corazon: g => {
+    pa(g, 'M24 42Q6 30 6 18Q6 8 15 8Q21 8 24 14Q27 8 33 8Q42 8 42 18Q42 30 24 42Z', '#b4452c');
+    pa(g, 'M24 38Q10 28 10 18Q10 12 15 12Q20 12 24 18Q28 12 33 12Q38 12 38 18Q38 28 24 38Z', '#e2593a');
+    ov(g, 15, 17, 3.4, 2.4, '#ffb39a', -0.6);
+  },
+  cartas: g => {
+    g.save();
+    g.translate(20, 26);
+    g.rotate(-0.28);
+    pa(g, 'M-10 -15H10V15H-10Z', '#1d343a');
+    pa(g, 'M-8 -13H8V13H-8Z', '#31515a');
+    g.restore();
+    g.save();
+    g.translate(29, 24);
+    g.rotate(0.2);
+    pa(g, 'M-10 -15H10V15H-10Z', '#7a4f12');
+    pa(g, 'M-8 -13H8V13H-8Z', '#f4e8d0');
+    pa(g, 'M0 -7L5 0L0 7L-5 0Z', '#ffc45e');
+    g.restore();
+    li(g, 'M8 42Q16 46 24 42', '#7fbf7a', 2.6);
+    pa(g, 'M24 38L29 42L23 45Z', '#7fbf7a');
+  },
   /* íconos del menú principal */
   mejora: g => {
     for (const [y, c] of [

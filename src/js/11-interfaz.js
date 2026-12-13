@@ -399,37 +399,56 @@ function prepara(keep) {
   ]);
   if (y0) $('.pant').scrollTop = y0;
 }
+/* Mejoras en fichas de a dos; la Promesa ocupa la fila entera */
+const ICMEJ = { vida: 'corazon', fuer: 'machete', vel: 'alpar', exp: 'pluma', mon: 'ojo', cam: 'cartas', rev: 'rosario' };
+const dibujo = (id, px) => {
+  const c = document.createElement('canvas'),
+    s = IS[id],
+    [x, y, w, hh] = centrado(s),
+    e = (px * 0.86) / Math.max(w, hh);
+  c.width = c.height = px;
+  c.getContext('2d').drawImage(s, x, y, w, hh, px / 2 - (w * e) / 2, px / 2 - (hh * e) / 2, w * e, hh * e);
+  c.setAttribute('aria-hidden', 'true');
+  return c;
+};
 function mejoras() {
+  const y0 = $('.pant') && $('.pant').scrollTop;
   pant([
     cab('Mejoras'),
     h('p', {}, 'Quedan para siempre, en todas las partidas.'),
-    ...Object.keys(MEJ).map(k => {
-      const m = MEJ[k],
-        l = mj(k),
-        c = m.c * (l + 1),
-        x = l >= m.m;
-      return h(
-        'div',
-        { cl: 'carta' },
-        h('div', {}, h('h3', {}, m.n, pips(l, m.m)), h('p', {}, m.d)),
-        h(
-          'button',
-          {
-            cl: 'precio',
-            disabled: x || D.mon < c,
-            'aria-label': x ? m.n + ' al máximo' : `Comprar ${m.n} por ${c} monedas`,
-            on() {
-              D.mon -= c;
-              D.mej[k] = l + 1;
-              guardar();
-              mejoras();
-            }
-          },
-          x ? 'Máx.' : c
-        )
-      );
-    })
+    h(
+      'div',
+      { cl: 'mej-grilla' },
+      Object.keys(MEJ).map(k => {
+        const m = MEJ[k],
+          l = mj(k),
+          c = m.c * (l + 1),
+          x = l >= m.m;
+        return h(
+          'div',
+          { cl: 'mej' + (m.m === 1 ? ' ancha' : '') + (x ? ' max' : '') },
+          dibujo(ICMEJ[k], 96),
+          h('div', { cl: 'mej-tx' }, h('h3', {}, m.n), h('p', {}, m.d), m.m > 1 ? pips(l, m.m) : null),
+          h(
+            'button',
+            {
+              cl: 'precio',
+              disabled: x || D.mon < c,
+              'aria-label': x ? m.n + ' al máximo' : `Comprar ${m.n} por ${c} monedas`,
+              on() {
+                D.mon -= c;
+                D.mej[k] = l + 1;
+                guardar();
+                mejoras();
+              }
+            },
+            x ? 'Máx.' : [moneda(), String(c)]
+          )
+        );
+      })
+    )
   ]);
+  if (y0) $('.pant').scrollTop = y0;
 }
 function guia() {
   const L = (t, d) =>

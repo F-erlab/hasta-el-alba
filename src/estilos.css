@@ -952,3 +952,74 @@ textarea {
     animation: none;
   }
 }
+
+/* Mejoras en fichas de a dos */
+.mej-grilla {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.mej {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 8px;
+  border-radius: 16px;
+  background: var(--panel);
+  border: 2px solid var(--linea);
+  text-align: center;
+}
+.mej > canvas {
+  width: 46px;
+  height: 46px;
+}
+.mej-tx {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  flex: 1;
+}
+.mej h3 {
+  font-size: 18px;
+}
+.mej p {
+  font-size: 13px;
+  line-height: 1.25;
+}
+.mej .pips {
+  margin: 2px 0 0;
+}
+.mej .precio {
+  width: 100%;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.precio canvas {
+  width: 18px;
+  height: 18px;
+}
+.mej.max {
+  border-color: #3f6a44;
+}
+.mej.max .precio {
+  color: var(--verde);
+}
+.mej.ancha {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  text-align: left;
+  padding: 10px 12px;
+}
+.mej.ancha .mej-tx {
+  align-items: flex-start;
+}
+.mej.ancha .precio {
+  width: auto;
+  min-width: 96px;
+  padding: 0 12px;
+}
