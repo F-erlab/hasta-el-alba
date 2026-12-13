@@ -1023,3 +1023,84 @@ textarea {
   min-width: 96px;
   padding: 0 12px;
 }
+
+/* Habilidades: recetas de evolución */
+.receta-ayuda {
+  font-size: 14px;
+}
+.recetas {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.receta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 14px;
+  background: var(--panel);
+  border: 2px solid var(--linea);
+  text-align: left;
+}
+.receta canvas {
+  width: 38px;
+  height: 38px;
+  flex: none;
+}
+.receta .op {
+  flex: none;
+  color: var(--tenue);
+  font: 700 16px var(--ti);
+}
+.receta-tx {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin-left: 4px;
+}
+.receta-tx strong {
+  color: var(--farol);
+  font: 700 16px/1.1 var(--ti);
+}
+.receta-tx small {
+  color: var(--tenue);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.receta:active {
+  transform: scale(0.98);
+}
+.parte {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 10px;
+  padding-right: 40px;
+}
+.parte + .parte {
+  padding-right: 0;
+}
+.parte canvas {
+  width: 52px;
+  height: 52px;
+  flex: none;
+}
+.parte h3 {
+  font-size: 19px;
+}
+.parte p {
+  font-size: 14.5px;
+  line-height: 1.3;
+}
+.parte.evo h3 {
+  color: var(--farol);
+}
+.flecha {
+  margin: -2px 0 8px 6px;
+  color: var(--tenue);
+  font: 700 13px var(--ti);
+}

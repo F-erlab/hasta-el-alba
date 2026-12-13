@@ -491,49 +491,45 @@ function guia() {
     L('Pausa', 'Con el botón de arriba a la derecha, o Esc en computadora.')
   ]);
 }
+/* Habilidades como recetas: arma + su objeto = evolución. Al tocar una fila sube el detalle. */
 function habilidades() {
-  const pip = (k, e) => icono(k, e);
+  const fila = k => {
+    const w = ARMAS[k],
+      p = PASIVOS[w.pas];
+    return h(
+      'button',
+      { cl: 'receta', on: () => habFicha(k), 'aria-label': `${w.n} más ${p.n}: ${w.evo}` },
+      icono(k),
+      h('b', { cl: 'op', 'aria-hidden': 'true' }, '+'),
+      icono(w.pas),
+      h('b', { cl: 'op', 'aria-hidden': 'true' }, '='),
+      icono(k, 1),
+      h('span', { cl: 'receta-tx' }, h('strong', {}, w.evo), h('small', {}, `${w.n} + ${p.n}`))
+    );
+  };
   pant([
     barra('Habilidades'),
-    h('p', {}, 'Cada arma sube hasta nivel 5 y evoluciona si llevás su objeto.'),
-    h('h3', {}, 'Armas'),
-    ...Object.keys(ARMAS).map(k => {
-      const w = ARMAS[k];
-      return h(
-        'div',
-        { cl: 'carta' },
-        pip(k),
-        h(
-          'div',
-          {},
-          h('h3', {}, w.n),
-          h('p', {}, w.d),
-          h(
-            'small',
-            {},
-            `Con ${PASIVOS[w.pas].n} evoluciona a ${w.evo}: ${w.ed.charAt(0).toLowerCase() + w.ed.slice(1)}`
-          )
-        )
-      );
-    }),
-    h('h3', {}, 'Objetos'),
-    ...Object.keys(PASIVOS).map(k => {
-      const p = PASIVOS[k],
-        w = Object.keys(ARMAS).find(a => ARMAS[a].pas === k);
-      return h(
-        'div',
-        { cl: 'carta' },
-        pip(k),
-        h(
-          'div',
-          {},
-          h('h3', {}, p.n),
-          h('p', {}, p.d),
-          w ? h('small', {}, 'Hace evolucionar: ' + ARMAS[w].n) : null
-        )
-      );
-    })
+    h('p', { cl: 'receta-ayuda' }, 'Llevá un arma a nivel 5 junto con su objeto y evoluciona. Tocá una para ver qué hace.'),
+    h('div', { cl: 'recetas' }, Object.keys(ARMAS).map(fila))
   ]);
+}
+function habFicha(k) {
+  const w = ARMAS[k],
+    p = PASIVOS[w.pas],
+    cierra = () => fondo.remove();
+  const parte = (ic, t, d, cl) => h('div', { cl: 'parte' + (cl ? ' ' + cl : '') }, ic, h('div', {}, h('h3', {}, t), h('p', {}, d)));
+  const hoja = h(
+    'div',
+    { cl: 'hoja', role: 'dialog', 'aria-modal': 'true', 'aria-label': w.evo },
+    h('button', { cl: 'cerrar', on: cierra, 'aria-label': 'Cerrar' }, '✕'),
+    parte(icono(k), w.n, w.d),
+    parte(icono(w.pas), p.n, p.d),
+    h('div', { cl: 'flecha', 'aria-hidden': 'true' }, 'Nivel 5 + objeto ↓'),
+    parte(icono(k, 1), w.evo, w.ed, 'evo')
+  );
+  const fondo = h('div', { cl: 'hoja-fondo', on: e => e.target === fondo && cierra() }, hoja);
+  $('.pant').append(fondo);
+  hoja.querySelector('.cerrar').focus();
 }
 function vistaMapa(id) {
   const m = visual(MAPAS[id]),
