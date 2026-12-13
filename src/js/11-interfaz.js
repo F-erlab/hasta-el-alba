@@ -224,7 +224,7 @@ function guia() {
     ),
     L(
       "Ka'i ladrillo",
-      'Muy de vez en cuando una criatura suelta un ka\'i ladrillo: por 5 segundos todas tus armas y objetos quedan al máximo.'
+      'Muy de vez en cuando una criatura suelta un ka\'i ladrillo: por 3 segundos todas tus armas y objetos quedan al máximo.'
     ),
     L(
       'Lugares',
