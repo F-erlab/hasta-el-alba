@@ -788,6 +788,184 @@ textarea {
   font: 800 22px var(--ti);
 }
 
+/* Bestiario por lugar */
+.bes-total {
+  font-size: 14.5px;
+  margin-bottom: -4px;
+}
+.avance {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--panel2);
+  overflow: hidden;
+}
+.avance i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--farol);
+}
+.pestanas {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin: 2px -18px 0;
+  padding: 2px 18px 6px;
+  scrollbar-width: none;
+}
+.pestanas::-webkit-scrollbar {
+  display: none;
+}
+.pest {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 7px 13px 5px;
+  border-radius: 14px;
+  background: var(--panel2);
+  font: 700 15px var(--ti);
+  white-space: nowrap;
+}
+.pest small {
+  font: 700 11.5px var(--tx);
+  color: var(--tenue);
+}
+.pest.llena small {
+  color: var(--verde);
+}
+.pest.on {
+  background: var(--farol);
+  color: #2a1705;
+}
+.pest.on small {
+  color: #5a3a10;
+}
+.bes-lugar {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 4px;
+}
+.bes-lugar span {
+  color: var(--tenue);
+  font-size: 14px;
+}
+.bes-grilla {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.bicho {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px 9px;
+  border-radius: 14px;
+  background: var(--panel);
+  border: 2px solid var(--linea);
+  font: 700 14px/1.1 var(--ti);
+  min-width: 0;
+}
+.bicho canvas {
+  width: 100%;
+  max-width: 84px;
+  aspect-ratio: 1;
+}
+.bicho span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bicho.jefe {
+  border-color: var(--farol);
+}
+.bicho.falta span {
+  color: var(--tenue);
+}
+.bicho:active {
+  transform: scale(0.96);
+}
+.hoja-fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  background: #000a;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: aparece 0.18s ease-out;
+}
+.hoja {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  max-height: 75vh;
+  overflow-y: auto;
+  padding: 18px 18px calc(22px + env(safe-area-inset-bottom));
+  border-radius: 20px 20px 0 0;
+  background: var(--panel);
+  border-top: 2px solid var(--farol);
+  animation: sube 0.22s ease-out;
+}
+.hoja-cab {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 10px;
+  padding-right: 40px;
+}
+.hoja-cab canvas {
+  width: 84px;
+  height: 84px;
+  flex: none;
+  border-radius: 14px;
+  background: var(--noche);
+  border: 2px solid var(--linea);
+}
+.hoja-cab.jefe canvas {
+  border-color: var(--farol);
+}
+.hoja-cab h3 {
+  font-size: 24px;
+}
+.hoja-cab small {
+  color: var(--farol);
+  font-size: 14px;
+}
+.hoja p {
+  font-size: 15.5px;
+  line-height: 1.45;
+}
+.cerrar {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--panel2);
+  font-size: 18px;
+}
+@keyframes sube {
+  from {
+    transform: translateY(40%);
+  }
+}
+@keyframes aparece {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hoja,
+  .hoja-fondo {
+    animation: none;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -5540,32 +5718,19 @@ function retrato(id, os) {
   g.drawImage(s, (162 - s.width * q) / 2, (162 - s.height * q) / 2, s.width * q, s.height * q);
   return c;
 }
-function ficha(t) {
-  const n = D.bes[t] || 0;
-  return h(
-    'div',
-    { cl: 'carta' },
-    retrato(t === 'mbopi' || t === 'carancho' ? t + '0' : t, !n),
-    h(
-      'div',
-      {},
-      h('h3', {}, n ? NOM[t] : '???'),
-      h('p', {}, n ? LORE[t] : 'Todavía no la venciste.'),
-      n ? h('small', {}, (EN[t].jefe ? 'Jefe · ' : '') + 'Vencidas: ' + n) : null
-    )
-  );
-}
-function bestiario() {
+/* Bestiario: una pestaña por lugar, grilla de retratos y una ficha que sube al tocar. */
+const besId = t => (t === 'mbopi' || t === 'carancho' ? t + '0' : t);
+function besLugares() {
   const vistos = [],
     sec = [];
-  for (const id in MAPAS) {
+  for (const id of ORDEN) {
     const m = MAPAS[id],
       ts = [],
+      // cada lugar muestra todo lo que aparece ahí; el total cuenta cada criatura una vez
       add = t => {
-        if (NOM[t] && !vistos.includes(t)) {
-          vistos.push(t);
-          ts.push(t);
-        }
+        if (!NOM[t]) return;
+        if (!vistos.includes(t)) vistos.push(t);
+        if (!ts.includes(t)) ts.push(t);
       };
     for (const [, o] of m.olas) for (const t in o) add(t);
     add(m.banda);
@@ -5575,13 +5740,103 @@ function bestiario() {
       add(t);
       if (t === 'aoao') add('cria');
     });
-    sec.push([m, ts]);
+    // jefes al final, el resto en el orden en que aparecen
+    ts.sort((a, b) => !!EN[a].jefe - !!EN[b].jefe);
+    sec.push([id, ts]);
   }
+  return [vistos, sec];
+}
+let besSel = null;
+function bestiario(id) {
+  const [vistos, sec] = besLugares(),
+    cuenta = ts => ts.filter(t => D.bes[t]).length;
+  if (typeof id === 'string') besSel = id;
+  if (!sec.some(([k]) => k === besSel)) besSel = ORDEN.includes(D.mapa) ? D.mapa : ORDEN[0];
+  const i = sec.findIndex(([k]) => k === besSel),
+    [sid, ts] = sec[i],
+    tot = cuenta(vistos),
+    hecho = cuenta(ts);
+  const barra2 = (a, b) => h('div', { cl: 'avance' }, h('i', { style: `width:${(a / b) * 100}%` }));
+  const pest = h(
+    'div',
+    { cl: 'pestanas', role: 'tablist' },
+    sec.map(([k, l]) => {
+      const c = cuenta(l);
+      return h(
+        'button',
+        {
+          cl: 'pest' + (k === sid ? ' on' : '') + (c === l.length ? ' llena' : ''),
+          role: 'tab',
+          'aria-selected': String(k === sid),
+          on: () => bestiario(k)
+        },
+        MAPAS[k].n.replace(/ de noche$/, ''),
+        h('small', {}, `${c}/${l.length}`)
+      );
+    })
+  );
+  const grilla = h(
+    'div',
+    { cl: 'bes-grilla' },
+    ts.map(t => {
+      const n = D.bes[t] || 0;
+      return h(
+        'button',
+        { cl: 'bicho' + (EN[t].jefe ? ' jefe' : '') + (n ? '' : ' falta'), on: () => besFicha(t) },
+        retrato(besId(t), !n),
+        h('span', {}, n ? NOM[t] : '???')
+      );
+    })
+  );
+  // deslizar a los costados cambia de lugar
+  let x0 = null;
+  grilla.addEventListener('touchstart', e => (x0 = e.touches[0].clientX), { passive: true });
+  grilla.addEventListener('touchend', e => {
+    if (x0 == null) return;
+    const dx = e.changedTouches[0].clientX - x0;
+    x0 = null;
+    if (Math.abs(dx) > 60) {
+      const k = sec[(i + (dx < 0 ? 1 : sec.length - 1)) % sec.length][0];
+      bestiario(k);
+    }
+  });
   pant([
     barra('Bestiario'),
-    h('p', {}, `${vistos.filter(t => D.bes[t]).length} de ${vistos.length} criaturas descubiertas.`),
-    ...sec.flatMap(([m, ts]) => [h('h3', {}, m.n), ...ts.map(ficha)])
+    h('p', { cl: 'bes-total' }, `${tot} de ${vistos.length} criaturas descubiertas`),
+    barra2(tot, vistos.length),
+    pest,
+    h('div', { cl: 'bes-lugar' }, h('h3', {}, MAPAS[sid].n), h('span', {}, `${hecho} de ${ts.length}`)),
+    barra2(hecho, ts.length),
+    grilla
   ]);
+  const p = $('.pest.on');
+  if (p) p.scrollIntoView({ block: 'nearest', inline: 'center' });
+}
+function besFicha(t) {
+  const n = D.bes[t] || 0,
+    sec = besLugares()[1],
+    donde = sec.find(([k, l]) => k === besSel && l.includes(t)) || sec.find(([, l]) => l.includes(t));
+  const cierra = () => fondo.remove();
+  const hoja = h(
+    'div',
+    { cl: 'hoja', role: 'dialog', 'aria-modal': 'true', 'aria-label': n ? NOM[t] : 'Criatura sin descubrir' },
+    h('button', { cl: 'cerrar', on: cierra, 'aria-label': 'Cerrar' }, '✕'),
+    h(
+      'div',
+      { cl: 'hoja-cab' + (EN[t].jefe ? ' jefe' : '') },
+      retrato(besId(t), !n),
+      h(
+        'div',
+        {},
+        h('h3', {}, n ? NOM[t] : '???'),
+        h('small', {}, n ? (EN[t].jefe ? 'Jefe · ' : '') + 'Vencidas: ' + n : 'Aparece en ' + MAPAS[donde[0]].n)
+      )
+    ),
+    h('p', {}, n ? LORE[t] : 'Todavía no la venciste. Vencela una vez para conocer su historia.')
+  );
+  const fondo = h('div', { cl: 'hoja-fondo', on: e => e.target === fondo && cierra() }, hoja);
+  $('.pant').append(fondo);
+  hoja.querySelector('.cerrar').focus();
 }
 function ajustes() {
   const ta = h('textarea', { value: codigo(), 'aria-label': 'Código de respaldo', spellcheck: false }),
