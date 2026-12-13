@@ -5159,24 +5159,65 @@ function cielo(p) {
   g.lineTo(w, hh);
   g.lineTo(0, hh);
   g.fill();
-  const palma = (x, y, s) => {
-    g.strokeStyle = sil;
-    g.lineWidth = 3 * s;
+  // pindó: tronco que se afina y se curva, hojas arqueadas que caen con hojitas a los costados
+  const palma = (x, y, s, lado = 1) => {
+    const bx = x + 9 * s * lado,
+      tx = x + 7 * s * lado,
+      ty = y - 60 * s;
+    g.fillStyle = g.strokeStyle = sil;
     g.beginPath();
-    g.moveTo(x, y);
-    g.quadraticCurveTo(x + 6 * s, y - 30 * s, x + 2 * s, y - 58 * s);
-    g.stroke();
-    g.fillStyle = sil;
-    for (let i = 0; i < 7; i++) {
-      const a = -Math.PI + (i / 6) * Math.PI;
+    g.moveTo(x - 2.6 * s, y);
+    g.quadraticCurveTo(bx - 2.6 * s, y - 30 * s, tx - 1.4 * s, ty);
+    g.lineTo(tx + 1.4 * s, ty);
+    g.quadraticCurveTo(bx + 2.6 * s, y - 30 * s, x + 2.6 * s, y);
+    g.fill();
+    g.lineCap = 'round';
+    // hojas: [ángulo de salida, largo, cuánto caen]
+    const hojas = [
+      [-1.75, 30, 6],
+      [-1.25, 32, 10],
+      [-2.2, 31, 12],
+      [-0.75, 34, 20],
+      [-2.65, 33, 22],
+      [-0.25, 30, 28],
+      [-3.0, 29, 28],
+      [-1.5, 22, 2]
+    ];
+    for (const [a0, l0, c0] of hojas) {
+      const a = lado < 0 ? -Math.PI - a0 : a0,
+        l = l0 * s,
+        cx = tx + Math.cos(a) * l * 0.55,
+        cy = ty + Math.sin(a) * l * 0.55 - 6 * s,
+        ex = tx + Math.cos(a) * l,
+        ey = ty + Math.sin(a) * l + c0 * s;
+      g.lineWidth = 1.6 * s;
       g.beginPath();
-      g.ellipse(x + 2 * s + Math.cos(a) * 13 * s, y - 58 * s + Math.sin(a) * 6 * s + 4 * s, 15 * s, 3 * s, a * 0.6, 0, TAU);
-      g.fill();
+      g.moveTo(tx, ty);
+      g.quadraticCurveTo(cx, cy, ex, ey);
+      g.stroke();
+      // hojitas a los dos lados, más cortas hacia la punta e inclinadas hacia abajo
+      g.lineWidth = 0.9 * s;
+      for (let t = 0.14; t < 0.98; t += 0.07) {
+        const px = (1 - t) * (1 - t) * tx + 2 * (1 - t) * t * cx + t * t * ex,
+          py = (1 - t) * (1 - t) * ty + 2 * (1 - t) * t * cy + t * t * ey,
+          dx = 2 * (1 - t) * (cx - tx) + 2 * t * (ex - cx),
+          dy = 2 * (1 - t) * (cy - ty) + 2 * t * (ey - cy),
+          m = Math.hypot(dx, dy) || 1,
+          ux = dx / m,
+          uy = dy / m,
+          lh = (1 - t * 0.7) * 7 * s;
+        for (const sg of [1, -1]) {
+          g.beginPath();
+          g.moveTo(px, py);
+          g.lineTo(px + (-uy * sg * 0.8 + ux * 0.5) * lh, py + (ux * sg * 0.8 + uy * 0.5) * lh + lh * 0.45);
+          g.stroke();
+        }
+      }
     }
   };
-  palma(78, hz + 6, 1);
-  palma(100, hz + 4, 0.75);
-  palma(292, hz + 6, 0.9);
+  palma(78, hz + 6, 1, -1);
+  palma(100, hz + 4, 0.72, 1);
+  palma(292, hz + 6, 0.9, 1);
   return c;
 }
 // mapa chico de la ruta: solo colores, el departamento elegido en dorado
