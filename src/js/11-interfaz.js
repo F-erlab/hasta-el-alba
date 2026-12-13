@@ -68,8 +68,8 @@ function menu() {
         'div',
         { cl: 'caja' },
         ...(leePartida()
-          ? [bt('Continuar partida', retomar, 'pr'), bt('Partida nueva', prepara)]
-          : [bt('Jugar', prepara, 'pr')]),
+          ? [bt('Continuar partida', retomar, 'pr'), h('div', { cl: 'dos' }, bt('Ruta del alba', ruta), bt('Noche libre', prepara))]
+          : [bt('Ruta del alba', ruta, 'pr'), bt('Noche libre', prepara)]),
         h('div', { cl: 'dos' }, bt('Mejoras', mejoras), bt('Bestiario', bestiario)),
         h('div', { cl: 'dos' }, bt('Guía', guia), bt('Habilidades', habilidades)),
         bt('Ajustes', ajustes),
@@ -94,9 +94,10 @@ const cab = t => {
   return barra(t, h('span', { cl: 'mon', 'aria-label': D.mon + ' monedas' }, c, String(D.mon)));
 };
 function prepara(keep) {
+  if (!abierto(D.mapa)) D.mapa = 'monte';
   const y0 = keep && $('.pant') ? $('.pant').scrollTop : 0;
   pant([
-    cab('Nueva noche'),
+    cab('Noche libre'),
     h('h3', {}, 'Personaje'),
     ...Object.keys(PERS).map(k => {
       const p = PERS[k],
@@ -168,7 +169,14 @@ function prepara(keep) {
           ? 'La noche original.'
           : 'Superá esta noche para abrir la siguiente.'
     ),
-    bt((MAPAS[D.mapa] || MAPAS.monte).go, empezar, 'pr')
+    bt(
+      (MAPAS[D.mapa] || MAPAS.monte).go,
+      () => {
+        rutaAct = null;
+        empezar();
+      },
+      'pr'
+    )
   ]);
   if (y0) $('.pant').scrollTop = y0;
 }
@@ -229,6 +237,10 @@ function guia() {
     L(
       'Lugares',
       'Cada lugar tiene sus criaturas y tres jefes. Vencé al segundo jefe para abrir el siguiente.'
+    ),
+    L(
+      'Ruta del alba',
+      'Una noche por departamento de Paraguay. Arrancás en Central y cada vez que amanece se abren los vecinos. Cada departamento da hasta tres estrellas: llegar al amanecer, no revivir y cumplir su reto. Asunción pide 30 estrellas.'
     ),
     L(
       'Zonas rojas',
@@ -329,7 +341,18 @@ function cartaMapa(id) {
       'div',
       {},
       h('h3', {}, m.n),
-      h('p', {}, ok ? m.d : `Vencé a ${NOM[pv.jefes[1][1]]} en ${pv.n} para abrirlo.`),
+      h(
+        'p',
+        {},
+        ok
+          ? m.d
+          : `Vencé a ${NOM[pv.jefes[1][1]]} en ${pv.n} para abrirlo` +
+              ((dr => (dr.length ? `, o amanecé en ${dr.join(' o ')} en la Ruta del alba.` : '.'))(
+                Object.keys(DEPTOS)
+                  .filter(k => DEPTOS[k].m === id)
+                  .map(k => DEPTOS[k].n)
+              ))
+      ),
       ok && pr >= 3 ? h('small', {}, 'Ya amaneció acá') : null
     )
   );
@@ -362,7 +385,7 @@ function ficha(t) {
 function bestiario() {
   const vistos = [],
     sec = [];
-  for (const id of ORDEN) {
+  for (const id in MAPAS) {
     const m = MAPAS[id],
       ts = [],
       add = t => {
@@ -512,8 +535,10 @@ function empezar() {
   pintaItems();
   HU = {};
   aviso(
-    D.part
-      ? 'Noche ' + (G.n + 1)
+    G.ruta
+      ? DEPTOS[G.ruta].n
+      : D.part
+        ? 'Noche ' + (G.n + 1)
       : tactil()
         ? 'Arrastrá el dedo para moverte'
         : 'Movete con las flechas o WASD'
@@ -785,7 +810,9 @@ function perder() {
     avG(),
     rev,
     bt('Otra vez', empezar, rev && D.mon >= costoRev() ? '' : 'pr'),
-    h('div', { cl: 'dos' }, bt('Mejoras', mejoras), bt('Menú', menu))
+    G.ruta
+      ? h('div', { cl: 'dos' }, bt('Ver la ruta', ruta), bt('Menú', menu))
+      : h('div', { cl: 'dos' }, bt('Mejoras', mejoras), bt('Menú', menu))
   ]);
 }
 function victoria() {
@@ -793,13 +820,15 @@ function victoria() {
   sueltaJ();
   G.mon += 40 * (1 + G.n * 0.3);
   D.vict++;
-  const nu = G.n === D.max && D.max < 4;
+  const nu = !G.ruta && G.n === D.max && D.max < 4;
   if (nu) D.max++;
+  const pre = G.ruta ? premioRuta() : null;
   cuentas();
   pant(
     [
       h('h2', {}, 'Amaneció'),
       h('p', {}, G.m.fin + (nu ? ` Se abrió la noche ${D.max + 1}.` : '')),
+      pre,
       tabla(),
       abrio(),
       avG(),
@@ -813,7 +842,9 @@ function victoria() {
         },
         'pr'
       ),
-      h('div', { cl: 'dos' }, bt('Mejoras', mejoras), bt('Menú', menu))
+      G.ruta
+        ? h('div', { cl: 'dos' }, bt('Ver la ruta', ruta), bt('Menú', menu))
+        : h('div', { cl: 'dos' }, bt('Mejoras', mejoras), bt('Menú', menu))
     ],
     { cl: '' }
   );

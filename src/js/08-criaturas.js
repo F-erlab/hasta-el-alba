@@ -128,6 +128,43 @@ function enemigos(dt) {
           vx += Math.cos(e.f * 9) * 40;
           vy += Math.sin(e.f * 11) * 40;
           break;
+        case 'pirai': {
+          // avanza a tirones, como si saltara fuera del agua
+          const q = 0.35 + Math.max(0, Math.sin(e.f * 4.5)) * 2.2;
+          vx *= q;
+          vy *= q;
+          break;
+        }
+        case 'jaguarete':
+          m = embiste(e, dt, d, a, { v: 360, r: 240, av: 0.5, du: 0.45, cd: 2.4 });
+          break;
+        case 'tejui': {
+          // corre en zigzag, se frena a mirar y vuelve a correr
+          if (e.f % 1.4 < 0.5) vx = vy = 0;
+          else {
+            const s = Math.sin(e.f * 8) * 0.5;
+            [vx, vy] = [(vx - vy * s) * 1.6, (vy + vx * s) * 1.6];
+          }
+          break;
+        }
+        case 'jagua':
+          m = embiste(e, dt, d, a, { v: 300, r: 150, av: 0.35, du: 0.35, cd: 1.8 });
+          break;
+        case 'mono':
+          // mantiene distancia y tira piedras
+          if (d < 140) {
+            vx *= -0.8;
+            vy *= -0.8;
+          } else if (d < 220) {
+            const q = vx;
+            vx = -vy * 0.6;
+            vy = q * 0.6;
+          }
+          if ((e.cd -= dt) < 0 && d < 320) {
+            e.cd = 2.6;
+            bala(e.x, e.y, a, 170, e.dm, '#9a8a7a');
+          }
+          break;
         case 'sapo': {
           const q = Math.max(0, Math.sin(e.f * 3.2)) * 2.4;
           vx *= q;

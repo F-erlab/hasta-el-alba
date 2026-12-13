@@ -247,6 +247,11 @@ const EN = {
   calavera: { hp: 9, sp: 52, r: 12, dm: 8, xp: 1 },
   pora: { hp: 22, sp: 58, r: 12, dm: 9, xp: 2 },
   ataud: { hp: 150, sp: 30, r: 16, dm: 14, xp: 7 },
+  pirai: { hp: 10, sp: 62, r: 10, dm: 7, xp: 1 },
+  jaguarete: { hp: 70, sp: 50, r: 17, dm: 14, xp: 5 },
+  tejui: { hp: 14, sp: 60, r: 10, dm: 7, xp: 1 },
+  mono: { hp: 26, sp: 58, r: 13, dm: 8, xp: 2 },
+  jagua: { hp: 18, sp: 64, r: 12, dm: 8, xp: 2 },
   jasy: { hp: 1100, sp: 72, r: 20, dm: 16, xp: 40, jefe: 'Jasy Jateré' },
   kurupi: { hp: 3800, sp: 88, r: 24, dm: 18, xp: 70, jefe: 'Kurupi' },
   teju: { hp: 13500, sp: 50, r: 40, dm: 24, xp: 100, jefe: 'Teju Jagua' },
@@ -395,12 +400,192 @@ const MAPAS = {
     ]
   }
 };
-const ORDEN = Object.keys(MAPAS);
-for (const k of ORDEN) MAPAS[k].id = k;
+/* Escenarios que se sumaron con la Ruta del alba. En Noche libre siguen la misma cadena: vencer al segundo jefe de un lugar abre el siguiente. */
+Object.assign(MAPAS, {
+  esteros: {
+    n: 'Esteros',
+    go: 'Entrar al estero',
+    d: 'Agua quieta, camalotes y garzas dormidas.',
+    jefes: [
+      [150, 'aoao'],
+      [300, 'kurupi'],
+      [FIN, 'mboitui']
+    ],
+    banda: 'mosquito',
+    cerco: 'pirai',
+    tb: 'Sube una nube de mosquitos del estero',
+    tc: "Las pira'i saltan del agua a tu alrededor",
+    olas: [
+      [0, { mosquito: 1 }],
+      [28, { mosquito: 2, pirai: 2 }],
+      [75, { pirai: 3, sapo: 2, mosquito: 2 }],
+      [150, { yacare: 1, pirai: 3, vibora: 2 }],
+      [210, { yacare: 2, lechuza: 1, pirai: 4, mosquito: 3 }],
+      [300, { yacare: 2.5, sapo: 3, pirai: 4, lechuza: 1 }],
+      [375, { yacare: 3, pirai: 5, mosquito: 5, lechuza: 1.2 }]
+    ],
+    el: [
+      ['pirai', 'mosquito'],
+      ['yacare', 'sapo'],
+      ['yacare', 'lechuza']
+    ],
+    fin: "Mbói Tu'i volvió a los esteros. Amanece sobre el agua.",
+    su: [
+      '#2f4434',
+      ['#2a5a5a22', '#3e5a3022', '#1f3e4a2a', '#4e6a3a1c'],
+      ['#6f8a5a66', '#16282aaa', '#7fa29044']
+    ]
+  },
+  selva: {
+    n: 'Selva del Paraná',
+    go: 'Entrar a la selva',
+    d: 'Tierra roja, helechos gigantes y lianas.',
+    jefes: [
+      [150, 'jasy'],
+      [300, 'monai'],
+      [FIN, 'luison']
+    ],
+    banda: 'mbopi',
+    cerco: 'vibora',
+    tb: 'Una bandada sale de entre los árboles',
+    tc: 'Las víboras bajan de las lianas',
+    olas: [
+      [0, { mbopi: 1 }],
+      [28, { mbopi: 3, vibora: 1 }],
+      [75, { vibora: 3, mosquito: 3, mbopi: 2 }],
+      [150, { jaguarete: 0.8, vibora: 3, mbopi: 3 }],
+      [210, { jaguarete: 1.2, lechuza: 1, mosquito: 4, vibora: 3 }],
+      [300, { jaguarete: 1.6, tronco: 1, vibora: 4, mbopi: 3 }],
+      [375, { jaguarete: 2, tronco: 1.5, mosquito: 5, vibora: 4, lechuza: 1.2 }]
+    ],
+    el: [
+      ['vibora', 'mbopi'],
+      ['jaguarete', 'vibora'],
+      ['jaguarete', 'tronco', 'lechuza']
+    ],
+    fin: 'Luisón se perdió en la selva. Amanece entre los árboles.',
+    su: [
+      '#6b2e1e',
+      ['#2f5a3022', '#7a3a2418', '#24482a2a', '#8a4a2a16'],
+      ['#3f7a4466', '#3a140caa', '#a5593a44']
+    ]
+  },
+  ruinas: {
+    n: 'Ruinas jesuíticas',
+    go: 'Entrar a las ruinas',
+    d: 'Piedra rojiza, arcos caídos y ecos de campana.',
+    jefes: [
+      [150, 'aoao'],
+      [300, 'luison'],
+      [FIN, 'teju']
+    ],
+    banda: 'mbopi',
+    cerco: 'anima',
+    tb: 'Los murciélagos salen de la torre',
+    tc: 'Las póras salen de entre las piedras',
+    olas: [
+      [0, { tejui: 1 }],
+      [28, { tejui: 3, anima: 2 }],
+      [75, { tejui: 3, calavera: 2, mbopi: 2 }],
+      [150, { calavera: 3, anima: 3, tejui: 2, ataud: 0.4 }],
+      [210, { ataud: 1, lechuza: 1, tejui: 4, anima: 3 }],
+      [300, { ataud: 1.5, calavera: 4, tejui: 4, lechuza: 1 }],
+      [375, { ataud: 2, tejui: 5, anima: 5, calavera: 4, lechuza: 1.2 }]
+    ],
+    el: [
+      ['tejui', 'anima'],
+      ['calavera', 'tejui'],
+      ['ataud', 'lechuza', 'tejui']
+    ],
+    fin: 'Teju Jagua volvió a cuidar su tesoro. Amanece sobre las ruinas.',
+    su: [
+      '#44553a',
+      ['#56683a1a', '#36442e22', '#6a6a4a16', '#4a3a2a1c'],
+      ['#7a8a5a66', '#26301eaa', '#9a7a5a44']
+    ]
+  },
+  ciudad: {
+    n: 'Ciudad en ruinas',
+    go: 'Salir a la calle',
+    d: 'Asfalto roto, baches con agua y postes apagados.',
+    jefes: [
+      [150, 'jasy'],
+      [300, 'luison'],
+      [FIN, 'pombero']
+    ],
+    banda: 'mbopi',
+    cerco: 'jagua',
+    tb: 'Los murciélagos salen de los edificios',
+    tc: 'Una jauría te rodea',
+    olas: [
+      [0, { jagua: 1 }],
+      [28, { jagua: 2, mbopi: 2 }],
+      [75, { jagua: 3, anima: 2, mosquito: 2 }],
+      [150, { jagua: 3, calavera: 3, ataud: 0.4, mbopi: 2 }],
+      [210, { jagua: 4, pora: 2, lechuza: 1, calavera: 3 }],
+      [300, { jagua: 4, ataud: 1.5, pora: 3, tronco: 0.6, lechuza: 1 }],
+      [375, { jagua: 5, ataud: 2, pora: 4, calavera: 4, lechuza: 1.2 }]
+    ],
+    el: [
+      ['jagua', 'mbopi'],
+      ['jagua', 'calavera'],
+      ['ataud', 'jagua', 'lechuza']
+    ],
+    fin: 'Pombero se perdió entre los edificios. Amanece en la ciudad.',
+    su: [
+      '#46464b',
+      ['#4a4a4e1a', '#2a2a2e22', '#55524a16', '#3e4a3a14'],
+      ['#6a6a6e66', '#1a1a1eaa', '#8a867a44']
+    ]
+  },
+  cerros: {
+    n: 'Los cerros',
+    go: 'Subir al cerro',
+    d: 'Piedra arenisca, pasto duro y viento frío.',
+    jefes: [
+      [150, 'jasy'],
+      [300, 'kurupi'],
+      [FIN, 'pombero']
+    ],
+    banda: 'carancho',
+    cerco: 'tatu',
+    tb: 'Los caranchos bajan del cerro',
+    tc: 'Los tatúes te encierran',
+    olas: [
+      [0, { carancho: 1 }],
+      [28, { carancho: 2, tatu: 1 }],
+      [75, { mono: 1.5, carancho: 2, vibora: 2 }],
+      [150, { mono: 2, tatu: 2, jabali: 1, carancho: 2 }],
+      [210, { mono: 3, tatu: 2, jabali: 1.5, lechuza: 1 }],
+      [300, { mono: 3, tronco: 1, tatu: 3, carancho: 3, jabali: 2 }],
+      [375, { mono: 4, tronco: 1.5, jabali: 3, carancho: 4, tatu: 3 }]
+    ],
+    el: [
+      ['mono', 'carancho'],
+      ['tatu', 'jabali'],
+      ['tronco', 'mono']
+    ],
+    fin: 'Pombero se fue silbando cerro abajo. Amanece en los cerros.',
+    su: [
+      '#8a5a36',
+      ['#a0683e18', '#6e4a2e22', '#b47a4a16', '#5e6a3a1c'],
+      ['#c48a5466', '#4a2e1caa', '#d8a06a44']
+    ]
+  }
+});
+for (const k in MAPAS) MAPAS[k].id = k;
+// orden de Noche libre: la ciudad queda al final, como Asunción en la ruta
+const ORDEN = ['monte', 'chaco', 'ypa', 'cemen', 'esteros', 'selva', 'ruinas', 'cerros', 'ciudad'];
 const HPJ = [1100, 3800, 13500];
+/* Un lugar de Noche libre se abre al vencer al segundo jefe del anterior,
+   o si ya amaneció en un departamento de la ruta que usa ese escenario. */
 const abierto = id => {
   const i = ORDEN.indexOf(id);
-  return i < 1 || (D.prog[ORDEN[i - 1]] || 0) >= 2;
+  return (
+    i < 1 ||
+    (D.prog[ORDEN[i - 1]] || 0) >= 2 ||
+    Object.keys(DEPTOS).some(k => DEPTOS[k].m === id && D.ruta[k] & 1)
+  );
 };
 const NOM = {
   mbopi: 'Mbopi',
@@ -420,6 +605,11 @@ const NOM = {
   calavera: 'Calavera',
   pora: 'Mala Visión',
   ataud: 'Ataúd',
+  pirai: "Pira'i",
+  jaguarete: 'Jaguarete',
+  tejui: "Teju'i",
+  mono: "Ka'i",
+  jagua: 'Jagua',
   aoao: 'Ao Ao',
   monai: 'Moñái',
   luison: 'Luisón',
@@ -448,6 +638,11 @@ const LORE = {
   calavera: 'Huesos que se levantaron de su tumba. Caminan en fila.',
   pora: 'Un alma alta, vestida de blanco y con ramas en vez de cabello; a veces es solo un remolino de humo. Grita en la oscuridad: no respondas a su llamado.',
   ataud: 'Un ataúd que salta. Cuando se rompe, salen calaveras.',
+  pirai: "Pira'i es piraña en guaraní. Cuando baja el agua de los esteros, dicen que salen a buscar lo que se mueve. Avanzan a tirones.",
+  jaguarete: 'El jaguar, señor de la selva. Se agacha entre los helechos y salta de golpe.',
+  tejui: "Teju'i es lagartija en guaraní. Vive entre las piedras viejas: corre, se frena, mira y vuelve a correr.",
+  jagua: 'Jagua es perro en guaraní. De noche, las jaurías callejeras toman las calles rotas: se agazapan y se lanzan de golpe.',
+  mono: "Ka'i es mono en guaraní. Desde las piedras del cerro te tira lo que encuentra. Si te acercás, se escapa.",
   aoao: 'Uno de los siete hijos de Tau y Kerana. Parece una oveja enorme con colmillos. Según la leyenda, solo se lo esquiva subiendo a una palmera pindó.',
   monai: 'Segundo hijo de Tau y Kerana. Serpiente con cuernos que hipnotiza y roba lo ajeno.',
   luison: 'Séptimo hijo de Tau y Kerana, señor de la muerte. Ronda los cementerios.',

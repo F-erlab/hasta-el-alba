@@ -198,6 +198,10 @@ function dibuja(now) {
       id = 'tatub';
       ro = e.f * 14 * (e.mi || 1);
     } else if (id === 'sapo') dy = -Math.max(0, Math.sin(e.f * 3.2)) * 9;
+    else if (id === 'pirai') {
+      dy = -Math.max(0, Math.sin(e.f * 4.5)) * 7;
+      ro = Math.sin(e.f * 4.5) * 0.3;
+    } else if (id === 'tejui') ro = e.f % 1.4 < 0.5 ? 0 : Math.sin(e.f * 16) * 0.15;
     else if (id === 'remolino') {
       sy = 1 + Math.sin(e.f * 8) * 0.08;
       e.mi = Math.sin(e.f * 6) > 0 ? 1 : -1;

@@ -298,7 +298,7 @@ function frena(e, k, d) {
   e.sl = Math.max(e.sl, G.t + d);
 }
 const cura = n => {
-  G.p.hp = Math.min(G.S.vida, G.p.hp + n);
+  G.p.hp = Math.min(G.S.vida, G.p.hp + n * G.vr.cur);
 };
 function armas(dt) {
   const p = G.p;

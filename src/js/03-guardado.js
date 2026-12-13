@@ -4,6 +4,8 @@ let guardaOk = true;
 const BASE = () => ({
   bes: {},
   prog: {},
+  ruta: {},
+  rutaSel: 'central',
   mapa: 'monte',
   mon: 0,
   pers: ['jacinta'],
@@ -82,7 +84,9 @@ const CAMPOS = [
   'ck',
   'cp',
   'bo',
-  'rv'
+  'rv',
+  'ruta',
+  'mh'
 ];
 function guardaPartida() {
   if (!G || G.demo || G.fin > 0 || !['juego', 'pausa', 'nivel', 'cofre'].includes(modo)) return;
@@ -120,6 +124,7 @@ function retomar() {
   guarda();
   D.p = o.q;
   if (MAPAS[o.m]) D.mapa = o.m;
+  rutaAct = o.ruta && DEPTOS[o.ruta] ? o.ruta : null;
   nueva();
   for (const k of CAMPOS) if (o[k] !== undefined) G[k] = o[k];
   calc();

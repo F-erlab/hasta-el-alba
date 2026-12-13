@@ -49,6 +49,16 @@ function nueva(demo) {
     fin: 0,
     S: {}
   };
+  // Ruta del alba: el departamento fija el escenario, la dificultad y las variantes.
+  G.vr = VR0;
+  G.mh = 1;
+  if (!demo && rutaAct && DEPTOS[rutaAct]) {
+    const d = DEPTOS[rutaAct];
+    G.ruta = rutaAct;
+    G.n = d.dif;
+    G.vr = varRuta(rutaAct);
+    G.m = MAPAS[d.m];
+  }
   G.w[c.arma] = 1;
   G.cd[c.arma] = 0.3;
   if (D.p === 'tomasa') G.w.luci = 2;
@@ -76,6 +86,7 @@ function calc() {
     vp: 1 + l('pluma') * 0.12,
     emp: 1 + l('piola') * 0.15
   };
+  G.S.exp *= G.vr.xp;
   if (o && G.S.vida > o) G.p.hp += G.S.vida - o;
   if (G.p.hp > G.S.vida) G.p.hp = G.S.vida;
 }
@@ -131,14 +142,15 @@ function proximos(n, r) {
 
 function crea(t, x, y, o) {
   const b = EN[t],
-    k = b.jefe || t === 'cantaro' || t === 'seg' || t === 'segm' ? 1 : dur();
+    fijo = b.jefe || t === 'cantaro' || t === 'seg' || t === 'segm',
+    k = fijo ? 1 : dur() * G.vr.hp;
   const e = Object.assign(
     {
       t,
       x,
       y,
       hp: b.hp * k,
-      sp: b.sp * rnd(0.9, 1.1),
+      sp: b.sp * rnd(0.9, 1.1) * (fijo ? 1 : G.vr.sp),
       r: b.r,
       dm: b.dm * (1 + G.n * 0.2) * (1 + G.t / 900),
       xp: b.xp,
@@ -220,7 +232,7 @@ function director(dt) {
   let o = OL[0][1];
   for (const [a, b] of OL) if (t >= a) o = b;
   const tope = Math.min(34 + t * 0.42, 220),
-    ritmo = (1.25 + t * 0.0175 + Math.max(0, t - 200) * 0.012) * (G.jefe ? 0.45 : 1) * (1 + G.n * 0.07);
+    ritmo = (1.25 + t * 0.0175 + Math.max(0, t - 200) * 0.012) * (G.jefe ? 0.45 : 1) * (1 + G.n * 0.07) * G.vr.rit;
   G.spawn += ritmo * dt;
   while (G.spawn > 1) {
     G.spawn--;
@@ -428,7 +440,7 @@ function mata(e) {
       if (e.slot + 1 > a) {
         D.prog[id] = e.slot + 1;
         const nx = ORDEN[ORDEN.indexOf(id) + 1];
-        if (e.slot === 1 && nx) {
+        if (e.slot === 1 && nx && !G.ruta) {
           G.abrio = MAPAS[nx].n;
           G.cola.push({ t: G.t + 2.4, s: 'Se abrió un lugar nuevo: ' + G.abrio });
         }

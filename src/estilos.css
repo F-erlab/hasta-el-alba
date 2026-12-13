@@ -605,3 +605,84 @@ textarea {
     transform: none;
   }
 }
+
+/* Ruta del alba */
+.ruta-mapa {
+  display: block;
+  /* más ancho que la columna del menú: se sale a los costados y queda centrado */
+  width: min(calc(100vw - 12px), 640px);
+  align-self: center;
+  max-width: none;
+  aspect-ratio: 560 / 598;
+  border-radius: 16px;
+  background: var(--noche);
+  border: 2px solid var(--linea);
+  touch-action: manipulation;
+  cursor: pointer;
+}
+.ruta-info small {
+  color: var(--tenue);
+}
+.metas {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font: 600 15.5px/1.3 var(--tx);
+  color: var(--tenue);
+}
+.metas .si {
+  color: var(--farol);
+}
+.premio {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #0006;
+}
+.premio p {
+  margin: 0;
+}
+.pers-ruta {
+  display: flex;
+  gap: 8px;
+}
+.pers-ruta button {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 4px;
+  border-radius: 12px;
+  background: var(--panel);
+  border: 2px solid var(--linea);
+  font: 700 13px var(--ti);
+}
+.pers-ruta button.sel {
+  border-color: var(--farol);
+  background: var(--panel2);
+}
+.pers-ruta canvas {
+  width: 46px;
+  height: 46px;
+}
+.pasa {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pasa .bt {
+  width: 56px;
+  flex: none;
+  font-size: 28px;
+  padding: 0;
+}
+.pasa b {
+  flex: 1;
+  text-align: center;
+  font: 800 22px var(--ti);
+}
