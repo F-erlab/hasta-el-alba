@@ -450,46 +450,49 @@ function mejoras() {
   ]);
   if (y0) $('.pant').scrollTop = y0;
 }
+/* Guía: un renglón por tema; al tocarlo se despliega su explicación y se cierra el anterior */
+const TEMAS = [
+  ['Moverte', 'alpar', 'Arrastrá un dedo por la pantalla. En computadora, flechas o WASD. Las armas atacan solas.'],
+  ['Subir de nivel', 'cartas', 'Juntá las semillas que sueltan las criaturas. En cada nivel elegís una de tres cartas.'],
+  ['Armas y objetos', 'machete', 'Llevás hasta 4 de cada uno. Un arma en nivel 5 evoluciona si tenés su objeto. Todas están en Habilidades.'],
+  ['Cántaros y cofres', 'cofre', 'Rompé los cántaros: dan mango, imán, petardo o monedas. Las criaturas que brillan en rojo sueltan cofres.'],
+  ["Ka'i ladrillo", 'kai', 'Muy de vez en cuando una criatura suelta un ka\'i ladrillo: por 3 segundos todas tus armas y objetos quedan al máximo.'],
+  ['Lugares', 'farol', 'Cada lugar tiene sus criaturas y tres jefes. Vencé al segundo jefe para abrir el siguiente.'],
+  ['Ruta del alba', 'ruta', 'Una noche por departamento de Paraguay. Arrancás en Central y cada vez que amanece se abren los vecinos. Cada departamento da hasta tres estrellas: llegar al amanecer, no revivir y cumplir su reto. Asunción pide 30 estrellas.'],
+  ['Zonas rojas', 'petardo', 'Si el suelo se marca en rojo, salí de ahí: en un instante cae un ataque fuerte. Una línea roja avisa que algo va a embestir.'],
+  ['Desorientación', 'ojo', 'El grito de Mala Visión tuerce tu movimiento por un momento. Lo notás por los puntitos que giran sobre tu cabeza.'],
+  ['Pausa', 'terere', 'Con el botón de arriba a la derecha, o Esc en computadora.']
+];
 function guia() {
-  const L = (t, d) =>
-    h('div', { cl: 'carta', style: 'min-height:0' }, h('div', {}, h('h3', {}, t), h('p', {}, d)));
-  pant([
-    barra('Guía'),
-    L('Moverte', 'Arrastrá un dedo por la pantalla. En computadora, flechas o WASD. Las armas atacan solas.'),
-    L(
-      'Subir de nivel',
-      'Juntá las semillas que sueltan las criaturas. En cada nivel elegís una de tres cartas.'
-    ),
-    L(
-      'Armas y objetos',
-      'Llevás hasta 4 de cada uno. Un arma en nivel 5 evoluciona si tenés su objeto. Todas están en Habilidades.'
-    ),
-    L(
-      'Cántaros y cofres',
-      'Rompé los cántaros: dan mango, imán, petardo o monedas. Las criaturas que brillan en rojo sueltan cofres.'
-    ),
-    L(
-      "Ka'i ladrillo",
-      'Muy de vez en cuando una criatura suelta un ka\'i ladrillo: por 3 segundos todas tus armas y objetos quedan al máximo.'
-    ),
-    L(
-      'Lugares',
-      'Cada lugar tiene sus criaturas y tres jefes. Vencé al segundo jefe para abrir el siguiente.'
-    ),
-    L(
-      'Ruta del alba',
-      'Una noche por departamento de Paraguay. Arrancás en Central y cada vez que amanece se abren los vecinos. Cada departamento da hasta tres estrellas: llegar al amanecer, no revivir y cumplir su reto. Asunción pide 30 estrellas.'
-    ),
-    L(
-      'Zonas rojas',
-      'Si el suelo se marca en rojo, salí de ahí: en un instante cae un ataque fuerte. Una línea roja avisa que algo va a embestir.'
-    ),
-    L(
-      'Desorientación',
-      'El grito de Mala Visión tuerce tu movimiento por un momento. Lo notás por los puntitos que giran sobre tu cabeza.'
-    ),
-    L('Pausa', 'Con el botón de arriba a la derecha, o Esc en computadora.')
-  ]);
+  const cajas = [];
+  const filas = TEMAS.map(([t, ic, d], i) => {
+    const tx = h('p', { cl: 'tema-tx', hidden: true }, d),
+      b = h(
+        'button',
+        {
+          cl: 'tema',
+          'aria-expanded': 'false',
+          on() {
+            const abre = b.getAttribute('aria-expanded') !== 'true';
+            for (const [ob, otx] of cajas) {
+              ob.setAttribute('aria-expanded', 'false');
+              otx.hidden = true;
+            }
+            if (abre) {
+              b.setAttribute('aria-expanded', 'true');
+              tx.hidden = false;
+              b.parentNode.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+            }
+          }
+        },
+        ic === 'ruta' ? miniRuta() : dibujo(ic, 72),
+        h('span', {}, t),
+        h('b', { cl: 'mas', 'aria-hidden': 'true' })
+      );
+    cajas.push([b, tx]);
+    return h('div', { cl: 'tema-caja' }, b, tx);
+  });
+  pant([barra('Guía'), h('div', { cl: 'temas' }, filas)]);
 }
 /* Habilidades como recetas: arma + su objeto = evolución. Al tocar una fila sube el detalle. */
 function habilidades() {

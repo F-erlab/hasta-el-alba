@@ -1104,3 +1104,67 @@ textarea {
   color: var(--tenue);
   font: 700 13px var(--ti);
 }
+
+/* Guía: lista que se despliega */
+.temas {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tema-caja {
+  border-radius: 14px;
+  background: var(--panel);
+  border: 2px solid var(--linea);
+  overflow: hidden;
+}
+.tema-caja:has(.tema[aria-expanded='true']) {
+  border-color: var(--farol);
+}
+.tema {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 14px 6px 10px;
+  text-align: left;
+  font: 700 18px var(--ti);
+}
+.tema canvas {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  object-fit: contain;
+}
+.tema span {
+  flex: 1;
+}
+.mas {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.mas::before,
+.mas::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 6px;
+  width: 14px;
+  height: 2.5px;
+  border-radius: 2px;
+  background: var(--farol);
+  transition: transform 0.18s;
+}
+.mas::after {
+  transform: rotate(90deg);
+}
+.tema[aria-expanded='true'] .mas::after {
+  transform: rotate(0);
+}
+.tema-tx {
+  padding: 0 16px 14px 58px;
+  font-size: 15px;
+  line-height: 1.45;
+}
