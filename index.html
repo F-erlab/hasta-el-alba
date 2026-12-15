@@ -7073,18 +7073,24 @@ function dibujaRuta(c, sel) {
   }
   // Asunción es muy chica: un sol la marca
   const [ax, ay] = CENTRO.asuncion;
-  g.beginPath();
-  g.arc(ax, ay, 10, 0, TAU);
-  g.fillStyle = rutaAbierta('asuncion') ? '#ffc45e' : '#31515a';
-  g.fill();
-  g.strokeStyle = sel === 'asuncion' ? '#ffe09a' : '#0b1518';
-  g.lineWidth = 2.5;
+  // (dibujado y no con un símbolo de texto, que en algunos teléfonos sale como emoji)
+  const sol = rutaAbierta('asuncion') ? '#ffc45e' : '#6f8f95';
+  ov(g, ax, ay, 12, 12, '#0b1518');
+  g.strokeStyle = sel === 'asuncion' ? '#ffe09a' : sol;
+  g.lineWidth = 1.5;
   g.stroke();
+  ov(g, ax, ay, 4.2, 4.2, sol);
+  g.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const a = (i * TAU) / 8,
+      en = (r, b) => [ax + Math.cos(a + b) * r, ay + Math.sin(a + b) * r];
+    g.moveTo(...en(5.4, -0.3));
+    g.lineTo(...en(9.6, 0));
+    g.lineTo(...en(5.4, 0.3));
+  }
+  g.fill();
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.fillStyle = '#0b1518';
-  g.font = '700 14px sans-serif';
-  g.fillText('☀', ax, ay + 1);
   // nombre y estrellas en el medio del elegido
   const d = DEPTOS[sel];
   if (!d) return;
