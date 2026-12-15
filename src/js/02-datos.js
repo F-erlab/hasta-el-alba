@@ -187,32 +187,28 @@ const PERS = {
     o: 'Farolera',
     arma: 'honda',
     d: 'Equilibrada. Empieza con la hondita.',
-    c: 0,
-    col: ['#c8452f', '#f1d9a0', '#8d2a1d']
+    c: 0
   },
   ramon: {
     n: 'Ramón',
     o: 'Arriero',
     arma: 'bole',
     d: '12 % más rápido. Empieza con la boleadora.',
-    c: 250,
-    col: ['#33718a', '#e2c078', '#1f4b5e']
+    c: 250
   },
   tomasa: {
     n: 'Doña Tomasa',
     o: 'Curandera',
     arma: 'luci',
     d: 'Se regenera, gana 15 % más experiencia y arranca con tres luciérnagas.',
-    c: 450,
-    col: ['#5d8a4a', '#ecdcb4', '#3b5d2f']
+    c: 450
   },
   blas: {
     n: 'Blas',
-    o: 'Hachero',
+    o: 'Machetero',
     arma: 'machete',
     d: '+40 de vida y 8 % más lento. Empieza con el machete.',
-    c: 700,
-    col: ['#b98a2c', '#d8b36b', '#6f4f17']
+    c: 700
   }
 };
 const MEJ = {

@@ -46,30 +46,163 @@ function figura(id, w, h, f) {
   SP[id] = a;
   SP[id + '!'] = b;
 }
-function persona(id, [poncho, sombrero, oscuro]) {
-  figura(id, 40, 46, g => {
-    ov(g, 15, 42, 4, 3, '#2b1a12');
-    ov(g, 24, 42, 4, 3, '#2b1a12');
-    pa(g, 'M11 22Q20 16 29 22L33 38Q20 43 7 38Z', poncho);
-    pa(g, 'M9 31L31 31L31.8 34.4Q20 38 8.2 34.4Z', oscuro);
-    pa(g, 'M17 19L23 19L22 39L18 39Z', sombrero + '55');
-    ov(g, 20, 15, 7, 7, '#c98d5f');
-    ov(g, 23, 15.5, 1.1, 1.5, '#22120a');
-    ov(g, 18.2, 15.5, 1.1, 1.5, '#22120a');
-    ov(g, 20, 10.5, 15, 4.2, sombrero);
-    pa(g, 'M12 10Q13 1 20 2Q27 1 28 10Q20 13 12 10Z', sombrero);
-    li(g, 'M12.2 9Q20 12 27.8 9', oscuro, 2);
-    li(g, 'M30 25L35 23', '#7a4a2c', 2.5);
-    li(g, 'M35 23L35 26', '#333', 1.4);
+/* Personajes: cada uno con su cuerpo, su cabeza (centrada en 0,0) y su herramienta.
+   Todos miran a la derecha y pisan a la misma altura. */
+const PIEL = { jacinta: '#c98d5f', ramon: '#b97a4c', tomasa: '#c08a60', blas: '#cb8f62' };
+const CUERPO = {
+  jacinta(g, piel) {
+    ov(g, 22, 53, 3.8, 2.6, '#2b1a12');
+    ov(g, 30, 53, 3.8, 2.6, '#2b1a12');
+    li(g, 'M20 29.5L15.5 36.5', '#f4ead2', 4.4);
+    ov(g, 15, 38, 2.1, 2.1, piel);
+    // pollera y blusa bordada
+    pa(g, 'M19.5 36H32.5Q38 44 39 50Q26 54.5 13 50Q14 44 19.5 36Z', '#c8452f');
+    li(g, 'M14 46.6Q26 51 38 46.6', '#f1d9a0', 1.8);
+    li(g, 'M22 38L20 45M30 38L32 45', '#8d2a1d', 1.2);
+    pa(g, 'M18.5 28Q26 24.5 33.5 28L32.8 37H19.2Z', '#f4ead2');
+    pa(g, 'M19 35H33V38H19Z', '#8d2a1d');
+    for (const y of [29.5, 32]) for (const x of [23.5, 28.5]) ov(g, x, y, 0.9, 0.9, '#c8452f');
+    li(g, 'M32 29.5L40 31', '#f4ead2', 4.4);
+    // farol
+    li(g, 'M42 31V34', '#333', 1.4);
     g.save();
     g.shadowColor = '#ffb03a';
     g.shadowBlur = 14;
-    pa(g, 'M32 27L38 27L37.4 34L32.6 34Z', '#ffd37a');
+    pa(g, 'M38 35H46L45.2 43H38.8Z', '#ffd37a');
     g.restore();
-    li(g, 'M32 27L38 27M32.6 34L37.4 34', '#4a3420', 1.6);
+    li(g, 'M38 35H46M38.8 43H45.2M42 35V43', '#4a3420', 1.5);
+    ov(g, 41.5, 31, 2.2, 2.2, piel);
+  },
+  ramon(g, piel) {
+    // bombacha y botas
+    pa(g, 'M19.5 39H32.5L34 49H27.6L26 44L24.4 49H18Z', '#dccb9f');
+    pa(g, 'M18.5 47H24.6V54.5H17Z', '#3a2216');
+    pa(g, 'M27.4 47H33.5L35 54.5H27.4Z', '#3a2216');
+    // camisa, faja y pañuelo
+    li(g, 'M20 29.5L14.5 34.5L18 39', '#33718a', 4.2);
+    pa(g, 'M18.5 28Q26 24.5 33.5 28L32.8 41H19.2Z', '#33718a');
+    li(g, 'M26 31V38', '#1f4b5e', 1.2);
+    pa(g, 'M18.8 37.5H33.2V41.2H18.8Z', '#b4452c');
+    pa(g, 'M20 40L23 40L22 46L19.8 45Z', '#b4452c');
+    li(g, 'M32 29.5L38.5 28L39.5 22', '#33718a', 4.2);
+    pa(g, 'M20.5 26H31.5L26 33Z', '#c8452f');
+    // boleadora
+    li(g, 'M40 20Q44 12 49 11M40 20Q47 18 49 23M40 20Q38 12 41 6', '#d8c49a', 1.3);
+    for (const [x, y] of [[49, 11], [49, 23], [41, 6]]) {
+      ov(g, x, y, 2.9, 2.9, '#7a4a2c');
+      ov(g, x - 0.8, y - 0.9, 0.9, 0.9, '#b98355');
+    }
+    ov(g, 40, 20.5, 2.3, 2.3, piel);
+  },
+  tomasa(g, piel) {
+    // pollera larga y delantal
+    pa(g, 'M18 36H34Q39 46 39 52.5Q26 56.5 13 52.5Q13 46 18 36Z', '#54402f');
+    pa(g, 'M21 38H31L32.5 51.5Q26 53 19.5 51.5Z', '#ecdcb4');
+    // rebozo
+    li(g, 'M34 33L40.5 37', '#5d8a4a', 4.6);
+    pa(g, 'M14.5 41Q14 28 26 25.5Q38 28 37.5 41L26 46Z', '#5d8a4a');
+    li(g, 'M15.5 38.5L26 43L36.5 38.5', '#ecdcb4', 1.5);
+    li(g, 'M26 29V42', '#3b5d2f', 1.2);
+    // canasta de yuyos
+    pa(g, 'M8 42H19L17.5 50H9.5Z', '#a8763c');
+    li(g, 'M8.6 45H18.4', '#70491f', 1.2);
+    ov(g, 10, 40.5, 2.4, 3.6, '#7fbf7a', -0.5);
+    ov(g, 14, 39, 2.4, 4, '#5f9e56');
+    ov(g, 17.4, 40.5, 2.2, 3.4, '#8fd088', 0.5);
+    ov(g, 14, 36, 1.5, 1.5, '#f2c9e0');
+    // bastón
+    li(g, 'M41 54L41 35Q41 30 45 31.5', '#6b4226', 2.2);
+    ov(g, 41, 37, 2.1, 2.1, piel);
+  },
+  blas(g, piel) {
+    pa(g, 'M16.5 41H35.5L37 49H28L26 45L24 49H15Z', '#4a4038');
+    pa(g, 'M15 47.5H24V54.5H13.5Z', '#2b1a12');
+    pa(g, 'M28 47.5H37L38.5 54.5H28Z', '#2b1a12');
+    li(g, 'M14.5 31L9.5 38.5L11 42', piel, 6);
+    // camisa, tiradores y cinto
+    pa(g, 'M12.5 30Q16 25.5 26 25.5Q36 25.5 39.5 30L36.5 42.5H15.5Z', '#b98a2c');
+    li(g, 'M19 26.5L20 41M33 26.5L32 41', '#6f4f17', 2.4);
+    pa(g, 'M15.5 39.8H36.5V43H15.5Z', '#3a2216');
+    pa(g, 'M24 39.6H28V43.2H24Z', '#d8b36b');
+    li(g, 'M38 31L43 34', piel, 6);
+    // machete
+    pa(g, 'M41.4 30H45.6Q47.5 21 50.2 13Q50.6 8 46.6 7.5Q42 16 41.4 30Z', '#aeb9be');
+    pa(g, 'M45.6 30Q47.5 21 50.2 13Q50.5 10 49 8.6Q45.6 18 44 30Z', '#eef3f5');
+    li(g, 'M43.4 30.5L42.6 38.5', '#6b4226', 3);
+    li(g, 'M40.6 30.2H46.4', '#3a2216', 1.8);
+    ov(g, 43, 34, 3, 3, piel);
+  }
+};
+const ojitos = g => {
+  ov(g, -2.7, 0.8, 1.15, 1.6, '#22120a');
+  ov(g, 2.7, 0.8, 1.15, 1.6, '#22120a');
+};
+const CABEZA = {
+  jacinta(g, piel) {
+    const pelo = '#4d2c1b';
+    for (const l of [-1, 1]) {
+      li(g, `M${6 * l} 2Q${10 * l} 8 ${8.5 * l} 14`, pelo, 3.8);
+      ov(g, 8.5 * l, 14, 2, 1.6, '#c8452f');
+    }
+    ov(g, 0, 0, 7.2, 7.2, piel);
+    pa(g, 'M-7.4 1Q-8 -8 0 -8Q8 -8 7.4 1Q5 -3.5 0 -3.5Q-5 -3.5 -7.4 1Z', pelo);
+    ojitos(g);
+    li(g, 'M-1.8 4Q0 5.2 1.8 4', '#7a3a22', 1);
+    ov(g, 0, -5.2, 14.5, 3.9, '#f1d9a0');
+    pa(g, 'M-8 -5.5Q-7 -14 0 -13.5Q7 -14 8 -5.5Q0 -3 -8 -5.5Z', '#f1d9a0');
+    li(g, 'M-7.8 -6.6Q0 -4 7.8 -6.6', '#c8452f', 2);
+    for (let i = 0; i < 5; i++)
+      ov(g, 7 + Math.cos((i * TAU) / 5) * 1.9, -7.5 + Math.sin((i * TAU) / 5) * 1.9, 1.5, 1.5, '#fff');
+    ov(g, 7, -7.5, 1.2, 1.2, '#ffc45e');
+  },
+  ramon(g, piel) {
+    ov(g, 0, 0, 7, 7.4, piel);
+    pa(g, 'M-7.2 1Q-8 -7 0 -7Q8 -7 7.2 1L5.8 -2H-5.8Z', '#1d120c');
+    ojitos(g);
+    pa(g, 'M0 2.6Q-3 2 -5.4 5Q-2.4 5.8 0 4.2Q2.4 5.8 5.4 5Q3 2 0 2.6Z', '#1d120c');
+    ov(g, 0, -5, 13, 3, '#2d2723');
+    pa(g, 'M-7 -5.2L-6 -12.5Q0 -10.8 6 -12.5L7 -5.2Q0 -3.4 -7 -5.2Z', '#2d2723');
+    li(g, 'M-6.8 -6.4Q0 -4.6 6.8 -6.4', '#d8c49a', 1.7);
+  },
+  tomasa(g, piel) {
+    ov(g, 0, -9.6, 4.4, 3.8, '#d5d8d6');
+    li(g, 'M-3 -7.2Q0 -6 3 -7.2', '#5d8a4a', 1.6);
+    ov(g, 0, -0.4, 7.9, 7.9, '#d5d8d6');
+    ov(g, 0, 1, 6.5, 6.4, piel);
+    pa(g, 'M-7.2 0Q-6 -7 0 -7Q6 -7 7.2 0Q4 -3.4 0 -4.6Q-4 -3.4 -7.2 0Z', '#e8eae8');
+    ojitos(g);
+    g.strokeStyle = '#e0b84e';
+    g.lineWidth = 0.9;
+    for (const x of [-2.8, 2.8]) {
+      g.beginPath();
+      g.arc(x, 1, 2.5, 0, TAU);
+      g.stroke();
+    }
+    li(g, 'M-2 5Q0 6.3 2 5', '#7a3a22', 1);
+    ov(g, -7, 4, 1, 1.3, '#ffc45e');
+    ov(g, 7, 4, 1, 1.3, '#ffc45e');
+  },
+  blas(g, piel) {
+    ov(g, 0, 0, 7.6, 7.4, piel);
+    pa(g, 'M-7.8 0Q-8.6 11 0 12Q8.6 11 7.8 0Q5 3.4 0 2.8Q-5 3.4 -7.8 0Z', '#3a2014');
+    li(g, 'M-2 5.4H2', '#c98d5f', 1.2);
+    ojitos(g);
+    li(g, 'M-4.6 -1.8L-1.4 -1.2M4.6 -1.8L1.4 -1.2', '#3a2014', 1.5);
+    pa(g, 'M-7.9 -1.8Q-8.4 -9 0 -9Q8.4 -9 7.9 -1.8Q0 -4.8 -7.9 -1.8Z', '#b4452c');
+    li(g, 'M-7.6 -2.4L-11.5 .5M-7.6 -2.6L-11 -4', '#b4452c', 2);
+    for (const [x, y] of [[-3, -6], [1, -7], [4.4, -5.2]]) ov(g, x, y, 0.8, 0.8, '#f4e8d0');
+  }
+};
+for (const k in PERS)
+  figura(k, 60, 60, g => {
+    // el cuerpo queda centrado en el lienzo, porque al girar se espeja
+    g.translate(6.1, 1.9);
+    g.scale(0.92, 0.92);
+    CUERPO[k](g, PIEL[k]);
+    g.translate(26, k === 'tomasa' ? 21 : 19);
+    if (k === 'blas') g.scale(1.06, 1.06);
+    CABEZA[k](g, PIEL[k]);
   });
-}
-for (const k in PERS) persona(k, PERS[k].col);
 for (const i of [0, 1])
   figura('mbopi' + i, 40, 28, g => {
     const u = i ? -7 : 6;
@@ -963,7 +1096,7 @@ const cara = id => {
   const c = document.createElement('canvas');
   c.width = c.height = 162;
   const g = c.getContext('2d');
-  g.drawImage(SP[id], 0, 0, 120, 108, 0, 10, 162, 146);
+  g.drawImage(SP[id], 27, 15, 144, 144, 0, 0, 162, 162);
   return c;
 };
 
