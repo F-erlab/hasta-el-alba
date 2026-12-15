@@ -1168,3 +1168,163 @@ textarea {
   font-size: 15px;
   line-height: 1.45;
 }
+
+/* Top de jugadores */
+.iconos.seis {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.seis .ico {
+  font-size: clamp(9.5px, 2.75vw, 13px);
+}
+.seis .ico canvas {
+  width: 34px;
+  height: 34px;
+}
+.top-pest {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.top-pest .pest {
+  padding: 11px 4px;
+}
+.top-cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.top-aviso {
+  padding: 48px 12px;
+  text-align: center;
+}
+.podio,
+.top-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.podio {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  align-items: end;
+  text-align: center;
+}
+.podio li {
+  grid-row: 1;
+}
+.podio .p1 {
+  grid-column: 2;
+}
+.podio .p2 {
+  grid-column: 1;
+}
+.podio .p3 {
+  grid-column: 3;
+}
+.podio span {
+  display: block;
+  margin-bottom: 5px;
+  font: 700 15px/1.15 var(--ti);
+  overflow-wrap: anywhere;
+}
+.podio div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 84px;
+  border-radius: 14px 14px 0 0;
+  background: var(--panel2);
+  border: 2px solid var(--linea);
+  border-bottom: 0;
+}
+.podio .p1 div {
+  height: 124px;
+  background: #7a4f12;
+  border-color: var(--farol);
+}
+.podio .p3 div {
+  height: 66px;
+}
+.podio b {
+  font: 800 30px/1 var(--ti);
+}
+.podio .p1 b {
+  font-size: 44px;
+  color: var(--farol);
+}
+.podio em {
+  font: 700 16px var(--ti);
+}
+.podio .yo span {
+  color: var(--farol);
+}
+.top-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.top-fila {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  padding: 4px 14px;
+  border-radius: 12px;
+  background: var(--panel);
+  border: 2px solid transparent;
+}
+.top-fila b {
+  min-width: 24px;
+  color: var(--tenue);
+  font: 700 16px var(--ti);
+}
+.top-fila span {
+  flex: 1;
+  min-width: 0;
+}
+.top-fila em {
+  color: var(--farol);
+  font: 700 17px var(--ti);
+}
+.top-fila.yo {
+  border-color: var(--farol);
+}
+.top-salto {
+  color: var(--tenue);
+  text-align: center;
+  line-height: 1;
+}
+.top-yo {
+  min-height: 44px;
+  color: var(--tenue);
+  font-size: 15px;
+}
+.top-yo b {
+  color: var(--hueso);
+}
+.hoja-apodo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.hoja-apodo h3 {
+  font-size: 24px;
+}
+.campo {
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 2px solid var(--linea);
+  background: #081013;
+  color: var(--hueso);
+  font: 18px var(--tx);
+  -webkit-user-select: text;
+  user-select: text;
+}
+.campo:focus {
+  outline: none;
+  border-color: var(--farol);
+}

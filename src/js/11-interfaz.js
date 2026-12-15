@@ -89,10 +89,11 @@ function menu() {
         bt('Jugar', jugar, hay ? '' : 'pr'),
         h(
           'nav',
-          { cl: 'iconos' },
+          { cl: 'iconos' + (NUBE.url ? ' seis' : '') },
           ico('Mejoras', 'mej', mejoras),
           ico('Bestiario', 'bes', bestiario),
           ico('Habilidades', 'hab', habilidades),
+          NUBE.url ? ico('Top', 'top', top10) : null,
           ico('Guía', 'gui', guia),
           ico('Ajustes', 'aju', ajustes)
         ),
@@ -109,7 +110,7 @@ const moneda = () => {
   return c;
 };
 /* íconos del menú: dibujados con el mismo estilo que los objetos del juego */
-const ICO = { mej: 'mejora', bes: 'libro', hab: 'machete', gui: 'farol', aju: 'engranaje' };
+const ICO = { mej: 'mejora', bes: 'libro', hab: 'machete', gui: 'farol', aju: 'engranaje', top: 'trofeo' };
 // recorta lo dibujado de cada ícono y lo centra, así todos ocupan lo mismo
 const centrado = s => {
   const w = s.width,
@@ -822,7 +823,7 @@ function borrar2() {
       cl: 'bt peligro',
       disabled: true,
       on() {
-        const aj = { son: D.son, mus: D.mus, vib: D.vib, tem: D.tem, des: D.des };
+        const aj = { son: D.son, mus: D.mus, vib: D.vib, tem: D.tem, des: D.des, top: D.top };
         borraPartida();
         D = Object.assign(BASE(), aj);
         guardar();
@@ -1038,6 +1039,7 @@ function cuentas() {
   const m = Math.round(G.mon - (G.cob || 0));
   G.cob = (G.cob || 0) + m;
   D.mon += m;
+  D.gan += m;
   D.best = Math.max(D.best, G.t | 0);
   D.kills += G.kills - (G.ck || 0);
   G.ck = G.kills;
@@ -1046,6 +1048,7 @@ function cuentas() {
     D.part++;
   }
   guardar();
+  enviarTop();
 }
 const tabla = () =>
   h(

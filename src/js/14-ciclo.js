@@ -53,6 +53,7 @@ if (TEST)
     victoria
   };
 menu();
+enviarTop();
 requestAnimationFrame(ciclo);
 if ('serviceWorker' in navigator) {
   const habia = !!navigator.serviceWorker.controller;

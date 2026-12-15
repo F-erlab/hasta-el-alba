@@ -1182,6 +1182,166 @@ textarea {
   line-height: 1.45;
 }
 
+/* Top de jugadores */
+.iconos.seis {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.seis .ico {
+  font-size: clamp(9.5px, 2.75vw, 13px);
+}
+.seis .ico canvas {
+  width: 34px;
+  height: 34px;
+}
+.top-pest {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.top-pest .pest {
+  padding: 11px 4px;
+}
+.top-cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.top-aviso {
+  padding: 48px 12px;
+  text-align: center;
+}
+.podio,
+.top-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.podio {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  align-items: end;
+  text-align: center;
+}
+.podio li {
+  grid-row: 1;
+}
+.podio .p1 {
+  grid-column: 2;
+}
+.podio .p2 {
+  grid-column: 1;
+}
+.podio .p3 {
+  grid-column: 3;
+}
+.podio span {
+  display: block;
+  margin-bottom: 5px;
+  font: 700 15px/1.15 var(--ti);
+  overflow-wrap: anywhere;
+}
+.podio div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 84px;
+  border-radius: 14px 14px 0 0;
+  background: var(--panel2);
+  border: 2px solid var(--linea);
+  border-bottom: 0;
+}
+.podio .p1 div {
+  height: 124px;
+  background: #7a4f12;
+  border-color: var(--farol);
+}
+.podio .p3 div {
+  height: 66px;
+}
+.podio b {
+  font: 800 30px/1 var(--ti);
+}
+.podio .p1 b {
+  font-size: 44px;
+  color: var(--farol);
+}
+.podio em {
+  font: 700 16px var(--ti);
+}
+.podio .yo span {
+  color: var(--farol);
+}
+.top-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.top-fila {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  padding: 4px 14px;
+  border-radius: 12px;
+  background: var(--panel);
+  border: 2px solid transparent;
+}
+.top-fila b {
+  min-width: 24px;
+  color: var(--tenue);
+  font: 700 16px var(--ti);
+}
+.top-fila span {
+  flex: 1;
+  min-width: 0;
+}
+.top-fila em {
+  color: var(--farol);
+  font: 700 17px var(--ti);
+}
+.top-fila.yo {
+  border-color: var(--farol);
+}
+.top-salto {
+  color: var(--tenue);
+  text-align: center;
+  line-height: 1;
+}
+.top-yo {
+  min-height: 44px;
+  color: var(--tenue);
+  font-size: 15px;
+}
+.top-yo b {
+  color: var(--hueso);
+}
+.hoja-apodo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.hoja-apodo h3 {
+  font-size: 24px;
+}
+.campo {
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 2px solid var(--linea);
+  background: #081013;
+  color: var(--hueso);
+  font: 18px var(--tx);
+  -webkit-user-select: text;
+  user-select: text;
+}
+.campo:focus {
+  outline: none;
+  border-color: var(--farol);
+}
+
 </style>
 </head>
 <body>
@@ -1886,6 +2046,8 @@ const BASE = () => ({
   rutaSel: 'central',
   mapa: 'monte',
   mon: 0,
+  gan: 0, // monedas ganadas en total, aunque se gasten
+  top: null, // identidad en el top de jugadores (11c-top.js)
   pers: ['jacinta'],
   p: 'jacinta',
   mej: {},
@@ -1904,7 +2066,12 @@ const BASE = () => ({
 let D = BASE();
 try {
   const s = localStorage.getItem('hasta_el_alba');
-  if (s) D = Object.assign(D, JSON.parse(s));
+  if (s) {
+    const o = JSON.parse(s);
+    D = Object.assign(D, o);
+    // progreso anterior al top: se cuentan las monedas que tenía
+    if (!('gan' in o)) D.gan = D.mon;
+  }
   localStorage.setItem('hea_t', '1');
 } catch (e) {
   guardaOk = false;
@@ -1936,6 +2103,9 @@ function cargarCodigo(s) {
   b.max = clamp(b.max | 0, 0, 4);
   if (!MAPAS[b.mapa]) b.mapa = 'monte';
   b.noche = clamp(b.noche | 0, 0, b.max);
+  if (!('gan' in o)) b.gan = b.mon;
+  const t = b.top;
+  if (!t || ![t.i, t.c, t.a].every(x => typeof x === 'string') || !/^[\w%.~-]*$/.test(t.a)) b.top = D.top;
   D = b;
   guardar();
 }
@@ -3143,6 +3313,14 @@ const IC = {
     ov(g, 24, 24, 13, 13, '#c4ccd0');
     ov(g, 24, 24, 5.5, 5.5, '#0b1518');
     li(g, 'M15 17A11 11 0 0 1 31 14', '#e8eef0', 2);
+  },
+  trofeo: g => {
+    li(g, 'M14 11H6Q6 22 16 24', '#d8932f', 3.5);
+    li(g, 'M34 11H42Q42 22 32 24', '#d8932f', 3.5);
+    pa(g, 'M12 6H36Q36 28 24 30Q12 28 12 6Z', '#ffc45e');
+    pa(g, 'M16 9H20Q19 20 22 26Q16 22 16 9Z', '#ffe3a6');
+    pa(g, 'M21 29H27L28 37H20Z', '#d8932f');
+    pa(g, 'M14 37H34V43H14Z', '#8a4b2a');
   }
 };
 const IS = {};
@@ -5460,10 +5638,11 @@ function menu() {
         bt('Jugar', jugar, hay ? '' : 'pr'),
         h(
           'nav',
-          { cl: 'iconos' },
+          { cl: 'iconos' + (NUBE.url ? ' seis' : '') },
           ico('Mejoras', 'mej', mejoras),
           ico('Bestiario', 'bes', bestiario),
           ico('Habilidades', 'hab', habilidades),
+          NUBE.url ? ico('Top', 'top', top10) : null,
           ico('Guía', 'gui', guia),
           ico('Ajustes', 'aju', ajustes)
         ),
@@ -5480,7 +5659,7 @@ const moneda = () => {
   return c;
 };
 /* íconos del menú: dibujados con el mismo estilo que los objetos del juego */
-const ICO = { mej: 'mejora', bes: 'libro', hab: 'machete', gui: 'farol', aju: 'engranaje' };
+const ICO = { mej: 'mejora', bes: 'libro', hab: 'machete', gui: 'farol', aju: 'engranaje', top: 'trofeo' };
 // recorta lo dibujado de cada ícono y lo centra, así todos ocupan lo mismo
 const centrado = s => {
   const w = s.width,
@@ -6193,7 +6372,7 @@ function borrar2() {
       cl: 'bt peligro',
       disabled: true,
       on() {
-        const aj = { son: D.son, mus: D.mus, vib: D.vib, tem: D.tem, des: D.des };
+        const aj = { son: D.son, mus: D.mus, vib: D.vib, tem: D.tem, des: D.des, top: D.top };
         borraPartida();
         D = Object.assign(BASE(), aj);
         guardar();
@@ -6409,6 +6588,7 @@ function cuentas() {
   const m = Math.round(G.mon - (G.cob || 0));
   G.cob = (G.cob || 0) + m;
   D.mon += m;
+  D.gan += m;
   D.best = Math.max(D.best, G.t | 0);
   D.kills += G.kills - (G.ck || 0);
   G.ck = G.kills;
@@ -6417,6 +6597,7 @@ function cuentas() {
     D.part++;
   }
   guardar();
+  enviarTop();
 }
 const tabla = () =>
   h(
@@ -6934,6 +7115,236 @@ function ruta(keep) {
     h('button', { cl: 'bt pr', disabled: !ok, on: () => irRuta(id) }, ok ? 'Salir a ' + d.n : 'Todavía cerrado')
   ]);
   if (y0) $('.pant').scrollTop = y0;
+}
+
+// Top de jugadores: apodo, envío de puntajes y pantalla con podio.
+/* ───────── top ─────────
+   Es opcional: sin apodo no se manda nada. Sin internet el juego sigue igual y
+   los puntajes se mandan después. La clave de acá es la pública (publishable);
+   la base solo deja usar las funciones de supabase/top.sql.
+   Con url vacía, el Top no aparece en el menú. */
+const NUBE = { url: 'https://yjkmsbolyhhmtlutxdth.supabase.co', clave: 'sb_publishable_aoRccXkIfQQf1sEggRUbew_IS-YFlZ1' };
+const TOPS = {
+  tiempo: { n: 'Más duró', d: 'Mejor tiempo en una partida', f: fmt },
+  bajas: { n: 'Más mató', d: 'Criaturas vencidas en total', f: v => miles(v) },
+  plata: { n: 'Más plata', d: 'Monedas ganadas en total', f: v => miles(v) }
+};
+const miles = v => String(v).replace(/\B(?=(\d{3})+$)/g, '.');
+const APODO = /^[A-Za-z0-9ÁÉÍÓÚÜÑÃẼĨÕŨỸáéíóúüñãẽĩõũỹ _-]{3,14}$/;
+let topSel = 'tiempo',
+  topDatos = null,
+  topVez = 0,
+  topEnviado = '';
+// D.top = { i: id, c: clave secreta, a: apodo }. El apodo va codificado porque el código de respaldo no admite ẽ, ỹ…
+const miApodo = () => (D.top && D.top.a ? decodeURIComponent(D.top.a) : '');
+const azar = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => b.toString(16).padStart(2, '0')).join('');
+function nuevaId() {
+  const x = azar(16);
+  return `${x.slice(0, 8)}-${x.slice(8, 12)}-4${x.slice(13, 16)}-a${x.slice(17, 20)}-${x.slice(20)}`;
+}
+async function nube(fn, datos) {
+  const corte = new AbortController(),
+    reloj = setTimeout(() => corte.abort(), 9000);
+  try {
+    const r = await fetch(`${NUBE.url}/rest/v1/rpc/${fn}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: NUBE.clave },
+      body: JSON.stringify(datos),
+      signal: corte.signal
+    });
+    if (!r.ok) throw new Error('nube ' + r.status);
+    return await r.json();
+  } finally {
+    clearTimeout(reloj);
+  }
+}
+const anota = (t, apodo) =>
+  nube('anotar', {
+    p_id: t.i,
+    p_clave: t.c,
+    p_apodo: apodo,
+    p_tiempo: clamp(D.best | 0, 0, 14400),
+    p_bajas: clamp(D.kills | 0, 0, 1e7),
+    p_plata: clamp(D.gan | 0, 0, 1e7)
+  });
+// manda los puntajes si cambiaron; si falla, se reintenta en la próxima ocasión
+async function enviarTop() {
+  if (TEST || !NUBE.url || !miApodo()) return;
+  const t = D.top,
+    marca = [t.i, t.a, D.best, D.kills, D.gan].join();
+  if (marca === topEnviado) return;
+  try {
+    if ((await anota(t, miApodo())) === 'ok') topEnviado = marca;
+  } catch (e) {}
+}
+addEventListener('online', enviarTop);
+
+function top10(sel) {
+  if (TOPS[sel]) topSel = sel;
+  pant([
+    barra('Top'),
+    h(
+      'div',
+      { cl: 'top-pest', role: 'tablist' },
+      Object.keys(TOPS).map(k =>
+        h(
+          'button',
+          { cl: 'pest' + (k === topSel ? ' on' : ''), role: 'tab', 'aria-selected': String(k === topSel), on: () => top10(k) },
+          TOPS[k].n
+        )
+      )
+    ),
+    h('p', { cl: 'nota' }, TOPS[topSel].d),
+    h('div', { cl: 'top-cuerpo', role: 'status' }),
+    miApodo()
+      ? h('button', { cl: 'top-yo', on: topApodo }, 'Jugás como ', h('b', {}, miApodo()), ' · Cambiar')
+      : bt('Elegir apodo y participar', topApodo, 'pr')
+  ]);
+  if (topDatos) pintaTop();
+  else pideTop();
+}
+async function pideTop() {
+  const vez = ++topVez,
+    caja = () => (vez === topVez ? $('.top-cuerpo') : null);
+  caja().replaceChildren(h('p', { cl: 'top-aviso' }, 'Buscando los puntajes…'));
+  try {
+    await enviarTop();
+    const d = await nube('ver_top', { p_id: miApodo() ? D.top.i : null });
+    if (vez !== topVez) return;
+    topDatos = d;
+    if (caja()) pintaTop();
+    // al salir y volver a entrar se piden de nuevo
+    setTimeout(() => vez === topVez && (topDatos = null), 30000);
+  } catch (e) {
+    if (caja())
+      caja().replaceChildren(
+        h('p', { cl: 'top-aviso' }, 'No se pudo cargar el top. Revisá tu internet y probá de nuevo.'),
+        bt('Reintentar', pideTop)
+      );
+  }
+}
+function pintaTop() {
+  const l = topDatos[topSel] || [],
+    f = TOPS[topSel].f,
+    caja = $('.top-cuerpo');
+  if (!l.length) {
+    caja.replaceChildren(h('p', { cl: 'top-aviso' }, 'Todavía no hay nadie. Podés ser el primer puesto.'));
+    return;
+  }
+  const podio = l.filter(x => x.puesto <= 3),
+    resto = l.filter(x => x.puesto > 3);
+  const fila = x =>
+    h('li', { cl: 'top-fila' + (x.yo ? ' yo' : '') }, h('b', {}, String(x.puesto)), h('span', {}, x.apodo), h('em', {}, f(x.valor)));
+  caja.replaceChildren(
+    h(
+      'ol',
+      { cl: 'podio' },
+      podio.map(x =>
+        h(
+          'li',
+          { cl: 'p' + x.puesto + (x.yo ? ' yo' : '') },
+          h('span', {}, x.apodo),
+          h('div', {}, h('b', {}, String(x.puesto)), h('em', {}, f(x.valor)))
+        )
+      )
+    ),
+    h(
+      'ol',
+      { cl: 'top-lista' },
+      resto.flatMap(x => [x.puesto > 10 ? h('li', { cl: 'top-salto', 'aria-hidden': 'true' }, '···') : null, fila(x)])
+    )
+  );
+}
+function topApodo() {
+  const antes = miApodo(),
+    cierra = () => fondo.remove();
+  const campo = h('input', {
+      cl: 'campo',
+      type: 'text',
+      value: antes,
+      maxLength: 14,
+      autocomplete: 'off',
+      spellcheck: false,
+      'aria-label': 'Apodo'
+    }),
+    av = h('p', { role: 'status' }, 'De 3 a 14 letras o números.');
+  const listo = bt(
+    antes ? 'Guardar apodo' : 'Participar',
+    async () => {
+      const a = campo.value.normalize('NFC').trim().replace(/\s+/g, ' ');
+      if (!APODO.test(a)) {
+        av.textContent = 'Usá de 3 a 14 letras, números, espacios o guiones.';
+        return;
+      }
+      listo.disabled = true;
+      av.textContent = 'Guardando…';
+      // la identidad se guarda antes de mandar: si se corta la respuesta, al reintentar es el mismo jugador
+      if (!D.top) {
+        D.top = { i: nuevaId(), c: azar(24), a: '' };
+        guardar();
+      }
+      const t = D.top;
+      try {
+        const r = await anota(t, a);
+        if (r === 'ok') {
+          t.a = encodeURIComponent(a);
+          guardar();
+          topDatos = null;
+          if (fondo.isConnected) top10();
+          return;
+        }
+        av.textContent = r === 'apodo_usado' ? 'Ese apodo ya está en uso. Probá con otro.' : 'No se pudo guardar ese apodo. Probá con otro.';
+      } catch (e) {
+        av.textContent = 'No se pudo conectar. Revisá tu internet y probá de nuevo.';
+      }
+      listo.disabled = false;
+    },
+    'pr'
+  );
+  campo.addEventListener('keydown', e => {
+    if (e.key === 'Enter') listo.click();
+    if (e.key === 'Escape') cierra();
+    e.stopPropagation();
+  });
+  let seguro = 0;
+  const salir = antes
+    ? bt('Salir del top', async () => {
+        if (!seguro) {
+          seguro = 1;
+          salir.textContent = 'Sí, borrar mi apodo y puntajes';
+          av.textContent = 'Se borran del top. Tu progreso en el juego no cambia.';
+          return;
+        }
+        salir.disabled = true;
+        try {
+          await nube('salir_del_top', { p_id: D.top.i, p_clave: D.top.c });
+          D.top = null;
+          guardar();
+          topDatos = null;
+          if (fondo.isConnected) top10();
+        } catch (e) {
+          salir.disabled = false;
+          av.textContent = 'No se pudo conectar. Revisá tu internet y probá de nuevo.';
+        }
+      }, 'peligro')
+    : null;
+  const fondo = h(
+    'div',
+    { cl: 'hoja-fondo', on: e => e.target === fondo && cierra() },
+    h(
+      'div',
+      { cl: 'hoja hoja-apodo', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Tu apodo' },
+      h('button', { cl: 'cerrar', on: cierra, 'aria-label': 'Cerrar' }, '✕'),
+      h('h3', {}, 'Tu apodo'),
+      campo,
+      av,
+      listo,
+      h('p', { cl: 'nota' }, 'Todos los jugadores van a ver tu apodo y tus tres puntajes. No pongas tu nombre completo.'),
+      salir
+    )
+  );
+  $('.pant').append(fondo);
+  campo.focus();
 }
 
 // Escena: dibujo de la escena en cada cuadro.
@@ -7743,6 +8154,7 @@ if (TEST)
     victoria
   };
 menu();
+enviarTop();
 requestAnimationFrame(ciclo);
 if ('serviceWorker' in navigator) {
   const habia = !!navigator.serviceWorker.controller;

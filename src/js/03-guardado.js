@@ -8,6 +8,8 @@ const BASE = () => ({
   rutaSel: 'central',
   mapa: 'monte',
   mon: 0,
+  gan: 0, // monedas ganadas en total, aunque se gasten
+  top: null, // identidad en el top de jugadores (11c-top.js)
   pers: ['jacinta'],
   p: 'jacinta',
   mej: {},
@@ -26,7 +28,12 @@ const BASE = () => ({
 let D = BASE();
 try {
   const s = localStorage.getItem('hasta_el_alba');
-  if (s) D = Object.assign(D, JSON.parse(s));
+  if (s) {
+    const o = JSON.parse(s);
+    D = Object.assign(D, o);
+    // progreso anterior al top: se cuentan las monedas que tenía
+    if (!('gan' in o)) D.gan = D.mon;
+  }
   localStorage.setItem('hea_t', '1');
 } catch (e) {
   guardaOk = false;
@@ -58,6 +65,9 @@ function cargarCodigo(s) {
   b.max = clamp(b.max | 0, 0, 4);
   if (!MAPAS[b.mapa]) b.mapa = 'monte';
   b.noche = clamp(b.noche | 0, 0, b.max);
+  if (!('gan' in o)) b.gan = b.mon;
+  const t = b.top;
+  if (!t || ![t.i, t.c, t.a].every(x => typeof x === 'string') || !/^[\w%.~-]*$/.test(t.a)) b.top = D.top;
   D = b;
   guardar();
 }
