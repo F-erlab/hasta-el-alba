@@ -996,6 +996,26 @@ const IC = {
       ov(g, x, y, 0.9, 0.6, '#f0e3c0');
     li(g, 'M9 20L27 13M30 13L41 18', '#ffe7a8', 1.4); // brillo del caramelo
   },
+  tienda: g => {
+    pa(g, 'M8 18H40V43H8Z', '#8a5a34');
+    pa(g, 'M12 22H25V34H12Z', '#3a2417');
+    pa(g, 'M29 24H37V43H29Z', '#5a3a22');
+    ov(g, 18.5, 28, 3.6, 3.6, '#ffe09a');
+    pa(g, 'M10 34H27V37H10Z', '#b98b54');
+    pa(g, 'M9 6H39L45 19H3Z', '#b4452c');
+    pa(g, 'M16 6H21L19.5 19H11.5ZM27 6H32L36.5 19H28.5Z', '#f4e8d0');
+    for (let i = 0; i < 5; i++) ov(g, 7.2 + i * 8.4, 19, 4.2, 3.4, i % 2 ? '#f4e8d0' : '#b4452c');
+  },
+  tragamonedas: g => {
+    li(g, 'M40 30V18', '#cfdadd', 3);
+    ov(g, 40, 15, 3.6, 3.6, '#ffc45e');
+    pa(g, 'M6 14Q6 5 15 5H27Q36 5 36 14V44H6Z', '#b4452c');
+    pa(g, 'M10 13Q21 5 32 13V16H10Z', '#ffc45e');
+    pa(g, 'M9 19H33V31H9Z', '#f4e8d0');
+    li(g, 'M17 19V31M25 19V31', '#7a2a1c', 1.6);
+    for (const x of [13, 21, 29]) ov(g, x, 25, 2.5, 3, '#ff9b3d');
+    pa(g, 'M13 35H29V40H13Z', '#5a1e14');
+  },
   tabaco: g => {
     // hoja seca y dos cigarros atados
     pa(g, 'M6 30Q8 8 38 5Q40 26 18 36Q10 38 6 30Z', '#9a7a34');
