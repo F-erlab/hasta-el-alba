@@ -1342,6 +1342,103 @@ textarea {
   border-color: var(--farol);
 }
 
+/* Encuentros: almacén, tragamonedas y Pombero */
+.velo.oscuro {
+  background: #081013f6;
+}
+.cuadro-vis {
+  width: 100%;
+  border-radius: 16px;
+  border: 2px solid var(--linea);
+}
+.venta {
+  min-height: 72px;
+  padding: 9px 11px;
+}
+.venta canvas {
+  width: 46px;
+  height: 46px;
+}
+.venta .precio {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.venta .precio canvas {
+  width: 18px;
+  height: 18px;
+}
+.con-sub {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 66px;
+}
+.con-sub small {
+  font: 500 14px/1.25 var(--tx);
+}
+.trag {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--tierra);
+  border: 4px solid var(--farol);
+}
+.rodillo {
+  aspect-ratio: 1 / 1.1;
+  border-radius: 10px;
+  background: var(--hueso);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.rodillo canvas {
+  width: 78%;
+  height: auto;
+}
+.trag-dice {
+  min-height: 28px;
+  text-align: center;
+  font-size: 18px;
+  color: var(--hueso);
+}
+.trag-dice.gana {
+  color: var(--farol);
+  font-weight: 700;
+}
+.trag-premios {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.trag-premios span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 7px 2px;
+  border-radius: 12px;
+  background: var(--panel);
+}
+.trag-premios canvas {
+  width: 30px;
+  height: 30px;
+}
+.trag-premios b {
+  color: var(--farol);
+  font-size: 14px;
+}
+.trag-premios small {
+  margin-top: auto;
+  color: var(--tenue);
+  font-size: 13px;
+}
+
 </style>
 </head>
 <body>
@@ -2130,7 +2227,14 @@ const CAMPOS = [
   'bo',
   'rv',
   'ruta',
-  'mh'
+  'mh',
+  'al',
+  'po',
+  'tab',
+  'paz',
+  'man',
+  'gas',
+  'cofre'
 ];
 function guardaPartida() {
   if (!G || G.demo || G.fin > 0 || !['juego', 'pausa', 'nivel', 'cofre'].includes(modo)) return;
@@ -2269,6 +2373,7 @@ const SFX = {
     ruido(t, 0.6, 0.6, 800, gs);
     nota(110, t, 0.5, 0.4, 'sine', gs, 30);
   },
+  silbo: t => [1480, 1760, 1480, 2100].forEach((f, i) => nota(f, t + i * 0.14, 0.2, 0.12, 'sine', gs)),
   fin: t => [392, 349, 311, 233].forEach((f, i) => nota(f, t + i * 0.18, 0.5, 0.22, 'triangle', gs)),
   gana: t =>
     [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => nota(f, t + i * 0.13, 0.6, 0.22, 'triangle', gs))
@@ -3090,6 +3195,57 @@ figura('pombero', 62, 76, g => {
   li(g, 'M20.5 13Q31 16 41.5 13', '#8a6a3a', 2);
 });
 
+/* almacén de campaña: toldo, mostrador, almacenero y su tragamonedas */
+figura('almacen', 124, 96, g => {
+  pa(g, 'M14 26H110V72H14Z', '#3a2417');
+  li(g, 'M14 38H70M14 52H40', '#6b4528', 2.4);
+  for (const [x, y, c] of [[19, 37, '#7fbf7a'], [26, 37, '#b4452c'], [33, 37, '#e8d6a8'], [18, 51, '#8fc3d6'], [25, 51, '#d9b66f'], [32, 51, '#7fbf7a']]) {
+    pa(g, `M${x - 2.2} ${y - 7}h4.4v7h-4.4z`, c);
+    pa(g, `M${x - 1} ${y - 10}h2v3.4h-2z`, c);
+  }
+  // almacenero
+  pa(g, 'M40 74Q40 53 55 51Q70 53 70 74Z', '#e9e2d0');
+  pa(g, 'M47 56L55 63L63 56L62 74H48Z', '#4a6a8a');
+  ov(g, 55, 42, 9.5, 10, '#c08a5c');
+  ov(g, 45.6, 43, 1.8, 2.4, '#b07a4e');
+  ov(g, 64.4, 43, 1.8, 2.4, '#b07a4e');
+  ov(g, 51.4, 41.5, 1.2, 1.5, '#1d120b');
+  ov(g, 58.8, 41.5, 1.2, 1.5, '#1d120b');
+  li(g, 'M49.5 38.4L53 38M57.2 38L60.8 38.4', '#4a3a30', 1.2);
+  pa(g, 'M48 47.5Q51 44.4 55 46Q59 44.4 62 47.5Q58.5 50 55 48.2Q51.5 50 48 47.5Z', '#5a4a40');
+  ov(g, 55, 34.5, 17, 4, '#c9a25c');
+  pa(g, 'M46 34Q47 24.5 55 24.5Q63 24.5 64 34Q55 37 46 34Z', '#dcbb78');
+  li(g, 'M46.4 32.4Q55 35.2 63.6 32.4', '#8a3a2a', 1.8);
+  // tragamonedas
+  pa(g, 'M79 34Q79 28 85 28H99Q105 28 105 34V72H79Z', '#b4452c');
+  pa(g, 'M82 33Q92 28 102 33V37H82Z', '#ffc45e');
+  pa(g, 'M82 41H102V53H82Z', '#f4e8d0');
+  li(g, 'M88.6 41V53M95.3 41V53', '#7a2a1c', 1.2);
+  ov(g, 85.3, 47, 2, 2.4, '#ff9b3d');
+  ov(g, 92, 47, 2.2, 2.2, '#ffc45e');
+  ov(g, 98.7, 47, 2, 2.4, '#ff9b3d');
+  pa(g, 'M86 58H98V62H86Z', '#5a1e14');
+  li(g, 'M106 50V41', '#cfdadd', 2);
+  ov(g, 106, 39.5, 2.6, 2.6, '#ffc45e');
+  // mostrador
+  pa(g, 'M10 72H114V90H10Z', '#8a5a34');
+  li(g, 'M31 74V90M52 74V90M73 74V90M94 74V90', '#6b4528', 1.6);
+  pa(g, 'M7 68H117V74H7Z', '#b07a48');
+  pa(g, 'M24 62H36V68H24Z', '#d9b66f');
+  ov(g, 27, 61, 3, 2.6, '#ff9b3d');
+  ov(g, 33, 61, 3, 2.6, '#ffb84d');
+  // parantes y toldo
+  pa(g, 'M9 22H14V90H9ZM110 22H115V90H110Z', '#6b4528');
+  pa(g, 'M5 24L14 6H110L119 24Z', '#b4452c');
+  pa(g, 'M24 24L30 6H46L43 24ZM62 24V6H78L81 24ZM100 24L94 6H110L119 24Z', '#f4e8d0');
+  for (let i = 0; i < 6; i++) ov(g, 14.5 + i * 19, 24, 9.5, 4.4, i % 2 ? '#f4e8d0' : '#b4452c');
+  g.save();
+  g.shadowColor = '#ffb55a';
+  g.shadowBlur = 12;
+  ov(g, 74, 33, 2.8, 3.6, '#ffe09a');
+  g.restore();
+});
+
 /* íconos 48×48 */
 const IC = {
   honda: g => {
@@ -3318,6 +3474,22 @@ const IC = {
     ])
       ov(g, x, y, 0.9, 0.6, '#f0e3c0');
     li(g, 'M9 20L27 13M30 13L41 18', '#ffe7a8', 1.4); // brillo del caramelo
+  },
+  tabaco: g => {
+    // hoja seca y dos cigarros atados
+    pa(g, 'M6 30Q8 8 38 5Q40 26 18 36Q10 38 6 30Z', '#9a7a34');
+    li(g, 'M9 33Q20 20 36 8M18 24L17 14M24 18L25 9M16 27L27 27M23 20L33 19', '#6e5420', 1.5);
+    g.save();
+    g.translate(26, 32);
+    g.rotate(-0.42);
+    for (const y of [-4.4, 4.4]) {
+      pa(g, `M-17 ${y - 3.6}Q0 ${y - 5.6} 16 ${y - 3}V${y + 3}Q0 ${y + 5.6} -17 ${y + 3.6}Z`, '#7a4a26');
+      li(g, `M-14 ${y - 1.4}Q0 ${y - 2.8} 13 ${y - 1.2}`, '#a56c3c', 1.5);
+      ov(g, 16, y, 1.8, 3, '#c99a5e');
+    }
+    pa(g, 'M-4 -9.6H3V9.6H-4Z', '#c8402c');
+    li(g, 'M-0.5 -9V9', '#f0d9a6', 1.4);
+    g.restore();
   },
   cofre: g => {
     pa(g, 'M5 22Q5 9 16 9H32Q43 9 43 22V40H5Z', '#8a4f2b');
@@ -4031,6 +4203,14 @@ function nueva(demo) {
     alba: 0,
     gano: 0,
     fin: 0,
+    // encuentros: visitas del almacén, Pombero ya vino, tabaco, calma, manada, gastado y visitante
+    al: 0,
+    po: 0,
+    tab: 0,
+    paz: 0,
+    man: 0,
+    gas: 0,
+    vis: null,
     S: {}
   };
   // Ruta del alba: el departamento fija el escenario, la dificultad y las variantes.
@@ -4217,7 +4397,7 @@ function director(dt) {
   for (const [a, b] of OL) if (t >= a) o = b;
   const tope = Math.min(34 + t * 0.42, 220),
     ritmo = (1.25 + t * 0.0175 + Math.max(0, t - 200) * 0.012) * (G.jefe ? 0.45 : 1) * (1 + G.n * 0.07) * G.vr.rit;
-  G.spawn += ritmo * dt;
+  G.spawn += ritmo * dt * (G.paz > 0 ? 0.3 : 1);
   while (G.spawn > 1) {
     G.spawn--;
     if (vivos > tope) continue;
@@ -4243,7 +4423,7 @@ function director(dt) {
     jefe(G.m.jefes[i][1], i);
     G.pj = t + 110;
   }
-  if (G.ev < EVS.length && t >= EVS[G.ev][0]) {
+  if (G.ev < EVS.length && t >= EVS[G.ev][0] && !(G.paz > 0)) {
     const q = EVS[G.ev++][1];
     if (q === 'banda') {
       aviso(G.m.tb);
@@ -4378,6 +4558,10 @@ function mata(e) {
   if (e.t === 'cantaro') {
     son('muere');
     const q = R();
+    if (!G.demo && !G.tab && vienePombero() && R() < 0.12) {
+      objeto('tabaco', e.x, e.y);
+      return;
+    }
     objeto(q < 0.42 ? 'mango' : q < 0.6 ? 'iman' : q < 0.74 ? 'petardo' : 'moneda', e.x, e.y, 8);
     return;
   }
@@ -4899,7 +5083,15 @@ function enemigos(dt) {
     let vx = (dx / d) * e.sp,
       vy = (dy / d) * e.sp,
       m;
-    if (e.rx) {
+    if (G.paz > 0 && !e.jf) {
+      // el Pombero las espanta: se alejan hasta salir de la vista y no lastiman
+      const k = d < lej - 110 ? -1.5 : 0;
+      vx *= k;
+      vy *= k;
+      e.es = 0;
+      e.int = 0;
+      if (e.rx && (e.vida -= dt) < 0) e.dead = 1;
+    } else if (e.rx) {
       vx = e.rx;
       vy = e.ry;
       if ((e.vida -= dt) < 0) e.dead = 1;
@@ -5308,7 +5500,7 @@ function enemigos(dt) {
       }
     if (e.es !== 2) e.mi = dx < 0 ? -1 : 1;
     else e.mi = vx < 0 ? -1 : 1;
-    if (d < e.r + 9 && !e.int) dana(e.dm);
+    if (d < e.r + 9 && !e.int && !(G.paz > 0 && !e.jf)) dana(e.dm);
   }
 }
 
@@ -5556,6 +5748,7 @@ function paso1(dt) {
       G.lv++;
       subeNivel();
     }
+    if (modo === 'juego' && !G.demo) encuentros(dt);
   }
 }
 function toma(o) {
@@ -5582,6 +5775,9 @@ function toma(o) {
     aviso("¡Ka'i ladrillo! Potenciador");
     if (!D.des) G.flash = 0.35;
     chispas(G.p.x, G.p.y, '#ffc45e', 30, 220);
+  } else if (o.t === 'tabaco') {
+    G.tab++;
+    texto(G.p.x, G.p.y - 30, 'Tabaco', '#e0b070', 1);
   } else G.cofre = o.v;
 }
 
@@ -5674,6 +5870,343 @@ function describe(o) {
           : 'Para evolucionar falta: ' + PASIVOS[w.pas].n
         : ''
   };
+}
+
+// Encuentros: el almacenero con su tragamonedas y el Pombero que pide tabaco.
+/* ───────── encuentros de la noche ───────── */
+const VISITAS = [105, 325], // segundos en que abre el almacén; sin fin, cada 160
+  T_POMBERO = 215,
+  T_PAZ = 20, // segundos que las criaturas se alejan si le diste tabaco
+  T_MANADA = 10; // segundos que dura la manada si no le diste
+const COSAS = {
+  tabaco: { n: 'Tabaco', d: 'Para cuando el Pombero te pida.', c: 25 },
+  mango: { n: 'Mango', d: 'Recuperás # de vida ahora.', c: 30 },
+  iman: { n: 'Imán', d: 'Trae todas las semillas del suelo.', c: 20 },
+  petardo: { n: 'Petardo', d: 'Explota y golpea a las que te rodean.', c: 40 },
+  cartas: { n: 'Cambio de cartas', d: 'Una vuelta más para elegir otras.', c: 35 },
+  cofre: { n: 'Cofre', d: 'Mejora al azar algo que llevás.', c: 120 }
+};
+/* de cada 100 tiros; lo que falta para 100 no da nada */
+const TIROS = 5,
+  C_TIRO = 20,
+  PREMIOS = [
+    { p: 22, i: 'mango', t: 'Mango: recuperaste # de vida.' },
+    { p: 15, i: 'petardo', t: 'Petardo: golpea a las que te rodean.' },
+    { p: 10, i: 'iman', t: 'Imán: todas las semillas vienen a vos.' },
+    { p: 9, i: 'moneda', m: 40 },
+    { p: 4, i: 'trofeo', m: 100 }
+  ];
+// más caro en las noches donde también se gana más
+// con «Sin descanso» el mango rinde la mitad, y el texto lo dice
+const conMango = s => s.replace('#', Math.round(50 * G.vr.cur));
+const precio = c => Math.round((c * (1 + G.n * 0.3)) / 5) * 5;
+// donde el Pombero es el último jefe no aparece a pedir
+const vienePombero = () => !G.po && !G.m.jefes.some(j => j[1] === 'pombero');
+/* Se paga primero con lo juntado esta noche y después con lo guardado.
+   G.gas es lo gastado de esta noche que cuentas() todavía no descontó. */
+const deNoche = () => Math.max(0, Math.floor(G.mon - (G.cob || 0) - G.gas));
+const plata = () => D.mon + deNoche();
+function paga(c) {
+  if (plata() < c) return false;
+  const n = Math.min(c, deNoche());
+  G.gas += n;
+  D.mon -= c - n;
+  guardaPartida();
+  return true;
+}
+const horaVisita = i => VISITAS[i] ?? 330 + i * 160;
+// saltea las visitas que ya pasaron, para que no abran dos seguidas al retomar o tras un jefe largo
+function pasaVisita() {
+  do G.al++;
+  while (horaVisita(G.al) < G.t + 45);
+}
+function encuentros(dt) {
+  const t = G.t,
+    p = G.p;
+  if (G.paz > 0 && (G.paz -= dt) <= 0) {
+    G.paz = 0;
+    aviso('El Pombero se fue');
+  }
+  if (G.man > 0) {
+    G.man = Math.max(0, G.man - dt);
+    G.manS = (G.manS || 0) + dt * 4;
+    while (G.manS > 1) {
+      G.manS--;
+      crea(R() < 0.7 ? G.m.banda : G.m.cerco, ...borde());
+    }
+  }
+  const v = G.vis;
+  if (v) {
+    v.f += dt;
+    const dx = p.x - v.x,
+      dy = p.y - v.y,
+      d = hyp(dx, dy) || 1;
+    if (G.jefe) {
+      G.vis = null; // con un jefe encima no se queda nadie
+      return;
+    }
+    if (v.t === 'pombero') {
+      const q = G.S.vel * 1.3 * dt;
+      v.x += (dx / d) * Math.min(q, d);
+      v.y += (dy / d) * Math.min(q, d);
+      v.mi = dx < 0 ? -1 : 1;
+      if (d < 46) {
+        if (p.hp > G.S.vida * 0.3) abrePombero();
+        else {
+          // llegó cuando estabas por caer: no molesta
+          G.vis = null;
+          G.po = 1;
+          aviso('El Pombero te vio mal y se fue');
+        }
+      }
+    } else if (d < 58) abreAlmacen();
+    else if ((v.l -= dt) <= 0) {
+      G.vis = null;
+      pasaVisita();
+      aviso('El almacenero siguió camino');
+    }
+    return;
+  }
+  const JF = G.m.jefes,
+    prox = G.ij < 3 ? JF[G.ij][0] : G.gano ? G.pj : 1e9;
+  if (G.jefe || t + 15 > prox || G.paz > 0 || G.man > 0) return;
+  if (t >= horaVisita(G.al)) {
+    const a = R() * TAU,
+      r = (Math.min(W, H) / 2 / Z) * 1.1 + 40;
+    G.vis = { t: 'almacen', x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r, l: 40, f: 0 };
+    aviso('Hay un almacén abierto cerca');
+    son('toma');
+  } else if (t >= T_POMBERO && vienePombero() && p.hp > G.S.vida * 0.4) {
+    const [x, y] = borde();
+    G.vis = { t: 'pombero', x, y, f: 0 };
+    aviso('Alguien silba en lo oscuro');
+    son('silbo');
+  }
+}
+/* dibujo de la escena que encabeza cada encuentro */
+function cuadroVis(id, k, y) {
+  const c = lienzo(320, 132, 2, g => {
+    g.fillStyle = '#122328';
+    g.fillRect(0, 0, 320, 132);
+    ov(g, 268, 28, 13, 13, '#f4e8d0');
+    ov(g, 274, 25, 11, 11, '#122328');
+    for (const [a, b] of [[30, 20], [70, 34], [120, 14], [205, 22], [232, 44]]) ov(g, a, b, 1.1, 1.1, '#f4e8d0aa');
+    for (const [x, r] of [[14, 30], [52, 20], [292, 24], [318, 34]]) {
+      pa(g, `M${x - 4} 70h8v42h-8z`, '#22170f');
+      ov(g, x, 66, r, r * 0.9, '#1b3527');
+    }
+    g.fillStyle = G.m.su[0];
+    g.fillRect(0, 108, 320, 24);
+    g.fillStyle = '#0005';
+    g.fillRect(0, 108, 320, 24);
+    g.globalCompositeOperation = 'lighter';
+    g.globalAlpha = 0.45;
+    g.drawImage(LUZ, 60, -20, 200, 170);
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = 'source-over';
+    const s = SP[id];
+    g.drawImage(s, 160 - (s.w * k) / 2, y - s.h * k, s.w * k, s.h * k);
+  });
+  c.className = 'cuadro-vis';
+  c.setAttribute('aria-hidden', 'true');
+  return c;
+}
+function entraVis() {
+  modo = 'cofre';
+  $('#aviso').style.opacity = 0;
+  sueltaJ();
+}
+function saleVis() {
+  G.vis = null;
+  G.p.inv = Math.max(G.p.inv, 1.5);
+  guardaPartida();
+  sigue();
+}
+function abrePombero() {
+  entraVis();
+  G.po = 1;
+  son('silbo');
+  // evita que un dedo que venía manejando elija sin querer
+  const listo = performance.now() + 450,
+    elige = f => () => {
+      if (performance.now() < listo) return;
+      f();
+      saleVis();
+    };
+  const no = elige(() => {
+    G.man = T_MANADA;
+    aviso('El Pombero suelta los animales');
+    son('jefe');
+    vib([60, 40, 60]);
+  });
+  pant([
+    h('h2', {}, 'El Pombero te pide tabaco'),
+    cuadroVis('pombero', 1.35, 120),
+    h('p', {}, G.tab ? 'Si le das, te cuida por un rato.' : 'No llevás tabaco. Se vende en el almacén y a veces sale de los cántaros.'),
+    G.tab
+      ? h(
+          'button',
+          {
+            cl: 'bt pr con-sub',
+            on: elige(() => {
+              G.tab--;
+              G.paz = T_PAZ;
+              aviso('El Pombero te cuida');
+              son('evo');
+            })
+          },
+          h('span', {}, 'Darle tabaco'),
+          h('small', {}, `Las criaturas se alejan por ${T_PAZ} segundos`)
+        )
+      : null,
+    h(
+      'button',
+      { cl: 'bt con-sub', on: no },
+      h('span', {}, G.tab ? 'No darle nada' : 'No tengo tabaco'),
+      h('small', {}, `Te manda una manada por ${T_MANADA} segundos`)
+    )
+  ], { cl: 'velo oscuro' });
+}
+// el cofre solo se vende si todavía hay algo que mejorar
+const hayMejora = () =>
+  Object.keys(G.w).some(k => G.w[k] < 5 || puedeEvo(k)) || Object.values(G.ps).some(l => l < 5);
+function abreAlmacen() {
+  entraVis();
+  pasaVisita();
+  son('toma');
+  const libres = Object.keys(COSAS).filter(k => k !== 'tabaco' && (k !== 'cofre' || hayMejora())),
+    surtido = vienePombero() && !G.tab ? ['tabaco'] : [];
+  while (surtido.length < 3) surtido.push(libres.splice((R() * libres.length) | 0, 1)[0]);
+  pintaAlmacen({ surtido, vendido: {}, tiros: TIROS, listo: performance.now() + 450 });
+}
+const bolsa = () => h('span', { cl: 'mon', 'aria-label': plata() + ' monedas' }, moneda(), String(plata()));
+function llevate(k) {
+  if (k === 'mango') cura(50);
+  else if (k === 'tabaco') G.tab++;
+  else if (k === 'cartas') G.cam++;
+  else if (k === 'cofre') G.cofre = 1; // se abre al salir
+  else toma({ t: k });
+}
+function pintaAlmacen(e) {
+  const y0 = $('.pant') ? $('.pant').scrollTop : 0;
+  pant([
+    h('div', { cl: 'tope' }, h('h2', {}, 'El almacén'), bolsa()),
+    cuadroVis('almacen', 1.22, 126),
+    ...e.surtido.map(k => {
+      const o = COSAS[k],
+        c = precio(o.c),
+        ya = e.vendido[k],
+        lleno = k === 'mango' && !ya && G.p.hp >= G.S.vida;
+      return h(
+        'div',
+        { cl: 'carta venta' },
+        dibujo(k, 96),
+        h('div', {}, h('h3', {}, o.n), h('p', {}, k === 'cofre' && ya ? 'Se abre al salir.' : lleno ? 'Tenés la vida completa.' : conMango(o.d))),
+        h(
+          'button',
+          {
+            cl: 'precio',
+            disabled: ya || lleno || plata() < c,
+            'aria-label': ya ? o.n + ', comprado' : `Comprar ${o.n} por ${c} monedas`,
+            on() {
+              if (performance.now() < e.listo || !paga(c)) return;
+              e.vendido[k] = 1;
+              llevate(k);
+              guardaPartida();
+              pintaAlmacen(e);
+            }
+          },
+          ya ? 'Tuyo' : [moneda(), String(c)]
+        )
+      );
+    }),
+    bt('Jugar al tragamonedas', () => performance.now() > e.listo && tragamonedas(e)),
+    bt('Seguir camino', () => performance.now() > e.listo && saleVis(), 'pr')
+  ], { cl: 'velo oscuro' });
+  $('.pant').scrollTop = y0;
+}
+function tragamonedas(e) {
+  const c = precio(C_TIRO),
+    monto = o => precio(o.m),
+    ids = PREMIOS.map(o => o.i),
+    rod = [0, 1, 2].map(i => h('div', { cl: 'rodillo' }, dibujo(ids[i], 132))),
+    pon = (i, id) => rod[i].replaceChildren(dibujo(id, 132)),
+    dice = h('p', { cl: 'trag-dice', 'aria-live': 'polite' }, 'Tres iguales y ganás.'),
+    caja = h('div', {}, bolsa()),
+    tirar = h('button', { cl: 'bt pr', on: tira }),
+    volver = bt('Volver al almacén', () => !gira && pintaAlmacen(e));
+  let gira = false;
+  const pinta = () => {
+    caja.replaceChildren(bolsa());
+    tirar.textContent = e.tiros ? `Tirar por ${c}` : 'No quedan tiros';
+    tirar.disabled = gira || !e.tiros || plata() < c;
+    volver.disabled = gira;
+    quedan.textContent =
+      !e.tiros ? `Son ${TIROS} tiros por visita.` : plata() < c ? 'No te alcanza para otro tiro.' : `Te ${e.tiros === 1 ? 'queda 1 tiro' : `quedan ${e.tiros} tiros`}.`;
+  };
+  const quedan = h('p', { cl: 'nota' });
+  function tira() {
+    if (gira || !e.tiros || !paga(c)) return;
+    gira = true;
+    e.tiros--;
+    let r = R() * 100,
+      g = null,
+      fin;
+    for (const o of PREMIOS)
+      if ((r -= o.p) < 0) {
+        g = o;
+        break;
+      }
+    if (g) fin = [g.i, g.i, g.i];
+    else
+      do fin = [pick(ids), pick(ids), pick(ids)];
+      while (fin[0] === fin[1] && fin[1] === fin[2]);
+    // el premio en monedas se guarda ya, por si se cierra el juego mientras gira
+    if (g && g.m) {
+      D.mon += monto(g);
+      guardar();
+    }
+    dice.textContent = 'Girando';
+    dice.className = 'trag-dice';
+    tirar.disabled = volver.disabled = true;
+    const tope = D.tem ? [9, 14, 19] : [1, 2, 3];
+    let n = 0;
+    const iv = setInterval(() => {
+      n++;
+      for (let i = 0; i < 3; i++)
+        if (n <= tope[i]) {
+          pon(i, n === tope[i] ? fin[i] : pick(ids));
+          if (n === tope[i]) son('golpe', 0);
+        }
+      if (n < tope[2]) return;
+      clearInterval(iv);
+      gira = false;
+      if (g) {
+        if (!g.m) llevate(g.i);
+        son('evo');
+        vib([30, 40, 60]);
+        dice.classList.add('gana');
+      }
+      dice.textContent = g ? (g.m ? `¡Ganaste ${monto(g)} monedas!` : conMango(g.t)) : 'Nada esta vez.';
+      guardaPartida();
+      pinta();
+    }, 80);
+  }
+  pant([
+    h('div', { cl: 'tope' }, h('h2', {}, 'Tragamonedas'), caja),
+    h('div', { cl: 'trag' }, rod),
+    dice,
+    tirar,
+    quedan,
+    volver,
+    h(
+      'div',
+      { cl: 'trag-premios' },
+      PREMIOS.map(o => h('span', {}, dibujo(o.i, 60), o.m ? h('b', {}, String(monto(o))) : null, h('small', {}, o.p + ' %')))
+    ),
+    h('p', { cl: 'nota' }, `Chance de cada premio por tiro. ${100 - PREMIOS.reduce((s, o) => s + o.p, 0)} % no da nada.`)
+  ], { cl: 'velo oscuro' });
+  pinta();
 }
 
 // Interfaz: menús, pantallas, pausa, fin de partida y marcador.
@@ -6134,7 +6667,9 @@ const TEMAS = [
   ['Moverte', 'alpar', 'Arrastrá un dedo por la pantalla. En computadora, flechas o WASD. Las armas atacan solas.'],
   ['Subir de nivel', 'cartas', 'Juntá las semillas que sueltan las criaturas. En cada nivel elegís una de tres cartas.'],
   ['Armas y objetos', 'machete', 'Llevás hasta 4 de cada uno. Un arma en nivel 5 evoluciona si tenés su objeto. Todas están en Habilidades.'],
-  ['Cántaros y cofres', 'cofre', 'Rompé los cántaros: dan mango, imán, petardo o monedas. Las criaturas que brillan en rojo sueltan cofres.'],
+  ['Cántaros y cofres', 'cofre', 'Rompé los cántaros: dan mango, imán, petardo, monedas o tabaco. Las criaturas que brillan en rojo sueltan cofres.'],
+  ['El almacén', 'moneda', `Dos veces por noche abre un almacén cerca: seguí la flecha verde y tocalo para entrar. Vende tres cosas y tiene un tragamonedas con ${TIROS} tiros por visita. Pagás con lo que juntaste en la noche y con lo que tenías guardado.`],
+  ['El Pombero', 'tabaco', 'Una vez por noche puede venir a pedirte tabaco. Si le das, las criaturas se alejan de vos por 20 segundos. Si no, te manda una manada por 10 segundos. Donde él es el último jefe, no viene a pedir.'],
   ["Ka'i ladrillo", 'kai', 'Muy de vez en cuando una criatura suelta un ka\'i ladrillo: por 3 segundos todas tus armas y objetos quedan al máximo.'],
   ['Lugares', 'farol', 'Cada lugar tiene sus criaturas y tres jefes. Vencé al segundo jefe para abrir el siguiente.'],
   ['Ruta del alba', 'ruta', 'Una noche por departamento de Paraguay. Arrancás en Central y cada vez que amanece se abren los vecinos. Cada departamento da hasta tres estrellas: llegar al amanecer, no revivir y cumplir su reto. Asunción pide 30 estrellas.'],
@@ -6716,7 +7251,8 @@ function cuentas() {
   G.bo = bo;
   const m = Math.round(G.mon - (G.cob || 0));
   G.cob = (G.cob || 0) + m;
-  D.mon += m;
+  D.mon += m - G.gas; // lo gastado en el almacén ya salió de lo de esta noche
+  G.gas = 0;
   D.gan += m;
   D.best = Math.max(D.best, G.t | 0);
   D.kills += G.kills - (G.ck || 0);
@@ -6872,7 +7408,7 @@ function hud() {
     $('#reloj').textContent = v;
     $('#reloj').style.fontSize = v[0] === '¡' ? '22px' : '';
   });
-  set('k', Math.round(G.mon), v => {
+  set('k', Math.round(G.mon - G.gas), v => {
     const c = $('#cuenta');
     if (!MI) {
       MI = document.createElement('canvas');
@@ -7623,6 +8159,16 @@ function dibuja(now) {
         y = o.y + Math.sin(o.f * 4) * 2.5;
       cx.drawImage(red(IS[o.t], (dpr * Z * k) / 48), o.x - k / 2, y - k / 2, k, k);
     }
+  if (G.vis && vis(G.vis, 90)) {
+    const v = G.vis,
+      al = v.t === 'almacen';
+    ov(cx, v.x, v.y + (al ? 36 : 27), al ? 50 : 17, al ? 11 : 6, '#0006');
+    cx.globalCompositeOperation = 'lighter';
+    halo(LUZ, v.x, v.y, al ? 120 : 55, 0.55);
+    cx.globalAlpha = 1;
+    cx.globalCompositeOperation = 'source-over';
+    esc(v.t, v.x, v.y - (al ? 8 : Math.abs(Math.sin(v.f * 9)) * 3), al ? 1 : 0.75, v.mi || 1);
+  }
   /* avisos de embestida */
   for (const e of G.en)
     if (e.es === 1 && !e.dead) {
@@ -7900,6 +8446,13 @@ function dibuja(now) {
     cx.fillText(x.s, x.x, x.y);
   }
   cx.globalAlpha = 1;
+  if (G.paz > 0 || G.man > 0) {
+    const s = G.paz > 0 ? 'El Pombero te cuida: ' + Math.ceil(G.paz) : '¡Manada! ' + Math.ceil(G.man);
+    cx.font = FUENTE_G;
+    cx.strokeText(s, p.x, p.y - 44);
+    cx.fillStyle = G.paz > 0 ? '#9fe08f' : '#ff9a7a';
+    cx.fillText(s, p.x, p.y - 44);
+  }
   cx.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (modo === 'menu') {
     cx.globalCompositeOperation = 'lighter';
@@ -7950,6 +8503,7 @@ function dibuja(now) {
       cx.restore();
     };
     if (G.jefe && !G.jefe.int) fl(G.jefe, '#ff5d45');
+    if (G.vis) fl(G.vis, '#9fe08f');
     for (const o of G.ob) if (o.t === 'cofre') fl(o, '#ffc45e');
     const j = IN.j;
     if (j) {

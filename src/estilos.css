@@ -1328,3 +1328,100 @@ textarea {
   outline: none;
   border-color: var(--farol);
 }
+
+/* Encuentros: almacén, tragamonedas y Pombero */
+.velo.oscuro {
+  background: #081013f6;
+}
+.cuadro-vis {
+  width: 100%;
+  border-radius: 16px;
+  border: 2px solid var(--linea);
+}
+.venta {
+  min-height: 72px;
+  padding: 9px 11px;
+}
+.venta canvas {
+  width: 46px;
+  height: 46px;
+}
+.venta .precio {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.venta .precio canvas {
+  width: 18px;
+  height: 18px;
+}
+.con-sub {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 66px;
+}
+.con-sub small {
+  font: 500 14px/1.25 var(--tx);
+}
+.trag {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--tierra);
+  border: 4px solid var(--farol);
+}
+.rodillo {
+  aspect-ratio: 1 / 1.1;
+  border-radius: 10px;
+  background: var(--hueso);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.rodillo canvas {
+  width: 78%;
+  height: auto;
+}
+.trag-dice {
+  min-height: 28px;
+  text-align: center;
+  font-size: 18px;
+  color: var(--hueso);
+}
+.trag-dice.gana {
+  color: var(--farol);
+  font-weight: 700;
+}
+.trag-premios {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.trag-premios span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 7px 2px;
+  border-radius: 12px;
+  background: var(--panel);
+}
+.trag-premios canvas {
+  width: 30px;
+  height: 30px;
+}
+.trag-premios b {
+  color: var(--farol);
+  font-size: 14px;
+}
+.trag-premios small {
+  margin-top: auto;
+  color: var(--tenue);
+  font-size: 13px;
+}

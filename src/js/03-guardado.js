@@ -96,7 +96,14 @@ const CAMPOS = [
   'bo',
   'rv',
   'ruta',
-  'mh'
+  'mh',
+  'al',
+  'po',
+  'tab',
+  'paz',
+  'man',
+  'gas',
+  'cofre'
 ];
 function guardaPartida() {
   if (!G || G.demo || G.fin > 0 || !['juego', 'pausa', 'nivel', 'cofre'].includes(modo)) return;

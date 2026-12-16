@@ -139,6 +139,16 @@ function dibuja(now) {
         y = o.y + Math.sin(o.f * 4) * 2.5;
       cx.drawImage(red(IS[o.t], (dpr * Z * k) / 48), o.x - k / 2, y - k / 2, k, k);
     }
+  if (G.vis && vis(G.vis, 90)) {
+    const v = G.vis,
+      al = v.t === 'almacen';
+    ov(cx, v.x, v.y + (al ? 36 : 27), al ? 50 : 17, al ? 11 : 6, '#0006');
+    cx.globalCompositeOperation = 'lighter';
+    halo(LUZ, v.x, v.y, al ? 120 : 55, 0.55);
+    cx.globalAlpha = 1;
+    cx.globalCompositeOperation = 'source-over';
+    esc(v.t, v.x, v.y - (al ? 8 : Math.abs(Math.sin(v.f * 9)) * 3), al ? 1 : 0.75, v.mi || 1);
+  }
   /* avisos de embestida */
   for (const e of G.en)
     if (e.es === 1 && !e.dead) {
@@ -416,6 +426,13 @@ function dibuja(now) {
     cx.fillText(x.s, x.x, x.y);
   }
   cx.globalAlpha = 1;
+  if (G.paz > 0 || G.man > 0) {
+    const s = G.paz > 0 ? 'El Pombero te cuida: ' + Math.ceil(G.paz) : '¡Manada! ' + Math.ceil(G.man);
+    cx.font = FUENTE_G;
+    cx.strokeText(s, p.x, p.y - 44);
+    cx.fillStyle = G.paz > 0 ? '#9fe08f' : '#ff9a7a';
+    cx.fillText(s, p.x, p.y - 44);
+  }
   cx.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (modo === 'menu') {
     cx.globalCompositeOperation = 'lighter';
@@ -466,6 +483,7 @@ function dibuja(now) {
       cx.restore();
     };
     if (G.jefe && !G.jefe.int) fl(G.jefe, '#ff5d45');
+    if (G.vis) fl(G.vis, '#9fe08f');
     for (const o of G.ob) if (o.t === 'cofre') fl(o, '#ffc45e');
     const j = IN.j;
     if (j) {

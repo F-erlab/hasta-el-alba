@@ -64,7 +64,15 @@ function enemigos(dt) {
     let vx = (dx / d) * e.sp,
       vy = (dy / d) * e.sp,
       m;
-    if (e.rx) {
+    if (G.paz > 0 && !e.jf) {
+      // el Pombero las espanta: se alejan hasta salir de la vista y no lastiman
+      const k = d < lej - 110 ? -1.5 : 0;
+      vx *= k;
+      vy *= k;
+      e.es = 0;
+      e.int = 0;
+      if (e.rx && (e.vida -= dt) < 0) e.dead = 1;
+    } else if (e.rx) {
       vx = e.rx;
       vy = e.ry;
       if ((e.vida -= dt) < 0) e.dead = 1;
@@ -473,6 +481,6 @@ function enemigos(dt) {
       }
     if (e.es !== 2) e.mi = dx < 0 ? -1 : 1;
     else e.mi = vx < 0 ? -1 : 1;
-    if (d < e.r + 9 && !e.int) dana(e.dm);
+    if (d < e.r + 9 && !e.int && !(G.paz > 0 && !e.jf)) dana(e.dm);
   }
 }

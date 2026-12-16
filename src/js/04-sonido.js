@@ -83,6 +83,7 @@ const SFX = {
     ruido(t, 0.6, 0.6, 800, gs);
     nota(110, t, 0.5, 0.4, 'sine', gs, 30);
   },
+  silbo: t => [1480, 1760, 1480, 2100].forEach((f, i) => nota(f, t + i * 0.14, 0.2, 0.12, 'sine', gs)),
   fin: t => [392, 349, 311, 233].forEach((f, i) => nota(f, t + i * 0.18, 0.5, 0.22, 'triangle', gs)),
   gana: t =>
     [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => nota(f, t + i * 0.13, 0.6, 0.22, 'triangle', gs))

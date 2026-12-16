@@ -242,6 +242,7 @@ function paso1(dt) {
       G.lv++;
       subeNivel();
     }
+    if (modo === 'juego' && !G.demo) encuentros(dt);
   }
 }
 function toma(o) {
@@ -268,5 +269,8 @@ function toma(o) {
     aviso("¡Ka'i ladrillo! Potenciador");
     if (!D.des) G.flash = 0.35;
     chispas(G.p.x, G.p.y, '#ffc45e', 30, 220);
+  } else if (o.t === 'tabaco') {
+    G.tab++;
+    texto(G.p.x, G.p.y - 30, 'Tabaco', '#e0b070', 1);
   } else G.cofre = o.v;
 }

@@ -47,6 +47,14 @@ function nueva(demo) {
     alba: 0,
     gano: 0,
     fin: 0,
+    // encuentros: visitas del almacén, Pombero ya vino, tabaco, calma, manada, gastado y visitante
+    al: 0,
+    po: 0,
+    tab: 0,
+    paz: 0,
+    man: 0,
+    gas: 0,
+    vis: null,
     S: {}
   };
   // Ruta del alba: el departamento fija el escenario, la dificultad y las variantes.
@@ -233,7 +241,7 @@ function director(dt) {
   for (const [a, b] of OL) if (t >= a) o = b;
   const tope = Math.min(34 + t * 0.42, 220),
     ritmo = (1.25 + t * 0.0175 + Math.max(0, t - 200) * 0.012) * (G.jefe ? 0.45 : 1) * (1 + G.n * 0.07) * G.vr.rit;
-  G.spawn += ritmo * dt;
+  G.spawn += ritmo * dt * (G.paz > 0 ? 0.3 : 1);
   while (G.spawn > 1) {
     G.spawn--;
     if (vivos > tope) continue;
@@ -259,7 +267,7 @@ function director(dt) {
     jefe(G.m.jefes[i][1], i);
     G.pj = t + 110;
   }
-  if (G.ev < EVS.length && t >= EVS[G.ev][0]) {
+  if (G.ev < EVS.length && t >= EVS[G.ev][0] && !(G.paz > 0)) {
     const q = EVS[G.ev++][1];
     if (q === 'banda') {
       aviso(G.m.tb);
@@ -394,6 +402,10 @@ function mata(e) {
   if (e.t === 'cantaro') {
     son('muere');
     const q = R();
+    if (!G.demo && !G.tab && vienePombero() && R() < 0.12) {
+      objeto('tabaco', e.x, e.y);
+      return;
+    }
     objeto(q < 0.42 ? 'mango' : q < 0.6 ? 'iman' : q < 0.74 ? 'petardo' : 'moneda', e.x, e.y, 8);
     return;
   }

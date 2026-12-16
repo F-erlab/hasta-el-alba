@@ -456,7 +456,9 @@ const TEMAS = [
   ['Moverte', 'alpar', 'Arrastrá un dedo por la pantalla. En computadora, flechas o WASD. Las armas atacan solas.'],
   ['Subir de nivel', 'cartas', 'Juntá las semillas que sueltan las criaturas. En cada nivel elegís una de tres cartas.'],
   ['Armas y objetos', 'machete', 'Llevás hasta 4 de cada uno. Un arma en nivel 5 evoluciona si tenés su objeto. Todas están en Habilidades.'],
-  ['Cántaros y cofres', 'cofre', 'Rompé los cántaros: dan mango, imán, petardo o monedas. Las criaturas que brillan en rojo sueltan cofres.'],
+  ['Cántaros y cofres', 'cofre', 'Rompé los cántaros: dan mango, imán, petardo, monedas o tabaco. Las criaturas que brillan en rojo sueltan cofres.'],
+  ['El almacén', 'moneda', `Dos veces por noche abre un almacén cerca: seguí la flecha verde y tocalo para entrar. Vende tres cosas y tiene un tragamonedas con ${TIROS} tiros por visita. Pagás con lo que juntaste en la noche y con lo que tenías guardado.`],
+  ['El Pombero', 'tabaco', 'Una vez por noche puede venir a pedirte tabaco. Si le das, las criaturas se alejan de vos por 20 segundos. Si no, te manda una manada por 10 segundos. Donde él es el último jefe, no viene a pedir.'],
   ["Ka'i ladrillo", 'kai', 'Muy de vez en cuando una criatura suelta un ka\'i ladrillo: por 3 segundos todas tus armas y objetos quedan al máximo.'],
   ['Lugares', 'farol', 'Cada lugar tiene sus criaturas y tres jefes. Vencé al segundo jefe para abrir el siguiente.'],
   ['Ruta del alba', 'ruta', 'Una noche por departamento de Paraguay. Arrancás en Central y cada vez que amanece se abren los vecinos. Cada departamento da hasta tres estrellas: llegar al amanecer, no revivir y cumplir su reto. Asunción pide 30 estrellas.'],
@@ -1038,7 +1040,8 @@ function cuentas() {
   G.bo = bo;
   const m = Math.round(G.mon - (G.cob || 0));
   G.cob = (G.cob || 0) + m;
-  D.mon += m;
+  D.mon += m - G.gas; // lo gastado en el almacén ya salió de lo de esta noche
+  G.gas = 0;
   D.gan += m;
   D.best = Math.max(D.best, G.t | 0);
   D.kills += G.kills - (G.ck || 0);
@@ -1194,7 +1197,7 @@ function hud() {
     $('#reloj').textContent = v;
     $('#reloj').style.fontSize = v[0] === '¡' ? '22px' : '';
   });
-  set('k', Math.round(G.mon), v => {
+  set('k', Math.round(G.mon - G.gas), v => {
     const c = $('#cuenta');
     if (!MI) {
       MI = document.createElement('canvas');
