@@ -15,6 +15,7 @@ const BASE = () => ({
   mej: {},
   her: {}, // herrería: nivel de cada arma
   prov: {}, // provista para la próxima noche
+  pago: {}, // lo que se pagó por cada provista, para devolver eso mismo
   noche: 0,
   max: 0,
   best: 0,

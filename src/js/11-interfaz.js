@@ -1047,7 +1047,7 @@ function confirma() {
 }
 /* Revivir con monedas: 50 + 25 por minuto aguantado, más caro en noches altas,
    y se duplica cada vez que revivís en la misma partida. */
-const costoRev = () => Math.round((50 + (G.t / 60) * 25) * (1 + G.n * 0.3) * 2 ** (G.rv || 0));
+const costoRev = () => Math.round((100 + (G.t / 60) * 50) * (1 + G.n * 0.3) * 2 ** (G.rv || 0));
 function revivir() {
   const c = costoRev();
   if (D.mon < c || G.p.hp > 0) return;

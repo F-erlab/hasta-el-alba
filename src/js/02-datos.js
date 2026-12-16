@@ -194,31 +194,31 @@ const PERS = {
     o: 'Arriero',
     arma: 'bole',
     d: '12 % más rápido. Empieza con la boleadora.',
-    c: 250
+    c: 500
   },
   tomasa: {
     n: 'Doña Tomasa',
     o: 'Curandera',
     arma: 'luci',
     d: 'Se regenera, gana 15 % más experiencia y arranca con tres luciérnagas.',
-    c: 450
+    c: 900
   },
   blas: {
     n: 'Blas',
     o: 'Machetero',
     arma: 'machete',
     d: '+40 de vida y 8 % más lento. Empieza con el machete.',
-    c: 700
+    c: 1500
   }
 };
 const MEJ = {
-  vida: { n: 'Aguante', d: '+10 de vida máxima', m: 5, c: 40 },
-  fuer: { n: 'Fuerza', d: '+5 % de daño', m: 5, c: 50 },
-  vel: { n: 'Piernas', d: '+3 % de velocidad', m: 3, c: 60 },
-  exp: { n: 'Sabiduría', d: '+5 % de experiencia', m: 5, c: 50 },
-  mon: { n: 'Buen ojo', d: '+12 % de monedas', m: 5, c: 45 },
-  cam: { n: 'Segunda opinión', d: '+1 cambio de cartas por partida', m: 3, c: 70 },
-  rev: { n: 'Promesa', d: 'Revivís una vez por partida', m: 1, c: 400 }
+  vida: { n: 'Aguante', d: '+10 de vida máxima', m: 5, c: 80 },
+  fuer: { n: 'Fuerza', d: '+5 % de daño', m: 5, c: 100 },
+  vel: { n: 'Piernas', d: '+3 % de velocidad', m: 3, c: 120 },
+  exp: { n: 'Sabiduría', d: '+5 % de experiencia', m: 5, c: 100 },
+  mon: { n: 'Buen ojo', d: '+12 % de monedas', m: 5, c: 90 },
+  cam: { n: 'Segunda opinión', d: '+1 cambio de cartas por partida', m: 3, c: 140 },
+  rev: { n: 'Promesa', d: 'Revivís una vez por partida', m: 1, c: 900 }
 };
 const EN = {
   mbopi: { hp: 8, sp: 80, r: 10, dm: 6, xp: 1 },

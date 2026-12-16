@@ -8,31 +8,31 @@ const T_REF = 60,
   X_CHIPA = 25,
   SURTIDO = 4; // cuántas cosas trae cada visita
 const COSAS = {
-  tabaco: { n: 'Tabaco', d: 'Para cuando el Pombero te pida.', c: 25 },
-  mango: { n: 'Mango', d: 'Recuperás # de vida ahora.', c: 30 },
-  iman: { n: 'Imán', d: 'Trae todas las semillas del suelo.', c: 20 },
-  petardo: { n: 'Petardo', d: 'Explota y golpea a las que te rodean.', c: 40 },
-  cartas: { n: 'Cambio de cartas', d: 'Una vuelta más para elegir otras.', c: 35 },
-  cofre: { n: 'Cofre', d: 'Mejora al azar algo que llevás.', c: 120 },
-  semillas: { n: 'Bolsa de semillas', d: 'Subís un nivel al salir.', c: 90 },
-  chipa: { n: 'Chipa caliente', d: `+${X_CHIPA} de vida máxima toda la noche.`, c: 60 },
-  kai: { n: "Ka'i ladrillo", d: `Todo al máximo por ${KAI} segundos.`, c: 70 },
-  rosario: { n: 'Rosario bendito', d: 'Te levanta una vez si caés.', c: 200 },
+  tabaco: { n: 'Tabaco', d: 'Para cuando el Pombero te pida.', c: 40 },
+  mango: { n: 'Mango', d: 'Recuperás # de vida ahora.', c: 60 },
+  iman: { n: 'Imán', d: 'Trae todas las semillas del suelo.', c: 40 },
+  petardo: { n: 'Petardo', d: 'Explota y golpea a las que te rodean.', c: 80 },
+  cartas: { n: 'Cambio de cartas', d: 'Una vuelta más para elegir otras.', c: 70 },
+  cofre: { n: 'Cofre', d: 'Mejora al azar algo que llevás.', c: 240 },
+  semillas: { n: 'Bolsa de semillas', d: 'Subís un nivel al salir.', c: 180 },
+  chipa: { n: 'Chipa caliente', d: `+${X_CHIPA} de vida máxima toda la noche.`, c: 120 },
+  kai: { n: "Ka'i ladrillo", d: `Todo al máximo por ${KAI} segundos.`, c: 140 },
+  rosario: { n: 'Rosario bendito', d: 'Te levanta una vez si caés.', c: 450 },
   // refuerzos: duran T_REF segundos de juego y se ven debajo de los objetos
-  terere: { n: 'Termo de tereré', d: `Atacás más rápido por ${T_REF} segundos.`, c: 50, ref: 1 },
-  cana: { n: 'Trago de guaripola', d: `+25 % de daño por ${T_REF} segundos.`, c: 50, ref: 1 },
-  alpar: { n: 'Alpargatas nuevas', d: `+15 % de velocidad por ${T_REF} segundos.`, c: 35, ref: 1 },
-  poncho: { n: 'Poncho grueso', d: `Los golpes quitan 4 menos, ${T_REF} segundos.`, c: 45, ref: 1 }
+  terere: { n: 'Termo de tereré', d: `Atacás más rápido por ${T_REF} segundos.`, c: 100, ref: 1 },
+  cana: { n: 'Trago de guaripola', d: `+25 % de daño por ${T_REF} segundos.`, c: 100, ref: 1 },
+  alpar: { n: 'Alpargatas nuevas', d: `+15 % de velocidad por ${T_REF} segundos.`, c: 70, ref: 1 },
+  poncho: { n: 'Poncho grueso', d: `Los golpes quitan 4 menos, ${T_REF} segundos.`, c: 90, ref: 1 }
 };
 /* de cada 100 tiros; lo que falta para 100 no da nada */
 const TIROS = 5,
-  C_TIRO = 20,
+  C_TIRO = 40,
   PREMIOS = [
     { p: 22, i: 'mango', t: 'Mango: recuperaste # de vida.' },
     { p: 15, i: 'petardo', t: 'Petardo: golpea a las que te rodean.' },
     { p: 10, i: 'iman', t: 'Imán: todas las semillas vienen a vos.' },
-    { p: 9, i: 'moneda', m: 40 },
-    { p: 4, i: 'trofeo', m: 100 }
+    { p: 9, i: 'moneda', m: 80 },
+    { p: 4, i: 'trofeo', m: 200 }
   ];
 // más caro en las noches donde también se gana más
 // con «Sin descanso» el mango rinde la mitad, y el texto lo dice

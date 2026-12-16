@@ -1821,31 +1821,31 @@ const PERS = {
     o: 'Arriero',
     arma: 'bole',
     d: '12 % más rápido. Empieza con la boleadora.',
-    c: 250
+    c: 500
   },
   tomasa: {
     n: 'Doña Tomasa',
     o: 'Curandera',
     arma: 'luci',
     d: 'Se regenera, gana 15 % más experiencia y arranca con tres luciérnagas.',
-    c: 450
+    c: 900
   },
   blas: {
     n: 'Blas',
     o: 'Machetero',
     arma: 'machete',
     d: '+40 de vida y 8 % más lento. Empieza con el machete.',
-    c: 700
+    c: 1500
   }
 };
 const MEJ = {
-  vida: { n: 'Aguante', d: '+10 de vida máxima', m: 5, c: 40 },
-  fuer: { n: 'Fuerza', d: '+5 % de daño', m: 5, c: 50 },
-  vel: { n: 'Piernas', d: '+3 % de velocidad', m: 3, c: 60 },
-  exp: { n: 'Sabiduría', d: '+5 % de experiencia', m: 5, c: 50 },
-  mon: { n: 'Buen ojo', d: '+12 % de monedas', m: 5, c: 45 },
-  cam: { n: 'Segunda opinión', d: '+1 cambio de cartas por partida', m: 3, c: 70 },
-  rev: { n: 'Promesa', d: 'Revivís una vez por partida', m: 1, c: 400 }
+  vida: { n: 'Aguante', d: '+10 de vida máxima', m: 5, c: 80 },
+  fuer: { n: 'Fuerza', d: '+5 % de daño', m: 5, c: 100 },
+  vel: { n: 'Piernas', d: '+3 % de velocidad', m: 3, c: 120 },
+  exp: { n: 'Sabiduría', d: '+5 % de experiencia', m: 5, c: 100 },
+  mon: { n: 'Buen ojo', d: '+12 % de monedas', m: 5, c: 90 },
+  cam: { n: 'Segunda opinión', d: '+1 cambio de cartas por partida', m: 3, c: 140 },
+  rev: { n: 'Promesa', d: 'Revivís una vez por partida', m: 1, c: 900 }
 };
 const EN = {
   mbopi: { hp: 8, sp: 80, r: 10, dm: 6, xp: 1 },
@@ -2296,6 +2296,7 @@ const BASE = () => ({
   mej: {},
   her: {}, // herrería: nivel de cada arma
   prov: {}, // provista para la próxima noche
+  pago: {}, // lo que se pagó por cada provista, para devolver eso mismo
   noche: 0,
   max: 0,
   best: 0,
@@ -6080,31 +6081,31 @@ const T_REF = 60,
   X_CHIPA = 25,
   SURTIDO = 4; // cuántas cosas trae cada visita
 const COSAS = {
-  tabaco: { n: 'Tabaco', d: 'Para cuando el Pombero te pida.', c: 25 },
-  mango: { n: 'Mango', d: 'Recuperás # de vida ahora.', c: 30 },
-  iman: { n: 'Imán', d: 'Trae todas las semillas del suelo.', c: 20 },
-  petardo: { n: 'Petardo', d: 'Explota y golpea a las que te rodean.', c: 40 },
-  cartas: { n: 'Cambio de cartas', d: 'Una vuelta más para elegir otras.', c: 35 },
-  cofre: { n: 'Cofre', d: 'Mejora al azar algo que llevás.', c: 120 },
-  semillas: { n: 'Bolsa de semillas', d: 'Subís un nivel al salir.', c: 90 },
-  chipa: { n: 'Chipa caliente', d: `+${X_CHIPA} de vida máxima toda la noche.`, c: 60 },
-  kai: { n: "Ka'i ladrillo", d: `Todo al máximo por ${KAI} segundos.`, c: 70 },
-  rosario: { n: 'Rosario bendito', d: 'Te levanta una vez si caés.', c: 200 },
+  tabaco: { n: 'Tabaco', d: 'Para cuando el Pombero te pida.', c: 40 },
+  mango: { n: 'Mango', d: 'Recuperás # de vida ahora.', c: 60 },
+  iman: { n: 'Imán', d: 'Trae todas las semillas del suelo.', c: 40 },
+  petardo: { n: 'Petardo', d: 'Explota y golpea a las que te rodean.', c: 80 },
+  cartas: { n: 'Cambio de cartas', d: 'Una vuelta más para elegir otras.', c: 70 },
+  cofre: { n: 'Cofre', d: 'Mejora al azar algo que llevás.', c: 240 },
+  semillas: { n: 'Bolsa de semillas', d: 'Subís un nivel al salir.', c: 180 },
+  chipa: { n: 'Chipa caliente', d: `+${X_CHIPA} de vida máxima toda la noche.`, c: 120 },
+  kai: { n: "Ka'i ladrillo", d: `Todo al máximo por ${KAI} segundos.`, c: 140 },
+  rosario: { n: 'Rosario bendito', d: 'Te levanta una vez si caés.', c: 450 },
   // refuerzos: duran T_REF segundos de juego y se ven debajo de los objetos
-  terere: { n: 'Termo de tereré', d: `Atacás más rápido por ${T_REF} segundos.`, c: 50, ref: 1 },
-  cana: { n: 'Trago de guaripola', d: `+25 % de daño por ${T_REF} segundos.`, c: 50, ref: 1 },
-  alpar: { n: 'Alpargatas nuevas', d: `+15 % de velocidad por ${T_REF} segundos.`, c: 35, ref: 1 },
-  poncho: { n: 'Poncho grueso', d: `Los golpes quitan 4 menos, ${T_REF} segundos.`, c: 45, ref: 1 }
+  terere: { n: 'Termo de tereré', d: `Atacás más rápido por ${T_REF} segundos.`, c: 100, ref: 1 },
+  cana: { n: 'Trago de guaripola', d: `+25 % de daño por ${T_REF} segundos.`, c: 100, ref: 1 },
+  alpar: { n: 'Alpargatas nuevas', d: `+15 % de velocidad por ${T_REF} segundos.`, c: 70, ref: 1 },
+  poncho: { n: 'Poncho grueso', d: `Los golpes quitan 4 menos, ${T_REF} segundos.`, c: 90, ref: 1 }
 };
 /* de cada 100 tiros; lo que falta para 100 no da nada */
 const TIROS = 5,
-  C_TIRO = 20,
+  C_TIRO = 40,
   PREMIOS = [
     { p: 22, i: 'mango', t: 'Mango: recuperaste # de vida.' },
     { p: 15, i: 'petardo', t: 'Petardo: golpea a las que te rodean.' },
     { p: 10, i: 'iman', t: 'Imán: todas las semillas vienen a vos.' },
-    { p: 9, i: 'moneda', m: 40 },
-    { p: 4, i: 'trofeo', m: 100 }
+    { p: 9, i: 'moneda', m: 80 },
+    { p: 4, i: 'trofeo', m: 200 }
   ];
 // más caro en las noches donde también se gana más
 // con «Sin descanso» el mango rinde la mitad, y el texto lo dice
@@ -7525,7 +7526,7 @@ function confirma() {
 }
 /* Revivir con monedas: 50 + 25 por minuto aguantado, más caro en noches altas,
    y se duplica cada vez que revivís en la misma partida. */
-const costoRev = () => Math.round((50 + (G.t / 60) * 25) * (1 + G.n * 0.3) * 2 ** (G.rv || 0));
+const costoRev = () => Math.round((100 + (G.t / 60) * 50) * (1 + G.n * 0.3) * 2 ** (G.rv || 0));
 function revivir() {
   const c = costoRev();
   if (D.mon < c || G.p.hp > 0) return;
@@ -8257,14 +8258,16 @@ function topApodo() {
 
 // Tienda del menú: Mejoras, Herrería (daño de cada arma) y Provista (para la próxima noche).
 /* ───────── tienda ───────── */
-const HERR = { m: 5, c: 80, d: 0.04 }, // niveles por arma, precio del primero y daño por nivel
+const HERR = { m: 5, c: 150, d: 0.04 }, // niveles por arma, precio del primero y daño por nivel
   MAXPROV = 2, // cosas de provista por noche
   PROV = {
-    arma: { n: 'Arma de repuesto', d: 'Arrancás con otra arma a elección.', c: 120, i: 'machete' },
-    mango: { n: 'Mango guardado', d: 'Te cura 50 solo, una vez, cuando te queda poca vida.', c: 80, i: 'mango' },
-    petardo: { n: 'Petardos', d: 'Explota uno cuando llega cada jefe.', c: 80, i: 'petardo' },
-    semillas: { n: 'Puñado de semillas', d: 'Arrancás en nivel 3: elegís dos cartas al salir.', c: 100, i: 'semillas' }
+    arma: { n: 'Arma de repuesto', d: 'Arrancás con otra arma a elección.', c: 250, v: 120, i: 'machete' },
+    mango: { n: 'Mango guardado', d: 'Te cura 50 solo, una vez, cuando te queda poca vida.', c: 200, v: 80, i: 'mango' },
+    petardo: { n: 'Petardos', d: 'Explota uno cuando llega cada jefe.', c: 160, v: 80, i: 'petardo' },
+    semillas: { n: 'Puñado de semillas', d: 'Arrancás en nivel 3: elegís dos cartas al salir.', c: 220, v: 100, i: 'semillas' }
   };
+// lo comprado antes de la versión 41 no tiene anotado el pago: se devuelve el precio de entonces (v)
+const devuelve = k => clamp(D.pago[k] ?? PROV[k].v, 0, PROV[k].c);
 const hj = k => clamp(D.her[k] | 0, 0, HERR.m);
 const filo = k => 1 + hj(k) * HERR.d;
 /* solo lo que existe, por si el código de respaldo viene raro */
@@ -8276,6 +8279,9 @@ function limpiaTienda(b) {
     if (b.prov && b.prov[k] && Object.keys(prov).length < MAXPROV && (k !== 'arma' || ARMAS[b.prov.arma])) prov[k] = k === 'arma' ? b.prov.arma : 1;
   b.her = her;
   b.prov = prov;
+  const pago = {};
+  for (const k in prov) if (b.pago && b.pago[k] > 0) pago[k] = +b.pago[k];
+  b.pago = pago;
 }
 /* al arrancar la noche se gasta la provista */
 function usaProvista() {
@@ -8291,6 +8297,7 @@ function usaProvista() {
     G.lv--;
   }
   D.prov = {};
+  D.pago = {};
   guardaPartida();
 }
 function mangoGuardado() {
@@ -8426,14 +8433,16 @@ function pestProvista() {
           {
             cl: 'precio' + (ya ? ' devuelve' : ''),
             disabled: !ya && (lleno || D.mon < o.c),
-            'aria-label': ya ? `Devolver ${nomProv(k)} y recuperar ${o.c} monedas` : `Comprar ${o.n} por ${o.c} monedas`,
+            'aria-label': ya ? `Devolver ${nomProv(k)} y recuperar ${devuelve(k)} monedas` : `Comprar ${o.n} por ${o.c} monedas`,
             on() {
               if (ya) {
+                D.mon += devuelve(k);
                 delete D.prov[k];
-                D.mon += o.c;
+                delete D.pago[k];
               } else if (k === 'arma') return eligeArma();
               else {
                 D.prov[k] = 1;
+                D.pago[k] = o.c;
                 D.mon -= o.c;
               }
               guardar();
@@ -8467,6 +8476,7 @@ function eligeArma() {
               if (D.mon < PROV.arma.c || D.prov.arma) return;
               D.mon -= PROV.arma.c;
               D.prov.arma = k;
+              D.pago.arma = PROV.arma.c;
               guardar();
               tienda('prov');
             }

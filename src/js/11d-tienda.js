@@ -1,13 +1,15 @@
 // Tienda del menú: Mejoras, Herrería (daño de cada arma) y Provista (para la próxima noche).
 /* ───────── tienda ───────── */
-const HERR = { m: 5, c: 80, d: 0.04 }, // niveles por arma, precio del primero y daño por nivel
+const HERR = { m: 5, c: 150, d: 0.04 }, // niveles por arma, precio del primero y daño por nivel
   MAXPROV = 2, // cosas de provista por noche
   PROV = {
-    arma: { n: 'Arma de repuesto', d: 'Arrancás con otra arma a elección.', c: 120, i: 'machete' },
-    mango: { n: 'Mango guardado', d: 'Te cura 50 solo, una vez, cuando te queda poca vida.', c: 80, i: 'mango' },
-    petardo: { n: 'Petardos', d: 'Explota uno cuando llega cada jefe.', c: 80, i: 'petardo' },
-    semillas: { n: 'Puñado de semillas', d: 'Arrancás en nivel 3: elegís dos cartas al salir.', c: 100, i: 'semillas' }
+    arma: { n: 'Arma de repuesto', d: 'Arrancás con otra arma a elección.', c: 250, v: 120, i: 'machete' },
+    mango: { n: 'Mango guardado', d: 'Te cura 50 solo, una vez, cuando te queda poca vida.', c: 200, v: 80, i: 'mango' },
+    petardo: { n: 'Petardos', d: 'Explota uno cuando llega cada jefe.', c: 160, v: 80, i: 'petardo' },
+    semillas: { n: 'Puñado de semillas', d: 'Arrancás en nivel 3: elegís dos cartas al salir.', c: 220, v: 100, i: 'semillas' }
   };
+// lo comprado antes de la versión 41 no tiene anotado el pago: se devuelve el precio de entonces (v)
+const devuelve = k => clamp(D.pago[k] ?? PROV[k].v, 0, PROV[k].c);
 const hj = k => clamp(D.her[k] | 0, 0, HERR.m);
 const filo = k => 1 + hj(k) * HERR.d;
 /* solo lo que existe, por si el código de respaldo viene raro */
@@ -19,6 +21,9 @@ function limpiaTienda(b) {
     if (b.prov && b.prov[k] && Object.keys(prov).length < MAXPROV && (k !== 'arma' || ARMAS[b.prov.arma])) prov[k] = k === 'arma' ? b.prov.arma : 1;
   b.her = her;
   b.prov = prov;
+  const pago = {};
+  for (const k in prov) if (b.pago && b.pago[k] > 0) pago[k] = +b.pago[k];
+  b.pago = pago;
 }
 /* al arrancar la noche se gasta la provista */
 function usaProvista() {
@@ -34,6 +39,7 @@ function usaProvista() {
     G.lv--;
   }
   D.prov = {};
+  D.pago = {};
   guardaPartida();
 }
 function mangoGuardado() {
@@ -169,14 +175,16 @@ function pestProvista() {
           {
             cl: 'precio' + (ya ? ' devuelve' : ''),
             disabled: !ya && (lleno || D.mon < o.c),
-            'aria-label': ya ? `Devolver ${nomProv(k)} y recuperar ${o.c} monedas` : `Comprar ${o.n} por ${o.c} monedas`,
+            'aria-label': ya ? `Devolver ${nomProv(k)} y recuperar ${devuelve(k)} monedas` : `Comprar ${o.n} por ${o.c} monedas`,
             on() {
               if (ya) {
+                D.mon += devuelve(k);
                 delete D.prov[k];
-                D.mon += o.c;
+                delete D.pago[k];
               } else if (k === 'arma') return eligeArma();
               else {
                 D.prov[k] = 1;
+                D.pago[k] = o.c;
                 D.mon -= o.c;
               }
               guardar();
@@ -210,6 +218,7 @@ function eligeArma() {
               if (D.mon < PROV.arma.c || D.prov.arma) return;
               D.mon -= PROV.arma.c;
               D.prov.arma = k;
+              D.pago.arma = PROV.arma.c;
               guardar();
               tienda('prov');
             }
