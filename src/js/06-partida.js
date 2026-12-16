@@ -210,10 +210,17 @@ function elite() {
     xp: b.xp * 8
   });
 }
+/* Luisón está pensado como jefe final: donde sale segundo corre y pega menos */
+const MANSO = { v: 0.85, dm: 0.7 };
 function jefe(t, s) {
   const [x, y] = borde(),
     h = HPJ[s] * (1 + G.n * 0.35) * (G.gano ? dur() / 3 : 1),
     e = crea(t, x, y, { hp: h, slot: s });
+  if (t === 'luison' && s < 2 && !G.gano) {
+    e.manso = 1;
+    e.dm *= MANSO.dm;
+    e.sp *= MANSO.v;
+  }
   e.cd = 2;
   G.jefe = e;
   e.jf = 1;
@@ -425,14 +432,10 @@ function mata(e) {
   if (!G.demo) {
     const c = D.bes[e.t] || 0;
     D.bes[e.t] = c + 1;
-    if (!c && NOM[e.t])
-      texto(
-        e.x,
-        Math.max(e.y - e.r - 18, G.p.y - H / 2 / Z + 150 / Z),
-        '¡Nueva en el bestiario!',
-        '#ffc45e',
-        1
-      );
+    if (!c && NOM[e.t]) {
+      const o = texto(e.x, e.y - e.r - 18, '¡Nueva en el bestiario!', '#ffc45e', 1);
+      o.ver = 1; // se dibuja siempre dentro de la pantalla y debajo del marcador
+    }
   }
   if (G.ps.rosario) cura(G.ps.rosario * 0.08);
   if (e.t === 'ataud') for (let i = 0; i < 3; i++) crea('calavera', e.x + rnd(-22, 22), e.y + rnd(-22, 22));

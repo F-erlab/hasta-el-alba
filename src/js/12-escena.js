@@ -421,9 +421,16 @@ function dibuja(now) {
     cx.globalAlpha = Math.min(1, x.l * 3);
     const f = x.g ? FUENTE_G : FUENTE_C;
     if (f !== fuente) cx.font = fuente = f;
-    cx.strokeText(x.s, x.x, x.y);
+    let tx = x.x,
+      ty = x.y;
+    if (x.ver) {
+      const m = W / 2 / Z - cx.measureText(x.s).width / 2 - 10;
+      tx = clamp(tx, p.x - m, p.x + m);
+      ty = clamp(ty, p.y + (190 - H / 2) / Z, p.y + (H / 2 - 30) / Z);
+    }
+    cx.strokeText(x.s, tx, ty);
     cx.fillStyle = x.c;
-    cx.fillText(x.s, x.x, x.y);
+    cx.fillText(x.s, tx, ty);
   }
   cx.globalAlpha = 1;
   if (G.paz > 0 || G.man > 0) {

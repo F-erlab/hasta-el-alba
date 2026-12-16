@@ -763,6 +763,100 @@ textarea {
   width: 46px;
   height: 46px;
 }
+/* botón de salir, siempre a la vista al pie de la pantalla */
+.pie {
+  position: sticky;
+  bottom: calc(-20px - env(safe-area-inset-bottom));
+  z-index: 3;
+  margin: 0 -18px calc(-20px - env(safe-area-inset-bottom));
+  padding: 16px 18px calc(14px + env(safe-area-inset-bottom));
+  background: linear-gradient(#08101300, #081013 22%);
+}
+.pie .bt {
+  width: 100%;
+}
+.pie .bt:disabled {
+  opacity: 1;
+  background: var(--panel2);
+  color: var(--tenue);
+}
+.pers-ruta .cerrada > canvas,
+.lugar.cerrada canvas {
+  filter: grayscale(1) brightness(0.55);
+}
+.cerrada span {
+  color: var(--tenue);
+}
+.pers-ruta .ver,
+.lugar.ver {
+  border-color: var(--tenue);
+  border-style: dashed;
+}
+.pers-ruta small {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--farol);
+  font-size: 13px;
+}
+.pers-ruta small canvas {
+  width: 15px;
+  height: 15px;
+}
+.detalle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+}
+.detalle p {
+  flex: 1;
+  min-width: 0;
+  font-size: 14.5px;
+  line-height: 1.35;
+}
+.detalle b {
+  color: var(--hueso);
+}
+.detalle .precio {
+  min-width: 96px;
+}
+.lugares {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.lugar {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 5px 6px;
+  border-radius: 12px;
+  background: var(--panel);
+  border: 2px solid var(--linea);
+  font: 700 13px/1.15 var(--ti);
+}
+.lugar.sel {
+  border-color: var(--farol);
+  background: var(--panel2);
+}
+.lugar canvas {
+  width: 100%;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 7px;
+}
+.lugar i {
+  position: absolute;
+  top: 6px;
+  right: 9px;
+  color: var(--farol);
+  font-style: normal;
+  font-size: 15px;
+  text-shadow: 0 1px 3px #000;
+}
 .pasa {
   display: flex;
   align-items: center;
@@ -4572,10 +4666,17 @@ function elite() {
     xp: b.xp * 8
   });
 }
+/* Luisón está pensado como jefe final: donde sale segundo corre y pega menos */
+const MANSO = { v: 0.85, dm: 0.7 };
 function jefe(t, s) {
   const [x, y] = borde(),
     h = HPJ[s] * (1 + G.n * 0.35) * (G.gano ? dur() / 3 : 1),
     e = crea(t, x, y, { hp: h, slot: s });
+  if (t === 'luison' && s < 2 && !G.gano) {
+    e.manso = 1;
+    e.dm *= MANSO.dm;
+    e.sp *= MANSO.v;
+  }
   e.cd = 2;
   G.jefe = e;
   e.jf = 1;
@@ -4787,14 +4888,10 @@ function mata(e) {
   if (!G.demo) {
     const c = D.bes[e.t] || 0;
     D.bes[e.t] = c + 1;
-    if (!c && NOM[e.t])
-      texto(
-        e.x,
-        Math.max(e.y - e.r - 18, G.p.y - H / 2 / Z + 150 / Z),
-        '¡Nueva en el bestiario!',
-        '#ffc45e',
-        1
-      );
+    if (!c && NOM[e.t]) {
+      const o = texto(e.x, e.y - e.r - 18, '¡Nueva en el bestiario!', '#ffc45e', 1);
+      o.ver = 1; // se dibuja siempre dentro de la pantalla y debajo del marcador
+    }
   }
   if (G.ps.rosario) cura(G.ps.rosario * 0.08);
   if (e.t === 'ataud') for (let i = 0; i < 3; i++) crea('calavera', e.x + rnd(-22, 22), e.y + rnd(-22, 22));
@@ -5331,7 +5428,7 @@ function enemigos(dt) {
           vy += Math.sin(e.f * 7) * 26;
           break;
         case 'jabali':
-          m = embiste(e, dt, d, a, { v: 290, r: 200, av: 0.6, du: 0.65, cd: 3 });
+          m = embiste(e, dt, d, a, { v: 270, r: 200, av: 0.8, du: 0.65, cd: 3 });
           break;
         case 'lechuza':
           if (d < 150) {
@@ -5681,7 +5778,7 @@ function enemigos(dt) {
         case 'luison': {
           const f = e.hp < e.mx * 0.5;
           m = embiste(e, dt, d, a, {
-            v: f ? 480 : 420,
+            v: (f ? 480 : 420) * (e.manso ? MANSO.v : 1),
             r: 400,
             av: f ? 0.45 : 0.6,
             du: 0.55,
@@ -6812,33 +6909,44 @@ function jugar() {
 const barra = (t, x) =>
   h('div', { cl: 'tope' }, h('button', { cl: 'atras', on: menu }, '‹ Volver'), h('h2', {}, t), x || null);
 const cab = t => barra(t, h('span', { cl: 'mon', 'aria-label': D.mon + ' monedas' }, moneda(), String(D.mon)));
+let verP, verL; // personaje y lugar cerrados que se están mirando en Noche libre
 function prepara(keep) {
   if (!abierto(D.mapa)) D.mapa = 'monte';
-  const y0 = keep && $('.pant') ? $('.pant').scrollTop : 0;
+  if (keep !== 1) verP = verL = null;
+  const y0 = keep === 1 && $('.pant') ? $('.pant').scrollTop : 0,
+    kp = verP || D.p,
+    p = PERS[kp],
+    kl = verL || D.mapa,
+    ficha = (cl, sel, ver, cerrada, nom, on, ...hi) =>
+      h(
+        'button',
+        { cl: cl + (sel ? ' sel' : '') + (ver ? ' ver' : '') + (cerrada ? ' cerrada' : ''), 'aria-label': nom, 'aria-pressed': String(!!sel), on },
+        ...hi
+      );
   pant([
     cab('Noche libre'),
     h('h3', {}, 'Personaje'),
-    ...Object.keys(PERS).map(k => {
-      const p = PERS[k],
-        t = D.pers.includes(k);
-      return h(
-        t ? 'button' : 'div',
-        {
-          cl: 'carta' + (D.p === k ? ' sel' : ''),
-          ...(t
-            ? {
-                on() {
-                  D.p = k;
-                  guardar();
-                  prepara(1);
-                }
-              }
-            : {})
-        },
-        cara(k),
-        h('div', {}, h('h3', {}, `${p.n}, ${p.o.toLowerCase()}`), h('p', {}, p.d)),
-        !t &&
-          h(
+    h(
+      'div',
+      { cl: 'pers-ruta' },
+      Object.keys(PERS).map(k => {
+        const t = D.pers.includes(k);
+        return ficha('', D.p === k, verP === k, !t, PERS[k].n + (t ? '' : `, cuesta ${PERS[k].c} monedas`), () => {
+          verP = t ? null : k;
+          if (t) {
+            D.p = k;
+            guardar();
+          }
+          prepara(1);
+        }, cara(k), h('span', {}, PERS[k].n), t ? null : h('small', {}, moneda(), String(PERS[k].c)));
+      })
+    ),
+    h(
+      'div',
+      { cl: 'detalle' },
+      h('p', {}, h('b', {}, `${p.n}, ${p.o.toLowerCase()}. `), p.d),
+      verP
+        ? h(
             'button',
             {
               cl: 'precio',
@@ -6846,18 +6954,34 @@ function prepara(keep) {
               'aria-label': `Desbloquear a ${p.n} por ${p.c} monedas`,
               on() {
                 D.mon -= p.c;
-                D.pers.push(k);
-                D.p = k;
+                D.pers.push(kp);
+                D.p = kp;
+                verP = null;
                 guardar();
                 prepara(1);
               }
             },
-            p.c
+            'Comprar'
           )
-      );
-    }),
+        : null
+    ),
     h('h3', {}, 'Lugar'),
-    ...ORDEN.map(cartaMapa),
+    h(
+      'div',
+      { cl: 'lugares' },
+      ORDEN.map(id => {
+        const ok = abierto(id);
+        return ficha('lugar', D.mapa === id, verL === id, !ok, MAPAS[id].n + (ok ? '' : ', cerrado'), () => {
+          verL = ok ? null : id;
+          if (ok) {
+            D.mapa = id;
+            guardar();
+          }
+          prepara(1);
+        }, vistaMapa(id), h('span', {}, MAPAS[id].n), (D.prog[id] || 0) >= 3 ? h('i', { 'aria-label': 'Ya amaneció acá' }, '★') : null);
+      })
+    ),
+    h('div', { cl: 'detalle' }, h('p', {}, h('b', {}, MAPAS[kl].n + '. '), textoLugar(kl))),
     h('h3', {}, 'Dificultad'),
     h(
       'div',
@@ -6889,13 +7013,17 @@ function prepara(keep) {
           : 'Superá esta noche para abrir la siguiente.'
     ),
     filaProv(prepara),
-    bt(
-      (MAPAS[D.mapa] || MAPAS.monte).go,
-      () => {
-        rutaAct = null;
-        empezar();
-      },
-      'pr'
+    h(
+      'div',
+      { cl: 'pie' },
+      bt(
+        (MAPAS[D.mapa] || MAPAS.monte).go,
+        () => {
+          rutaAct = null;
+          empezar();
+        },
+        'pr'
+      )
     )
   ]);
   if (y0) $('.pant').scrollTop = y0;
@@ -7020,45 +7148,14 @@ function vistaMapa(id) {
   g.fillRect(0, 0, 135, 135);
   return c;
 }
-function cartaMapa(id) {
-  const m = MAPAS[id],
-    ok = abierto(id),
-    pv = MAPAS[ORDEN[ORDEN.indexOf(id) - 1]],
-    pr = D.prog[id] || 0;
-  return h(
-    ok ? 'button' : 'div',
-    {
-      cl: 'carta' + (D.mapa === id && ok ? ' sel' : ''),
-      ...(ok
-        ? {
-            on() {
-              D.mapa = id;
-              guardar();
-              prepara(1);
-            }
-          }
-        : { style: 'opacity:.55' })
-    },
-    vistaMapa(id),
-    h(
-      'div',
-      {},
-      h('h3', {}, m.n),
-      h(
-        'p',
-        {},
-        ok
-          ? m.d
-          : `Vencé a ${NOM[pv.jefes[1][1]]} en ${pv.n} para abrirlo` +
-              ((dr => (dr.length ? `, o amanecé en ${dr.join(' o ')} en la Ruta del alba.` : '.'))(
-                Object.keys(DEPTOS)
-                  .filter(k => DEPTOS[k].m === id)
-                  .map(k => DEPTOS[k].n)
-              ))
-      ),
-      ok && pr >= 3 ? h('small', {}, 'Ya amaneció acá') : null
-    )
-  );
+/* descripción del lugar o, si está cerrado, cómo se abre */
+function textoLugar(id) {
+  if (abierto(id)) return MAPAS[id].d;
+  const pv = MAPAS[ORDEN[ORDEN.indexOf(id) - 1]],
+    dr = Object.keys(DEPTOS)
+      .filter(k => DEPTOS[k].m === id)
+      .map(k => DEPTOS[k].n);
+  return `Vencé a ${NOM[pv.jefes[1][1]]} en ${pv.n} para abrirlo` + (dr.length ? `, o amanecé en ${dr.join(' o ')} en la Ruta del alba.` : '.');
 }
 function retrato(id, os) {
   const c = document.createElement('canvas');
@@ -7993,7 +8090,7 @@ function ruta(keep) {
     duenos = Object.keys(PERS).filter(k => D.pers.includes(k));
   pant([
     cab('Ruta del alba'),
-    h('p', {}, `★ ${tot} de ${NDEP * 3} · Ganá en un departamento para abrir sus vecinos. Tocá un punto para elegirlo.`),
+    h('p', {}, `★ ${tot} de ${NDEP * 3} · Ganá en un departamento para abrir sus vecinos. Tocá uno para elegirlo.`),
     c,
     h(
       'div',
@@ -8043,7 +8140,7 @@ function ruta(keep) {
       ? h('p', { cl: 'nota' }, `Para la tercera estrella necesitás a ${PERS[d.p].n}: se compra en Noche libre.`)
       : null,
     filaProv(ruta),
-    h('button', { cl: 'bt pr', disabled: !ok, on: () => irRuta(id) }, ok ? 'Salir a ' + d.n : 'Todavía cerrado')
+    h('div', { cl: 'pie' }, h('button', { cl: 'bt pr', disabled: !ok, on: () => irRuta(id) }, ok ? 'Salir a ' + d.n : 'Todavía cerrado'))
   ]);
   if (y0) $('.pant').scrollTop = y0;
 }
@@ -9005,9 +9102,16 @@ function dibuja(now) {
     cx.globalAlpha = Math.min(1, x.l * 3);
     const f = x.g ? FUENTE_G : FUENTE_C;
     if (f !== fuente) cx.font = fuente = f;
-    cx.strokeText(x.s, x.x, x.y);
+    let tx = x.x,
+      ty = x.y;
+    if (x.ver) {
+      const m = W / 2 / Z - cx.measureText(x.s).width / 2 - 10;
+      tx = clamp(tx, p.x - m, p.x + m);
+      ty = clamp(ty, p.y + (190 - H / 2) / Z, p.y + (H / 2 - 30) / Z);
+    }
+    cx.strokeText(x.s, tx, ty);
     cx.fillStyle = x.c;
-    cx.fillText(x.s, x.x, x.y);
+    cx.fillText(x.s, tx, ty);
   }
   cx.globalAlpha = 1;
   if (G.paz > 0 || G.man > 0) {

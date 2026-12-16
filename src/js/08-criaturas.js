@@ -91,7 +91,7 @@ function enemigos(dt) {
           vy += Math.sin(e.f * 7) * 26;
           break;
         case 'jabali':
-          m = embiste(e, dt, d, a, { v: 290, r: 200, av: 0.6, du: 0.65, cd: 3 });
+          m = embiste(e, dt, d, a, { v: 270, r: 200, av: 0.8, du: 0.65, cd: 3 });
           break;
         case 'lechuza':
           if (d < 150) {
@@ -441,7 +441,7 @@ function enemigos(dt) {
         case 'luison': {
           const f = e.hp < e.mx * 0.5;
           m = embiste(e, dt, d, a, {
-            v: f ? 480 : 420,
+            v: (f ? 480 : 420) * (e.manso ? MANSO.v : 1),
             r: 400,
             av: f ? 0.45 : 0.6,
             du: 0.55,

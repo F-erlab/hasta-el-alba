@@ -300,7 +300,7 @@ function ruta(keep) {
     duenos = Object.keys(PERS).filter(k => D.pers.includes(k));
   pant([
     cab('Ruta del alba'),
-    h('p', {}, `★ ${tot} de ${NDEP * 3} · Ganá en un departamento para abrir sus vecinos. Tocá un punto para elegirlo.`),
+    h('p', {}, `★ ${tot} de ${NDEP * 3} · Ganá en un departamento para abrir sus vecinos. Tocá uno para elegirlo.`),
     c,
     h(
       'div',
@@ -350,7 +350,7 @@ function ruta(keep) {
       ? h('p', { cl: 'nota' }, `Para la tercera estrella necesitás a ${PERS[d.p].n}: se compra en Noche libre.`)
       : null,
     filaProv(ruta),
-    h('button', { cl: 'bt pr', disabled: !ok, on: () => irRuta(id) }, ok ? 'Salir a ' + d.n : 'Todavía cerrado')
+    h('div', { cl: 'pie' }, h('button', { cl: 'bt pr', disabled: !ok, on: () => irRuta(id) }, ok ? 'Salir a ' + d.n : 'Todavía cerrado'))
   ]);
   if (y0) $('.pant').scrollTop = y0;
 }

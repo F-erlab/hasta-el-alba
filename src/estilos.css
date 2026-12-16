@@ -750,6 +750,100 @@ textarea {
   width: 46px;
   height: 46px;
 }
+/* botón de salir, siempre a la vista al pie de la pantalla */
+.pie {
+  position: sticky;
+  bottom: calc(-20px - env(safe-area-inset-bottom));
+  z-index: 3;
+  margin: 0 -18px calc(-20px - env(safe-area-inset-bottom));
+  padding: 16px 18px calc(14px + env(safe-area-inset-bottom));
+  background: linear-gradient(#08101300, #081013 22%);
+}
+.pie .bt {
+  width: 100%;
+}
+.pie .bt:disabled {
+  opacity: 1;
+  background: var(--panel2);
+  color: var(--tenue);
+}
+.pers-ruta .cerrada > canvas,
+.lugar.cerrada canvas {
+  filter: grayscale(1) brightness(0.55);
+}
+.cerrada span {
+  color: var(--tenue);
+}
+.pers-ruta .ver,
+.lugar.ver {
+  border-color: var(--tenue);
+  border-style: dashed;
+}
+.pers-ruta small {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--farol);
+  font-size: 13px;
+}
+.pers-ruta small canvas {
+  width: 15px;
+  height: 15px;
+}
+.detalle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+}
+.detalle p {
+  flex: 1;
+  min-width: 0;
+  font-size: 14.5px;
+  line-height: 1.35;
+}
+.detalle b {
+  color: var(--hueso);
+}
+.detalle .precio {
+  min-width: 96px;
+}
+.lugares {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.lugar {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 5px 6px;
+  border-radius: 12px;
+  background: var(--panel);
+  border: 2px solid var(--linea);
+  font: 700 13px/1.15 var(--ti);
+}
+.lugar.sel {
+  border-color: var(--farol);
+  background: var(--panel2);
+}
+.lugar canvas {
+  width: 100%;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 7px;
+}
+.lugar i {
+  position: absolute;
+  top: 6px;
+  right: 9px;
+  color: var(--farol);
+  font-style: normal;
+  font-size: 15px;
+  text-shadow: 0 1px 3px #000;
+}
 .pasa {
   display: flex;
   align-items: center;

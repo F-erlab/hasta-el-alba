@@ -311,33 +311,44 @@ function jugar() {
 const barra = (t, x) =>
   h('div', { cl: 'tope' }, h('button', { cl: 'atras', on: menu }, '‹ Volver'), h('h2', {}, t), x || null);
 const cab = t => barra(t, h('span', { cl: 'mon', 'aria-label': D.mon + ' monedas' }, moneda(), String(D.mon)));
+let verP, verL; // personaje y lugar cerrados que se están mirando en Noche libre
 function prepara(keep) {
   if (!abierto(D.mapa)) D.mapa = 'monte';
-  const y0 = keep && $('.pant') ? $('.pant').scrollTop : 0;
+  if (keep !== 1) verP = verL = null;
+  const y0 = keep === 1 && $('.pant') ? $('.pant').scrollTop : 0,
+    kp = verP || D.p,
+    p = PERS[kp],
+    kl = verL || D.mapa,
+    ficha = (cl, sel, ver, cerrada, nom, on, ...hi) =>
+      h(
+        'button',
+        { cl: cl + (sel ? ' sel' : '') + (ver ? ' ver' : '') + (cerrada ? ' cerrada' : ''), 'aria-label': nom, 'aria-pressed': String(!!sel), on },
+        ...hi
+      );
   pant([
     cab('Noche libre'),
     h('h3', {}, 'Personaje'),
-    ...Object.keys(PERS).map(k => {
-      const p = PERS[k],
-        t = D.pers.includes(k);
-      return h(
-        t ? 'button' : 'div',
-        {
-          cl: 'carta' + (D.p === k ? ' sel' : ''),
-          ...(t
-            ? {
-                on() {
-                  D.p = k;
-                  guardar();
-                  prepara(1);
-                }
-              }
-            : {})
-        },
-        cara(k),
-        h('div', {}, h('h3', {}, `${p.n}, ${p.o.toLowerCase()}`), h('p', {}, p.d)),
-        !t &&
-          h(
+    h(
+      'div',
+      { cl: 'pers-ruta' },
+      Object.keys(PERS).map(k => {
+        const t = D.pers.includes(k);
+        return ficha('', D.p === k, verP === k, !t, PERS[k].n + (t ? '' : `, cuesta ${PERS[k].c} monedas`), () => {
+          verP = t ? null : k;
+          if (t) {
+            D.p = k;
+            guardar();
+          }
+          prepara(1);
+        }, cara(k), h('span', {}, PERS[k].n), t ? null : h('small', {}, moneda(), String(PERS[k].c)));
+      })
+    ),
+    h(
+      'div',
+      { cl: 'detalle' },
+      h('p', {}, h('b', {}, `${p.n}, ${p.o.toLowerCase()}. `), p.d),
+      verP
+        ? h(
             'button',
             {
               cl: 'precio',
@@ -345,18 +356,34 @@ function prepara(keep) {
               'aria-label': `Desbloquear a ${p.n} por ${p.c} monedas`,
               on() {
                 D.mon -= p.c;
-                D.pers.push(k);
-                D.p = k;
+                D.pers.push(kp);
+                D.p = kp;
+                verP = null;
                 guardar();
                 prepara(1);
               }
             },
-            p.c
+            'Comprar'
           )
-      );
-    }),
+        : null
+    ),
     h('h3', {}, 'Lugar'),
-    ...ORDEN.map(cartaMapa),
+    h(
+      'div',
+      { cl: 'lugares' },
+      ORDEN.map(id => {
+        const ok = abierto(id);
+        return ficha('lugar', D.mapa === id, verL === id, !ok, MAPAS[id].n + (ok ? '' : ', cerrado'), () => {
+          verL = ok ? null : id;
+          if (ok) {
+            D.mapa = id;
+            guardar();
+          }
+          prepara(1);
+        }, vistaMapa(id), h('span', {}, MAPAS[id].n), (D.prog[id] || 0) >= 3 ? h('i', { 'aria-label': 'Ya amaneció acá' }, '★') : null);
+      })
+    ),
+    h('div', { cl: 'detalle' }, h('p', {}, h('b', {}, MAPAS[kl].n + '. '), textoLugar(kl))),
     h('h3', {}, 'Dificultad'),
     h(
       'div',
@@ -388,13 +415,17 @@ function prepara(keep) {
           : 'Superá esta noche para abrir la siguiente.'
     ),
     filaProv(prepara),
-    bt(
-      (MAPAS[D.mapa] || MAPAS.monte).go,
-      () => {
-        rutaAct = null;
-        empezar();
-      },
-      'pr'
+    h(
+      'div',
+      { cl: 'pie' },
+      bt(
+        (MAPAS[D.mapa] || MAPAS.monte).go,
+        () => {
+          rutaAct = null;
+          empezar();
+        },
+        'pr'
+      )
     )
   ]);
   if (y0) $('.pant').scrollTop = y0;
@@ -519,45 +550,14 @@ function vistaMapa(id) {
   g.fillRect(0, 0, 135, 135);
   return c;
 }
-function cartaMapa(id) {
-  const m = MAPAS[id],
-    ok = abierto(id),
-    pv = MAPAS[ORDEN[ORDEN.indexOf(id) - 1]],
-    pr = D.prog[id] || 0;
-  return h(
-    ok ? 'button' : 'div',
-    {
-      cl: 'carta' + (D.mapa === id && ok ? ' sel' : ''),
-      ...(ok
-        ? {
-            on() {
-              D.mapa = id;
-              guardar();
-              prepara(1);
-            }
-          }
-        : { style: 'opacity:.55' })
-    },
-    vistaMapa(id),
-    h(
-      'div',
-      {},
-      h('h3', {}, m.n),
-      h(
-        'p',
-        {},
-        ok
-          ? m.d
-          : `Vencé a ${NOM[pv.jefes[1][1]]} en ${pv.n} para abrirlo` +
-              ((dr => (dr.length ? `, o amanecé en ${dr.join(' o ')} en la Ruta del alba.` : '.'))(
-                Object.keys(DEPTOS)
-                  .filter(k => DEPTOS[k].m === id)
-                  .map(k => DEPTOS[k].n)
-              ))
-      ),
-      ok && pr >= 3 ? h('small', {}, 'Ya amaneció acá') : null
-    )
-  );
+/* descripción del lugar o, si está cerrado, cómo se abre */
+function textoLugar(id) {
+  if (abierto(id)) return MAPAS[id].d;
+  const pv = MAPAS[ORDEN[ORDEN.indexOf(id) - 1]],
+    dr = Object.keys(DEPTOS)
+      .filter(k => DEPTOS[k].m === id)
+      .map(k => DEPTOS[k].n);
+  return `Vencé a ${NOM[pv.jefes[1][1]]} en ${pv.n} para abrirlo` + (dr.length ? `, o amanecé en ${dr.join(' o ')} en la Ruta del alba.` : '.');
 }
 function retrato(id, os) {
   const c = document.createElement('canvas');
