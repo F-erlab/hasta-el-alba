@@ -13,6 +13,10 @@ El código fuente está en `src/`. El archivo `index.html` se genera a partir de
 | `src/plantilla.html` | Estructura de la página |
 | `src/estilos.css` | Estilos de los menús y del marcador |
 | `src/js/01-utilidades.js` … `14-ciclo.js` | El juego, por secciones (el número indica el orden en que se unen) |
+| `src/js/10b-encuentros.js` | Almacén, tragamonedas y Pombero: productos, precios, premios y horarios |
+| `src/js/11b-ruta.js` | Ruta del alba: departamentos, retos y estrellas |
+| `src/js/11c-top.js` | Top de jugadores en línea |
+| `supabase/top.sql` | Tabla y funciones del Top en Supabase |
 | `sw.js` | Guarda el juego en el teléfono para usarlo sin conexión |
 | `manifest.webmanifest` | Nombre, íconos y capturas para instalar la app |
 

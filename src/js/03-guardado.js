@@ -103,6 +103,11 @@ const CAMPOS = [
   'paz',
   'man',
   'gas',
+  'gst',
+  'ros',
+  'xv',
+  'bu',
+  'ult',
   'cofre'
 ];
 function guardaPartida() {

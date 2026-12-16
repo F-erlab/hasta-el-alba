@@ -4,13 +4,25 @@ const VISITAS = [105, 325], // segundos en que abre el almacén; sin fin, cada 1
   T_POMBERO = 215,
   T_PAZ = 20, // segundos que las criaturas se alejan si le diste tabaco
   T_MANADA = 10; // segundos que dura la manada si no le diste
+const T_REF = 60,
+  X_CHIPA = 25,
+  SURTIDO = 4; // cuántas cosas trae cada visita
 const COSAS = {
   tabaco: { n: 'Tabaco', d: 'Para cuando el Pombero te pida.', c: 25 },
   mango: { n: 'Mango', d: 'Recuperás # de vida ahora.', c: 30 },
   iman: { n: 'Imán', d: 'Trae todas las semillas del suelo.', c: 20 },
   petardo: { n: 'Petardo', d: 'Explota y golpea a las que te rodean.', c: 40 },
   cartas: { n: 'Cambio de cartas', d: 'Una vuelta más para elegir otras.', c: 35 },
-  cofre: { n: 'Cofre', d: 'Mejora al azar algo que llevás.', c: 120 }
+  cofre: { n: 'Cofre', d: 'Mejora al azar algo que llevás.', c: 120 },
+  semillas: { n: 'Bolsa de semillas', d: 'Subís un nivel al salir.', c: 90 },
+  chipa: { n: 'Chipa caliente', d: `+${X_CHIPA} de vida máxima toda la noche.`, c: 60 },
+  kai: { n: "Ka'i ladrillo", d: `Todo al máximo por ${KAI} segundos.`, c: 70 },
+  rosario: { n: 'Rosario bendito', d: 'Te levanta una vez si caés.', c: 200 },
+  // refuerzos: duran T_REF segundos de juego y se ven debajo de los objetos
+  terere: { n: 'Termo de tereré', d: `Atacás más rápido por ${T_REF} segundos.`, c: 50, ref: 1 },
+  cana: { n: 'Trago de guaripola', d: `+25 % de daño por ${T_REF} segundos.`, c: 50, ref: 1 },
+  alpar: { n: 'Alpargatas nuevas', d: `+15 % de velocidad por ${T_REF} segundos.`, c: 35, ref: 1 },
+  poncho: { n: 'Poncho grueso', d: `Los golpes quitan 4 menos, ${T_REF} segundos.`, c: 45, ref: 1 }
 };
 /* de cada 100 tiros; lo que falta para 100 no da nada */
 const TIROS = 5,
@@ -36,6 +48,7 @@ function paga(c) {
   if (plata() < c) return false;
   const n = Math.min(c, deNoche());
   G.gas += n;
+  G.gst += c;
   D.mon -= c - n;
   guardaPartida();
   return true;
@@ -61,6 +74,12 @@ function encuentros(dt) {
       crea(R() < 0.7 ? G.m.banda : G.m.cerco, ...borde());
     }
   }
+  for (const k in G.bu)
+    if ((G.bu[k] -= dt) <= 0) {
+      delete G.bu[k];
+      calc();
+      aviso('Se terminó: ' + COSAS[k].n);
+    }
   const v = G.vis;
   if (v) {
     v.f += dt;
@@ -200,9 +219,17 @@ function abreAlmacen() {
   entraVis();
   pasaVisita();
   son('toma');
-  const libres = Object.keys(COSAS).filter(k => k !== 'tabaco' && (k !== 'cofre' || hayMejora())),
+  // no ofrece lo de la visita anterior ni lo que ahora no serviría
+  const sirve = k =>
+      k !== 'tabaco' &&
+      !G.ult.includes(k) &&
+      !(G.bu[k] > 0) &&
+      (k !== 'cofre' || hayMejora()) &&
+      (k !== 'rosario' || !G.rev),
+    libres = Object.keys(COSAS).filter(sirve),
     surtido = vienePombero() && !G.tab ? ['tabaco'] : [];
-  while (surtido.length < 3) surtido.push(libres.splice((R() * libres.length) | 0, 1)[0]);
+  while (surtido.length < SURTIDO && libres.length) surtido.push(libres.splice((R() * libres.length) | 0, 1)[0]);
+  G.ult = surtido;
   pintaAlmacen({ surtido, vendido: {}, tiros: TIROS, listo: performance.now() + 450 });
 }
 const bolsa = () => h('span', { cl: 'mon', 'aria-label': plata() + ' monedas' }, moneda(), String(plata()));
@@ -211,6 +238,19 @@ function llevate(k) {
   else if (k === 'tabaco') G.tab++;
   else if (k === 'cartas') G.cam++;
   else if (k === 'cofre') G.cofre = 1; // se abre al salir
+  else if (k === 'semillas') G.xp += falta(); // sube al salir
+  else if (k === 'rosario') G.rev = G.ros = 1;
+  else if (k === 'chipa') {
+    G.xv += X_CHIPA;
+    calc();
+  } else if (k === 'kai') {
+    G.kai = KAI;
+    calc();
+    pintaItems();
+  } else if (COSAS[k].ref) {
+    G.bu[k] = T_REF;
+    calc();
+  }
   else toma({ t: k });
 }
 function pintaAlmacen(e) {
@@ -246,8 +286,12 @@ function pintaAlmacen(e) {
         )
       );
     }),
-    bt('Jugar al tragamonedas', () => performance.now() > e.listo && tragamonedas(e)),
-    bt('Seguir camino', () => performance.now() > e.listo && saleVis(), 'pr')
+    h(
+      'div',
+      { cl: 'salida' },
+      bt('Jugar al tragamonedas', () => performance.now() > e.listo && tragamonedas(e)),
+      bt('Seguir camino', () => performance.now() > e.listo && saleVis(), 'pr')
+    )
   ], { cl: 'velo oscuro' });
   $('.pant').scrollTop = y0;
 }
@@ -333,4 +377,27 @@ function tragamonedas(e) {
     h('p', { cl: 'nota' }, `Chance de cada premio por tiro. ${100 - PREMIOS.reduce((s, o) => s + o.p, 0)} % no da nada.`)
   ], { cl: 'velo oscuro' });
   pinta();
+}
+/* en la pausa: lo que llevás encima y no se ve en el marcador */
+function llevas() {
+  const l = [];
+  if (G.tab) l.push(['tabaco', 'Tabaco']);
+  if (G.rev) l.push(['rosario', G.ros ? 'Rosario bendito' : 'Promesa']);
+  if (G.xv) l.push(['chipa', `+${G.xv} de vida`]);
+  if (G.cam) l.push(['cartas', G.cam === 1 ? '1 cambio de cartas' : G.cam + ' cambios de cartas']);
+  for (const k in G.bu) l.push([k, `${COSAS[k].n}: ${Math.ceil(G.bu[k])} s`]);
+  return l.length ? h('div', { cl: 'llevas' }, h('h3', {}, 'Llevás'), l.map(([i, t]) => h('span', {}, dibujo(i, 60), t))) : null;
+}
+/* refuerzos activos, con los segundos que les quedan */
+function pintaActivos() {
+  $('#activos').replaceChildren(
+    ...Object.keys(G.bu).map(k =>
+      h(
+        'span',
+        { cl: 'it', 'aria-label': `${COSAS[k].n}, quedan ${Math.ceil(G.bu[k])} segundos` },
+        icono(k),
+        h('b', { cl: 'max' }, String(Math.ceil(G.bu[k])))
+      )
+    )
+  );
 }

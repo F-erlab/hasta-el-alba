@@ -454,13 +454,13 @@ function mejoras() {
 /* Guía: un renglón por tema; al tocarlo se despliega su explicación y se cierra el anterior */
 const TEMAS = [
   ['Moverte', 'alpar', 'Arrastrá un dedo por la pantalla. En computadora, flechas o WASD. Las armas atacan solas.'],
-  ['Subir de nivel', 'cartas', 'Juntá las semillas que sueltan las criaturas. En cada nivel elegís una de tres cartas.'],
+  ['Subir de nivel', 'cartas', 'Juntá las semillas que sueltan las criaturas. En cada nivel elegís una de tres cartas. Con Cambiar cartas ves otras tres.'],
   ['Armas y objetos', 'machete', 'Llevás hasta 4 de cada uno. Un arma en nivel 5 evoluciona si tenés su objeto. Todas están en Habilidades.'],
   ['Cántaros y cofres', 'cofre', 'Rompé los cántaros: dan mango, imán, petardo, monedas o tabaco. Las criaturas que brillan en rojo sueltan cofres.'],
-  ['El almacén', 'tienda', 'Dos veces por noche abre un almacén cerca: seguí la flecha verde y tocalo para entrar. Cada visita trae tres cosas distintas: tabaco, mango, imán, petardo, cambio de cartas o un cofre. Pagás con lo que juntaste en la noche y con lo que tenías guardado. En las noches difíciles sale más caro.'],
+  ['El almacén', 'tienda', 'Dos veces por noche abre un almacén cerca: seguí la flecha verde y tocalo para entrar. Cada visita trae cuatro cosas distintas y casi nunca repite. Algunas sirven al momento y otras duran un rato: esas se ven arriba a la izquierda con los segundos que les quedan. Pagás con lo que juntaste en la noche y con lo que tenías guardado. En las noches difíciles sale más caro.'],
   ['Tragamonedas', 'tragamonedas', `Está dentro del almacén. Con tres dibujos iguales ganás un mango, un petardo, un imán o monedas. Tenés ${TIROS} tiros por visita, y ahí mismo ves la chance de cada premio.`],
   ['El Pombero', 'tabaco', 'Una vez por noche puede venir a pedirte tabaco. Lo comprás en el almacén o sale de los cántaros. Si le das, las criaturas se alejan de vos por 20 segundos. Si no, te manda una manada por 10 segundos. Donde él es el último jefe, no viene a pedir.'],
-  ["Ka'i ladrillo", 'kai', 'Muy de vez en cuando una criatura suelta un ka\'i ladrillo: por 3 segundos todas tus armas y objetos quedan al máximo.'],
+  ["Ka'i ladrillo", 'kai', 'Muy de vez en cuando una criatura suelta un ka\'i ladrillo: por 3 segundos todas tus armas y objetos quedan al máximo. A veces también lo vende el almacén.'],
   ['Lugares', 'farol', 'Cada lugar tiene sus criaturas y tres jefes. Vencé al segundo jefe para abrir el siguiente.'],
   ['Ruta del alba', 'ruta', 'Una noche por departamento de Paraguay. Arrancás en Central y cada vez que amanece se abren los vecinos. Cada departamento da hasta tres estrellas: llegar al amanecer, no revivir y cumplir su reto. Asunción pide 30 estrellas.'],
   ['Zonas rojas', 'petardo', 'Si el suelo se marca en rojo, salí de ahí: en un instante cae un ataque fuerte. Una línea roja avisa que algo va a embestir.'],
@@ -800,7 +800,7 @@ function ajustes() {
       }
     }),
     h('h3', {}, 'Restablecer progreso'),
-    h('p', { cl: 'nota' }, 'Borra monedas, mejoras, personajes, lugares abiertos, Bestiario y la partida en curso.'),
+    h('p', { cl: 'nota' }, 'Borra monedas, mejoras, personajes, lugares abiertos, estrellas de la ruta, Bestiario y la partida en curso.'),
     bt('Restablecer progreso', borrar1, 'peligro')
   ]);
 }
@@ -811,7 +811,7 @@ function borrar1() {
     h(
       'p',
       {},
-      `Perdés ${D.mon} monedas, todas las mejoras, los personajes y lugares abiertos, el Bestiario y la partida en curso. No se puede deshacer.`
+      `Perdés ${D.mon} monedas, todas las mejoras, los personajes y lugares abiertos, las estrellas de la ruta, el Bestiario y la partida en curso. No se puede deshacer.`
     ),
     h('p', { cl: 'nota' }, 'Si querés guardarlo, copiá antes tu código de respaldo en Ajustes.'),
     bt('No, volver a Ajustes', ajustes, 'pr'),
@@ -1013,6 +1013,7 @@ function pausa() {
     h('h2', {}, 'En pausa'),
     bt('Seguir', sigue, 'pr'),
     ...Object.keys(G.w).map(k => cartaO2(k)),
+    llevas(),
     bt('Guardar y salir al menú', () => {
       guardaPartida();
       menu();
@@ -1063,7 +1064,8 @@ const tabla = () =>
       ['Tiempo', fmt(G.t)],
       ['Criaturas vencidas', G.kills],
       ['Nivel', G.lv],
-      ['Monedas ganadas', Math.round(G.mon)]
+      ['Monedas ganadas', Math.round(G.mon)],
+      ...(G.gst ? [['Gastado en el almacén', G.gst]] : [])
     ].map(([a, b]) => h('tr', {}, h('td', {}, a), h('td', {}, b)))
   );
 const abrio = () => (G.abrio ? h('p', { cl: 'mon' }, 'Se abrió un lugar nuevo: ' + G.abrio) : null);
@@ -1074,7 +1076,7 @@ const avG = () =>
 function confirma() {
   pant([
     h('h2', {}, '¿Abandonar la noche?'),
-    h('p', {}, 'Se termina esta partida. Te quedás con las monedas que juntaste.'),
+    h('p', {}, 'Se termina esta partida. Te quedás con las monedas que juntaste y no gastaste.'),
     bt('No, seguir jugando', sigue, 'pr'),
     bt('Sí, abandonar', perder)
   ]);
@@ -1194,6 +1196,7 @@ function hud() {
     Math.round((G.xp / falta()) * 200),
     v => ($('#xp i').style.transform = `scaleX(${Math.min(1, v / 200)})`)
   );
+  set('b', Object.keys(G.bu).map(k => k + Math.ceil(G.bu[k])).join(), pintaActivos);
   set('l', G.lv, v => ($('#nivel').textContent = 'Nivel ' + v));
   set('r', G.gano ? fmt(G.t) : G.t < FIN ? fmt(Math.ceil(FIN - G.t)) : '¡Aguantá!', v => {
     $('#reloj').textContent = v;

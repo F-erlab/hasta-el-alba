@@ -54,7 +54,12 @@ function nueva(demo) {
     paz: 0,
     man: 0,
     gas: 0,
+    gst: 0, // total gastado en el almacén esta noche
+    ros: 0, // 1 si lo que te levanta es un rosario comprado
     vis: null,
+    xv: 0, // vida máxima de más por la chipa del almacén
+    bu: {}, // refuerzos activos: segundos que quedan
+    ult: [], // lo que ofreció la última visita
     S: {}
   };
   // Ruta del alba: el departamento fija el escenario, la dificultad y las variantes.
@@ -80,13 +85,13 @@ function calc() {
     p = D.p,
     o = G.S.vida || 0;
   G.S = {
-    vida: 100 + (p === 'blas' ? 40 : 0) + mj('vida') * 10 + l('chipa') * 18,
+    vida: 100 + (p === 'blas' ? 40 : 0) + mj('vida') * 10 + l('chipa') * 18 + G.xv,
     reg: l('chipa') * 0.3 + (p === 'tomasa' ? 0.5 : 0),
-    vel: 128 * (1 + l('alpar') * 0.07 + mj('vel') * 0.03 + (p === 'ramon' ? 0.12 : p === 'blas' ? -0.08 : 0)),
-    dano: 1 + l('cana') * 0.09 + mj('fuer') * 0.05,
-    cad: 1 - l('terere') * 0.07,
+    vel: 128 * (1 + l('alpar') * 0.07 + mj('vel') * 0.03 + (p === 'ramon' ? 0.12 : p === 'blas' ? -0.08 : 0) + (G.bu.alpar ? 0.15 : 0)),
+    dano: 1 + l('cana') * 0.09 + mj('fuer') * 0.05 + (G.bu.cana ? 0.25 : 0),
+    cad: 1 - l('terere') * 0.07 - (G.bu.terere ? 0.2 : 0),
     area: 1 + l('ojo') * 0.08,
-    arm: l('poncho'),
+    arm: l('poncho') + (G.bu.poncho ? 4 : 0),
     im: 58 * (1 + l('iman') * 0.3),
     cri: 0.05 + l('trebol') * 0.06,
     exp: 1 + mj('exp') * 0.05 + (p === 'tomasa' ? 0.15 : 0),
@@ -497,7 +502,8 @@ function dana(d) {
       G.rev--;
       p.hp = G.S.vida * 0.6;
       p.inv = 3;
-      aviso('Tu promesa te levanta');
+      aviso(G.ros ? 'Tu rosario te levanta' : 'Tu promesa te levanta');
+      G.ros = 0;
       son('evo');
       explota(200, 200);
     } else {

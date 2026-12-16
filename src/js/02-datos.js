@@ -649,5 +649,5 @@ const LORE = {
   mboitui:
     'Tercer hijo de Tau y Kerana. Serpiente enorme con cabeza de loro que cuida los esteros y lo que vive en ellos. Su grito se oye de lejos.',
   pombero:
-    'No es hijo de Tau y Kerana, pero es igual de famoso. Señor de la noche: imita el canto de los pájaros y puede volverse invisible. Hay quien le deja tabaco para tenerlo contento.'
+    'No es hijo de Tau y Kerana, pero es igual de famoso. Señor de la noche: imita el canto de los pájaros y puede volverse invisible. Hay quien le deja tabaco para tenerlo contento, y alguna noche te lo va a pedir.'
 };

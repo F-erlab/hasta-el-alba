@@ -54,6 +54,13 @@
    "type": "image/jpeg",
    "form_factor": "narrow",
    "label": "El bestiario"
+  },
+  {
+   "src": "captura-4.jpg",
+   "sizes": "1170x2532",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "El almacén"
   }
  ]
 }
