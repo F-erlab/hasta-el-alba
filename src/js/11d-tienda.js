@@ -26,33 +26,38 @@ function limpiaTienda(b) {
   for (const k in prov) if (b.pago && b.pago[k] > 0) pago[k] = +b.pago[k];
   b.pago = pago;
 }
-/* Versión 43: cada nivel da menos y cuesta menos. Lo ya comprado se cambia por los niveles
-   que esas mismas monedas compran con las reglas nuevas, y el resto se devuelve. */
-const REGLA1 = { vida: [10, 5, 80], fuer: [5, 5, 100], vel: [3, 3, 120], exp: [5, 5, 100], mon: [12, 5, 90] }; // suma, niveles y precio de antes
-const gastado = (c, l) => (c * l * (l + 1)) / 2;
+const precioMej = (k, n) => Math.round((MEJ[k].c * n ** (MEJ[k].e || 1)) / 5) * 5;
+/* Cuando cambian las reglas, lo ya comprado se cambia por los niveles que esas mismas monedas
+   compran con las reglas nuevas, y el resto se devuelve. REGLAS guarda las de antes:
+   1 hasta la versión 42 y 2 en la 43. [lo que suma cada nivel, niveles, precio del primero] */
+const REGLAS = {
+  1: { vida: [10, 5, 80], fuer: [5, 5, 100], vel: [3, 3, 120], exp: [5, 5, 100], mon: [12, 5, 90], her: [4, 10, 150] },
+  2: { vida: [5, 10, 40], fuer: [2, 10, 50], vel: [1, 6, 60], exp: [2, 10, 50], mon: [5, 10, 45] }
+};
 function ajustaMejoras(d) {
-  if (d.vj >= 2) return;
-  d.vj = 2;
+  const r = REGLAS[d.vj];
+  d.vj = 3;
+  if (!r) return;
   d.mej = d.mej || {};
   d.her = d.her || {};
   const filas = [];
   let dev = 0;
-  const cambia = (o, k, n, u, [v0, m0, c0], v, m, c) => {
+  const cambia = (o, k, n, u, [v0, m0, c0], v, m, precio) => {
     const l0 = clamp(o[k] | 0, 0, m0);
     if (!l0) return;
-    const pago = gastado(c0, l0);
-    let l = 0;
-    while (l < m && gastado(c, l + 1) <= pago) l++;
+    let resto = (c0 * l0 * (l0 + 1)) / 2,
+      l = 0;
+    while (l < m && precio(l + 1) <= resto) resto -= precio(++l);
     o[k] = l;
-    dev += pago - gastado(c, l);
-    filas.push([n, `+${v0 * l0}${u}`, `+${v * l}${u}`]);
+    dev += resto;
+    if (v0 * l0 !== v * l) filas.push([n, `+${v0 * l0}${u}`, `+${v * l}${u}`]);
   };
-  for (const k in REGLA1) cambia(d.mej, k, MEJ[k].n, k === 'vida' ? '' : ' %', REGLA1[k], MEJ[k].v, MEJ[k].m, MEJ[k].c);
-  for (const k in ARMAS) cambia(d.her, k, ARMAS[k].n, ' %', [4, 10, 150], Math.round(HERR.d * 100), HERR.m, HERR.c);
+  for (const k in r) if (MEJ[k]) cambia(d.mej, k, MEJ[k].n, k === 'vida' ? '' : ' %', r[k], MEJ[k].v, MEJ[k].m, n => precioMej(k, n));
+  if (r.her) for (const k in ARMAS) cambia(d.her, k, ARMAS[k].n, ' %', r.her, Math.round(HERR.d * 100), HERR.m, n => HERR.c * n);
   d.mon += dev;
   if (filas.length) d.aj = { f: filas, d: dev };
 }
-if (D.vj < 2) {
+if (D.vj < 3) {
   ajustaMejoras(D);
   guardar();
 }
@@ -72,7 +77,7 @@ function avisaAjuste() {
         'div',
         { cl: 'hoja', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Ajustamos las mejoras' },
         h('h3', {}, 'Ajustamos las mejoras'),
-        h('p', {}, 'Para todos por igual, cada nivel ahora da menos y cuesta menos. Cambiamos lo que compraste por los niveles que valen esas monedas hoy.'),
+        h('p', {}, 'Cambiaron los niveles y sus precios, para todos por igual. Lo que compraste pasó a los niveles que esas monedas compran hoy.'),
         h(
           'table',
           { cl: 'ajuste' },
@@ -164,7 +169,7 @@ function pestMejoras() {
       Object.keys(MEJ).map(k => {
         const m = MEJ[k],
           l = mj(k),
-          c = m.c * (l + 1),
+          c = precioMej(k, l + 1),
           x = l >= m.m;
         return h(
           'div',

@@ -13,7 +13,7 @@ const BASE = () => ({
   pers: ['jacinta'],
   p: 'jacinta',
   mej: {},
-  vj: 2, // reglas con que se compraron las mejoras (ver ajustaMejoras en 11d-tienda.js)
+  vj: 3, // reglas con que se compraron las mejoras (ver ajustaMejoras en 11d-tienda.js)
   her: {}, // herrería: nivel de cada arma
   prov: {}, // provista para la próxima noche
   pago: {}, // lo que se pagó por cada provista, para devolver eso mismo
