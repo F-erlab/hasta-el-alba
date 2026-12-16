@@ -98,6 +98,7 @@ function menu() {
     ],
     { cl: '', id: 'menu', crudo: 1, raiz: 1 }
   );
+  if (D.aj) avisaAjuste();
 }
 const moneda = () => {
   const c = document.createElement('canvas');
@@ -415,7 +416,7 @@ const TEMAS = [
   ['Subir de nivel', 'cartas', 'Juntá las semillas que sueltan las criaturas. En cada nivel elegís una de tres cartas. Con Cambiar cartas ves otras tres.'],
   ['Armas y objetos', 'machete', 'Llevás hasta 4 de cada uno. En la noche suben hasta nivel 5, y un arma en nivel 5 evoluciona si tenés su objeto. Ese nivel arranca de cero cada noche; el de la Herrería queda para siempre. Todas están en Habilidades.'],
   ['Cántaros y cofres', 'cofre', 'Rompé los cántaros: dan mango, imán, petardo, monedas o tabaco. Las criaturas que brillan en rojo sueltan cofres.'],
-  ['La Tienda', 'moneda', 'Está en el menú. Mejoras y Herrería quedan para siempre: la Herrería da más daño a cada arma, hasta 10 niveles, y también vale cuando evoluciona. La Provista es para la próxima noche: llevás hasta dos cosas y se gastan al salir. Antes de salir podés devolverlas.'],
+  ['La Tienda', 'moneda', 'Está en el menú. Mejoras y Herrería quedan para siempre: la Herrería da más daño a cada arma, hasta 15 niveles, y también vale cuando evoluciona. La Provista es para la próxima noche: llevás hasta dos cosas y se gastan al salir. Antes de salir podés devolverlas.'],
   ['El almacén', 'tienda', 'Dos veces por noche abre un almacén cerca: seguí la flecha verde y tocalo para entrar. Cada visita trae cuatro cosas distintas y casi nunca repite. Algunas sirven al momento y otras duran un rato: esas se ven arriba a la izquierda con los segundos que les quedan. Pagás con lo que juntaste en la noche y con lo que tenías guardado. En las noches difíciles sale más caro.'],
   ['Tragamonedas', 'tragamonedas', `Está dentro del almacén. Con tres dibujos iguales ganás un mango, un petardo, un imán o monedas. Tenés ${TIROS} tiros por visita, y ahí mismo ves la chance de cada premio.`],
   ['El Pombero', 'tabaco', 'Una vez por noche puede venir a pedirte tabaco. Lo comprás en el almacén o sale de los cántaros. Si le das, las criaturas se alejan de vos por 20 segundos. Si no, te manda una manada por 10 segundos. Donde él es el último jefe, no viene a pedir.'],

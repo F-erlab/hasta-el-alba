@@ -13,6 +13,7 @@ const BASE = () => ({
   pers: ['jacinta'],
   p: 'jacinta',
   mej: {},
+  vj: 2, // reglas con que se compraron las mejoras (ver ajustaMejoras en 11d-tienda.js)
   her: {}, // herrería: nivel de cada arma
   prov: {}, // provista para la próxima noche
   pago: {}, // lo que se pagó por cada provista, para devolver eso mismo
@@ -34,6 +35,7 @@ try {
   if (s) {
     const o = JSON.parse(s);
     D = Object.assign(D, o);
+    D.vj = o.vj || 1;
     // progreso anterior al top: se cuentan las monedas que tenía
     if (!('gan' in o)) D.gan = D.mon;
   }
@@ -71,6 +73,8 @@ function cargarCodigo(s) {
   if (!('gan' in o)) b.gan = b.mon;
   const t = b.top;
   if (!t || ![t.i, t.c, t.a].every(x => typeof x === 'string') || !/^[\w%.~-]*$/.test(t.a)) b.top = D.top;
+  b.vj = o.vj || 1;
+  ajustaMejoras(b);
   limpiaTienda(b);
   D = b;
   guardar();
@@ -157,7 +161,7 @@ function retomar() {
   nueva();
   for (const k of CAMPOS) if (o[k] !== undefined) G[k] = o[k];
   calc();
-  G.p.hp = Math.max(1, o.hp);
+  G.p.hp = clamp(o.hp, 1, G.S.vida);
   G.p.inv = 3;
   G.can = G.t + 6;
   modo = 'juego';

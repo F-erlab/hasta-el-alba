@@ -1,6 +1,6 @@
 // Tienda del menú: Mejoras, Herrería (daño de cada arma) y Provista (para la próxima noche).
 /* ───────── tienda ───────── */
-const HERR = { m: 10, c: 150, d: 0.04 }, // niveles por arma, precio del primero y daño por nivel
+const HERR = { m: 15, c: 75, d: 0.02 }, // niveles por arma, precio del primero y daño por nivel
   MAXPROV = 2, // cosas de provista por noche
   PROV = {
     arma: { n: 'Arma de repuesto', d: 'Arrancás con otra arma a elección.', c: 250, v: 120, i: 'machete' },
@@ -25,6 +25,65 @@ function limpiaTienda(b) {
   const pago = {};
   for (const k in prov) if (b.pago && b.pago[k] > 0) pago[k] = +b.pago[k];
   b.pago = pago;
+}
+/* Versión 43: cada nivel da menos y cuesta menos. Lo ya comprado se cambia por los niveles
+   que esas mismas monedas compran con las reglas nuevas, y el resto se devuelve. */
+const REGLA1 = { vida: [10, 5, 80], fuer: [5, 5, 100], vel: [3, 3, 120], exp: [5, 5, 100], mon: [12, 5, 90] }; // suma, niveles y precio de antes
+const gastado = (c, l) => (c * l * (l + 1)) / 2;
+function ajustaMejoras(d) {
+  if (d.vj >= 2) return;
+  d.vj = 2;
+  d.mej = d.mej || {};
+  d.her = d.her || {};
+  const filas = [];
+  let dev = 0;
+  const cambia = (o, k, n, u, [v0, m0, c0], v, m, c) => {
+    const l0 = clamp(o[k] | 0, 0, m0);
+    if (!l0) return;
+    const pago = gastado(c0, l0);
+    let l = 0;
+    while (l < m && gastado(c, l + 1) <= pago) l++;
+    o[k] = l;
+    dev += pago - gastado(c, l);
+    filas.push([n, `+${v0 * l0}${u}`, `+${v * l}${u}`]);
+  };
+  for (const k in REGLA1) cambia(d.mej, k, MEJ[k].n, k === 'vida' ? '' : ' %', REGLA1[k], MEJ[k].v, MEJ[k].m, MEJ[k].c);
+  for (const k in ARMAS) cambia(d.her, k, ARMAS[k].n, ' %', [4, 10, 150], Math.round(HERR.d * 100), HERR.m, HERR.c);
+  d.mon += dev;
+  if (filas.length) d.aj = { f: filas, d: dev };
+}
+if (D.vj < 2) {
+  ajustaMejoras(D);
+  guardar();
+}
+/* aviso que se ve una vez en el menú */
+function avisaAjuste() {
+  const a = D.aj,
+    cierra = () => {
+      delete D.aj;
+      guardar();
+      menu();
+    };
+  $('.pant').append(
+    h(
+      'div',
+      { cl: 'hoja-fondo' },
+      h(
+        'div',
+        { cl: 'hoja', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Ajustamos las mejoras' },
+        h('h3', {}, 'Ajustamos las mejoras'),
+        h('p', {}, 'Para todos por igual, cada nivel ahora da menos y cuesta menos. Cambiamos lo que compraste por los niveles que valen esas monedas hoy.'),
+        h(
+          'table',
+          { cl: 'ajuste' },
+          h('tr', {}, h('th', {}, ''), h('th', {}, 'Antes'), h('th', {}, 'Ahora')),
+          a.f.map(([n, x, y]) => h('tr', {}, h('td', {}, n), h('td', {}, x), h('td', {}, y)))
+        ),
+        a.d ? h('p', { cl: 'mon' }, `Te devolvimos ${a.d} monedas.`) : null,
+        bt('Entendido', cierra, 'pr')
+      )
+    )
+  );
 }
 /* al arrancar la noche se gasta la provista */
 function usaProvista() {
@@ -94,7 +153,7 @@ function tienda(cual, vuelve) {
 }
 /* lo que da ahora y lo que daría el nivel siguiente: «+10 → +20 de vida máxima» */
 const textoMej = (m, l) =>
-  m.d.replace(/^\+(\d+)( %)?/, (_, n, u = '') => (l && l < m.m ? `+${n * l}${u} → ` : '') + `+${n * Math.min(l + 1, m.m)}${u}`).replace('cambio ', l ? 'cambios ' : 'cambio ');
+  m.d.replace(/^\+(\d+)(\s%)?/, (_, n, u = '') => (l && l < m.m ? `+${n * l}${u} → ` : '') + `+${n * Math.min(l + 1, m.m)}${u}`).replace('cambio ', l ? 'cambios ' : 'cambio ');
 /* Mejoras en fichas de a dos; la Promesa ocupa la fila entera */
 function pestMejoras() {
   return [

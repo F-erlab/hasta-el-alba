@@ -1014,6 +1014,26 @@ textarea {
 }
 
 /* Tienda */
+.ajuste {
+  margin: 10px 0;
+}
+.ajuste th {
+  padding: 4px 0;
+  color: var(--tenue);
+  font: 700 13px var(--ti);
+  text-align: right;
+}
+.ajuste td {
+  padding: 6px 0;
+}
+.ajuste td:nth-child(2) {
+  color: var(--tenue);
+  text-align: right;
+}
+.hoja .ajuste ~ .bt {
+  width: 100%;
+  margin-top: 12px;
+}
 .herr {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;

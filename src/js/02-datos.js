@@ -211,12 +211,13 @@ const PERS = {
     c: 1500
   }
 };
+// v: lo que suma cada nivel; m: niveles; c: precio del primero (el nivel n cuesta c × n)
 const MEJ = {
-  vida: { n: 'Aguante', d: '+10 de vida máxima', m: 5, c: 80 },
-  fuer: { n: 'Fuerza', d: '+5 % de daño', m: 5, c: 100 },
-  vel: { n: 'Piernas', d: '+3 % de velocidad', m: 3, c: 120 },
-  exp: { n: 'Sabiduría', d: '+5 % de experiencia', m: 5, c: 100 },
-  mon: { n: 'Buen ojo', d: '+12 % de monedas', m: 5, c: 90 },
+  vida: { n: 'Aguante', d: '+5 de vida máxima', v: 5, m: 10, c: 40 },
+  fuer: { n: 'Fuerza', d: '+2 % de daño', v: 2, m: 10, c: 50 },
+  vel: { n: 'Piernas', d: '+1 % de velocidad', v: 1, m: 6, c: 60 },
+  exp: { n: 'Sabiduría', d: '+2 % de experiencia', v: 2, m: 10, c: 50 },
+  mon: { n: 'Buen ojo', d: '+5 % de monedas', v: 5, m: 10, c: 45 },
   cam: { n: 'Segunda opinión', d: '+1 cambio de cartas por partida', m: 3, c: 140 },
   rev: { n: 'Promesa', d: 'Revivís una vez por partida', m: 1, c: 900 }
 };

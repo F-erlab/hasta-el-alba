@@ -3,7 +3,8 @@
 const SINFIN = 1 / 3; // pasado el amanecer las monedas rinden la tercera parte
 let G,
   modo = 'menu';
-const mj = k => D.mej[k] || 0;
+const mj = k => clamp(D.mej[k] | 0, 0, MEJ[k].m);
+const mv = k => mj(k) * MEJ[k].v; // lo que suma en total esa mejora
 function nueva(demo) {
   const c = PERS[D.p];
   G = {
@@ -89,16 +90,16 @@ function calc() {
     p = D.p,
     o = G.S.vida || 0;
   G.S = {
-    vida: 100 + (p === 'blas' ? 40 : 0) + mj('vida') * 10 + l('chipa') * 18 + G.xv,
+    vida: 100 + (p === 'blas' ? 40 : 0) + mv('vida') + l('chipa') * 18 + G.xv,
     reg: l('chipa') * 0.3 + (p === 'tomasa' ? 0.5 : 0),
-    vel: 128 * (1 + l('alpar') * 0.07 + mj('vel') * 0.03 + (p === 'ramon' ? 0.12 : p === 'blas' ? -0.08 : 0) + (G.bu.alpar ? 0.15 : 0)),
-    dano: 1 + l('cana') * 0.09 + mj('fuer') * 0.05 + (G.bu.cana ? 0.25 : 0),
+    vel: 128 * (1 + l('alpar') * 0.07 + mv('vel') / 100 + (p === 'ramon' ? 0.12 : p === 'blas' ? -0.08 : 0) + (G.bu.alpar ? 0.15 : 0)),
+    dano: 1 + l('cana') * 0.09 + mv('fuer') / 100 + (G.bu.cana ? 0.25 : 0),
     cad: 1 - l('terere') * 0.07 - (G.bu.terere ? 0.2 : 0),
     area: 1 + l('ojo') * 0.08,
     arm: l('poncho') + (G.bu.poncho ? 4 : 0),
     im: 58 * (1 + l('iman') * 0.3),
     cri: 0.05 + l('trebol') * 0.06,
-    exp: 1 + mj('exp') * 0.05 + (p === 'tomasa' ? 0.15 : 0),
+    exp: 1 + mv('exp') / 100 + (p === 'tomasa' ? 0.15 : 0),
     suerte: 1 + l('trebol') * 0.2,
     vp: 1 + l('pluma') * 0.12,
     emp: 1 + l('piola') * 0.15
