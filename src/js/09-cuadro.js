@@ -257,7 +257,7 @@ function toma(o) {
     vib(60);
     explota(Math.max(W, H) / 2 / Z, (90 * dur()) / Math.sqrt(dur()));
   } else if (o.t === 'moneda') {
-    const v = o.v * (1 + mj('mon') * 0.12) * (1 + G.n * 0.3) * G.vr.mon;
+    const v = o.v * (1 + mj('mon') * 0.12) * (1 + G.n * 0.3) * G.vr.mon * (G.ta ? SINFIN : 1);
     G.mon += v;
     texto(G.p.x, G.p.y - 30, '+' + Math.round(v), '#ffc45e', 1);
   } else if (o.t === 'kai') {

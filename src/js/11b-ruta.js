@@ -316,7 +316,7 @@ function ruta(keep) {
       h(
         'div',
         {},
-        h('h3', {}, d.n, pips(pelRuta(d))),
+        h('h3', {}, d.n),
         h('p', {}, `${MAPAS[d.m].n} · peligro ${pelRuta(d)} de 5`),
         ...(d.vr.length
           ? d.vr.map(v => h('small', {}, `${VARS[v].n}: ${VARS[v].d}`))

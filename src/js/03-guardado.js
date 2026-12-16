@@ -92,6 +92,7 @@ const CAMPOS = [
   'cam',
   'rev',
   'gano',
+  'ta',
   'pj',
   'pe',
   'cob',

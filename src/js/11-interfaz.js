@@ -35,12 +35,8 @@ function pant(hijos, o = {}) {
     )
   );
 }
-const pips = (l, m = 5) =>
-  h(
-    'span',
-    { cl: 'pips' },
-    Array.from({ length: m }, (_, i) => h('b', { cl: i < l ? 'on' : '' }))
-  );
+/* nivel en números: «Nivel 1 → 2» si se puede subir, «Nivel 5» si es el que se tiene */
+const niv = (l, sig) => h('b', { cl: 'niv' }, sig ? `Nivel ${l} → ${sig}` : `Nivel ${l}`);
 function menu() {
   if (history.state && history.state.hea) {
     ignorar = 1;
@@ -417,14 +413,14 @@ const dibujo = (id, px) => {
 const TEMAS = [
   ['Moverte', 'alpar', 'Arrastrá un dedo por la pantalla. En computadora, flechas o WASD. Las armas atacan solas.'],
   ['Subir de nivel', 'cartas', 'Juntá las semillas que sueltan las criaturas. En cada nivel elegís una de tres cartas. Con Cambiar cartas ves otras tres.'],
-  ['Armas y objetos', 'machete', 'Llevás hasta 4 de cada uno. Un arma en nivel 5 evoluciona si tenés su objeto. Todas están en Habilidades.'],
+  ['Armas y objetos', 'machete', 'Llevás hasta 4 de cada uno. En la noche suben hasta nivel 5, y un arma en nivel 5 evoluciona si tenés su objeto. Ese nivel arranca de cero cada noche; el de la Herrería queda para siempre. Todas están en Habilidades.'],
   ['Cántaros y cofres', 'cofre', 'Rompé los cántaros: dan mango, imán, petardo, monedas o tabaco. Las criaturas que brillan en rojo sueltan cofres.'],
-  ['La Tienda', 'moneda', 'Está en el menú. Mejoras y Herrería quedan para siempre: la Herrería da más daño a cada arma, hasta 5 niveles, y también vale cuando evoluciona. La Provista es para la próxima noche: llevás hasta dos cosas y se gastan al salir. Antes de salir podés devolverlas.'],
+  ['La Tienda', 'moneda', 'Está en el menú. Mejoras y Herrería quedan para siempre: la Herrería da más daño a cada arma, hasta 10 niveles, y también vale cuando evoluciona. La Provista es para la próxima noche: llevás hasta dos cosas y se gastan al salir. Antes de salir podés devolverlas.'],
   ['El almacén', 'tienda', 'Dos veces por noche abre un almacén cerca: seguí la flecha verde y tocalo para entrar. Cada visita trae cuatro cosas distintas y casi nunca repite. Algunas sirven al momento y otras duran un rato: esas se ven arriba a la izquierda con los segundos que les quedan. Pagás con lo que juntaste en la noche y con lo que tenías guardado. En las noches difíciles sale más caro.'],
   ['Tragamonedas', 'tragamonedas', `Está dentro del almacén. Con tres dibujos iguales ganás un mango, un petardo, un imán o monedas. Tenés ${TIROS} tiros por visita, y ahí mismo ves la chance de cada premio.`],
   ['El Pombero', 'tabaco', 'Una vez por noche puede venir a pedirte tabaco. Lo comprás en el almacén o sale de los cántaros. Si le das, las criaturas se alejan de vos por 20 segundos. Si no, te manda una manada por 10 segundos. Donde él es el último jefe, no viene a pedir.'],
   ["Ka'i ladrillo", 'kai', 'Muy de vez en cuando una criatura suelta un ka\'i ladrillo: por 3 segundos todas tus armas y objetos quedan al máximo. A veces también lo vende el almacén.'],
-  ['Lugares', 'farol', 'Cada lugar tiene sus criaturas y tres jefes. Vencé al segundo jefe para abrir el siguiente.'],
+  ['Lugares', 'farol', 'Cada lugar tiene sus criaturas y tres jefes. Vencé al segundo jefe para abrir el siguiente. Al vencer al tercero amanece: podés seguir sin fin, pero las monedas rinden la tercera parte.'],
   ['Ruta del alba', 'ruta', 'Una noche por departamento de Paraguay. Arrancás en Central y cada vez que amanece se abren los vecinos. Cada departamento da hasta tres estrellas: llegar al amanecer, no revivir y cumplir su reto. Asunción pide 30 estrellas.'],
   ['Zonas rojas', 'petardo', 'Si el suelo se marca en rojo, salí de ahí: en un instante cae un ataque fuerte. Una línea roja avisa que algo va a embestir.'],
   ['Desorientación', 'ojo', 'El grito de Mala Visión tuerce tu movimiento por un momento. Lo notás por los puntitos que giran sobre tu cabeza.'],
@@ -493,7 +489,7 @@ function habFicha(k) {
     'div',
     { cl: 'hoja', role: 'dialog', 'aria-modal': 'true', 'aria-label': w.evo },
     h('button', { cl: 'cerrar', on: cierra, 'aria-label': 'Cerrar' }, '✕'),
-    parte(icono(k), w.n, w.d),
+    parte(icono(k), w.n, w.d + (hj(k) ? ` ${textoHerr(k)}.` : '')),
     parte(icono(w.pas), p.n, p.d),
     h('div', { cl: 'flecha', 'aria-hidden': 'true' }, 'Nivel 5 + objeto ↓'),
     parte(icono(k, 1), w.evo, w.ed, 'evo')
@@ -865,7 +861,7 @@ function cartaO(o, on) {
     on ? 'button' : 'div',
     { cl: 'carta' + (d.evo ? ' evo' : ''), ...(on ? { on } : {}) },
     icono(d.i, d.evo),
-    h('div', {}, h('h3', {}, d.t, d.l ? pips(d.l) : null), h('p', {}, d.d), d.h ? h('small', {}, d.h) : null)
+    h('div', {}, h('h3', {}, d.t + ' ', d.l > 1 ? niv(d.l - 1, d.l) : d.l ? h('b', { cl: 'niv nuevo' }, 'Nuevo') : null), h('p', {}, d.d), d.h ? h('small', {}, d.h) : null)
   );
 }
 function subeNivel(re) {
@@ -995,14 +991,16 @@ const cartaO2 = k => {
     h(
       'div',
       {},
-      h('h3', {}, l > 5 ? w.evo : w.n, l < 6 ? pips(l) : null),
-      h('p', {}, l > 5 ? w.ed : 'Evoluciona con: ' + PASIVOS[w.pas].n + (G.ps[w.pas] ? ' (ya lo tenés)' : ''))
+      h('h3', {}, (l > 5 ? w.evo : w.n) + ' ', l < 6 ? niv(l) : null),
+      h('p', {}, l > 5 ? w.ed : 'Evoluciona con: ' + PASIVOS[w.pas].n + (G.ps[w.pas] ? ' (ya lo tenés)' : '')),
+      hj(k) ? h('small', {}, textoHerr(k)) : null
     )
   );
 };
 function cuentas() {
   borraPartida();
-  const bo = (G.t / 6) * (1 + G.n * 0.3);
+  const seg = G.ta ? G.ta + (G.t - G.ta) * SINFIN : G.t,
+    bo = (seg / 6) * (1 + G.n * 0.3);
   G.mon += bo - (G.bo || 0);
   G.bo = bo;
   const m = Math.round(G.mon - (G.cob || 0));
@@ -1130,6 +1128,7 @@ function victoria() {
         },
         'pr'
       ),
+      h('p', { cl: 'nota' }, 'Pasado el amanecer, las monedas rinden la tercera parte.'),
       G.ruta
         ? h('div', { cl: 'dos' }, bt('Ver la ruta', ruta), bt('Menú', menu))
         : h('div', { cl: 'dos' }, bt('Tienda', abreTienda), bt('Menú', menu))

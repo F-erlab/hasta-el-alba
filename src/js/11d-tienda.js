@@ -1,6 +1,6 @@
 // Tienda del menú: Mejoras, Herrería (daño de cada arma) y Provista (para la próxima noche).
 /* ───────── tienda ───────── */
-const HERR = { m: 5, c: 150, d: 0.04 }, // niveles por arma, precio del primero y daño por nivel
+const HERR = { m: 10, c: 150, d: 0.04 }, // niveles por arma, precio del primero y daño por nivel
   MAXPROV = 2, // cosas de provista por noche
   PROV = {
     arma: { n: 'Arma de repuesto', d: 'Arrancás con otra arma a elección.', c: 250, v: 120, i: 'machete' },
@@ -11,6 +11,7 @@ const HERR = { m: 5, c: 150, d: 0.04 }, // niveles por arma, precio del primero 
 // lo comprado antes de la versión 41 no tiene anotado el pago: se devuelve el precio de entonces (v)
 const devuelve = k => clamp(D.pago[k] ?? PROV[k].v, 0, PROV[k].c);
 const hj = k => clamp(D.her[k] | 0, 0, HERR.m);
+const textoHerr = k => `Herrería nivel ${hj(k)}: +${Math.round(hj(k) * HERR.d * 100)} % de daño`;
 const filo = k => 1 + hj(k) * HERR.d;
 /* solo lo que existe, por si el código de respaldo viene raro */
 function limpiaTienda(b) {
@@ -91,6 +92,9 @@ function tienda(cual, vuelve) {
   ]);
   if (y0) $('.pant').scrollTop = y0;
 }
+/* lo que da ahora y lo que daría el nivel siguiente: «+10 → +20 de vida máxima» */
+const textoMej = (m, l) =>
+  m.d.replace(/^\+(\d+)( %)?/, (_, n, u = '') => (l && l < m.m ? `+${n * l}${u} → ` : '') + `+${n * Math.min(l + 1, m.m)}${u}`).replace('cambio ', l ? 'cambios ' : 'cambio ');
 /* Mejoras en fichas de a dos; la Promesa ocupa la fila entera */
 function pestMejoras() {
   return [
@@ -107,7 +111,7 @@ function pestMejoras() {
           'div',
           { cl: 'mej' + (m.m === 1 ? ' ancha' : '') + (x ? ' max' : '') },
           dibujo(ICMEJ[k], 96),
-          h('div', { cl: 'mej-tx' }, h('h3', {}, m.n), h('p', {}, m.d), m.m > 1 ? pips(l, m.m) : null),
+          h('div', { cl: 'mej-tx' }, h('h3', {}, m.n), m.m > 1 ? niv(l, x ? 0 : l + 1) : null, h('p', {}, textoMej(m, l))),
           botonPrecio(m.n, c, x, () => {
             D.mej[k] = l + 1;
             tienda('mej');
@@ -147,7 +151,7 @@ function pestHerreria() {
           'div',
           { cl: 'mej' + (x ? ' max' : '') },
           icono(k),
-          h('div', { cl: 'mej-tx' }, h('h3', {}, ARMAS[k].n), pips(l, HERR.m), h('p', {}, l ? `+${l * pc} % de daño` : 'Sin mejorar')),
+          h('div', { cl: 'mej-tx' }, h('h3', {}, ARMAS[k].n), niv(l, x ? 0 : l + 1), h('p', {}, x || !l ? `+${(l || 1) * pc} % de daño` : `+${l * pc} % → +${(l + 1) * pc} %`)),
           botonPrecio(ARMAS[k].n, HERR.c * (l + 1), x, () => {
             D.her[k] = l + 1;
             tienda('her');

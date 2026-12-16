@@ -1,5 +1,6 @@
 // Partida: estado de la partida, aparición de criaturas y jefes, daño y muertes.
 /* ───────── partida ───────── */
+const SINFIN = 1 / 3; // pasado el amanecer las monedas rinden la tercera parte
 let G,
   modo = 'menu';
 const mj = k => D.mej[k] || 0;
@@ -46,6 +47,7 @@ function nueva(demo) {
     pend: 0,
     alba: 0,
     gano: 0,
+    ta: 0, // segundo en que amaneció
     fin: 0,
     // encuentros: visitas del almacén, Pombero ya vino, tabaco, calma, manada, gastado y visitante
     al: 0,
@@ -477,6 +479,7 @@ function mata(e) {
     objeto('moneda', e.x + 20, e.y, 20);
     if (e.slot === 2 && !G.gano) {
       G.gano = 1;
+      G.ta = G.t;
       G.fin = 2.6;
       G.pj = G.t + 110;
       for (const s of G.en)
