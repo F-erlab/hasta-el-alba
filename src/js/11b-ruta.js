@@ -349,6 +349,7 @@ function ruta(keep) {
     d.re === 'pers' && !D.pers.includes(d.p)
       ? h('p', { cl: 'nota' }, `Para la tercera estrella necesitás a ${PERS[d.p].n}: se compra en Noche libre.`)
       : null,
+    filaProv(ruta),
     h('button', { cl: 'bt pr', disabled: !ok, on: () => irRuta(id) }, ok ? 'Salir a ' + d.n : 'Todavía cerrado')
   ]);
   if (y0) $('.pant').scrollTop = y0;

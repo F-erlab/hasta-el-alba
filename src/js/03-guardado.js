@@ -13,6 +13,8 @@ const BASE = () => ({
   pers: ['jacinta'],
   p: 'jacinta',
   mej: {},
+  her: {}, // herrería: nivel de cada arma
+  prov: {}, // provista para la próxima noche
   noche: 0,
   max: 0,
   best: 0,
@@ -68,6 +70,7 @@ function cargarCodigo(s) {
   if (!('gan' in o)) b.gan = b.mon;
   const t = b.top;
   if (!t || ![t.i, t.c, t.a].every(x => typeof x === 'string') || !/^[\w%.~-]*$/.test(t.a)) b.top = D.top;
+  limpiaTienda(b);
   D = b;
   guardar();
 }
@@ -105,6 +108,8 @@ const CAMPOS = [
   'gas',
   'gst',
   'ros',
+  'mg',
+  'pet',
   'xv',
   'bu',
   'ult',

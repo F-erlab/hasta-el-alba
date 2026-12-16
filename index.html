@@ -1044,6 +1044,98 @@ textarea {
   padding: 0 12px;
 }
 
+/* Tienda */
+.herr {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.herr .mej {
+  gap: 4px;
+  padding: 8px 6px;
+}
+.herr .mej > canvas {
+  width: 38px;
+  height: 38px;
+}
+.herr h3 {
+  font-size: 14.5px;
+}
+.herr p {
+  font-size: 12px;
+}
+.herr .precio {
+  min-width: 0;
+  min-height: 40px;
+  font-size: 16px;
+}
+.precio.devuelve {
+  padding: 0 10px;
+  background: var(--panel2);
+  color: var(--hueso);
+  font-size: 15px;
+}
+.fila-prov {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 12px;
+  border-radius: 14px;
+  background: var(--panel);
+  border: 2px dashed var(--linea);
+  text-align: left;
+}
+.fila-prov.llena {
+  border-style: solid;
+  border-color: #3f6a44;
+}
+.fp-ic {
+  display: flex;
+  gap: 4px;
+  flex: none;
+}
+.fp-ic canvas {
+  width: 32px;
+  height: 32px;
+}
+.fp-tx {
+  flex: 1;
+  font-size: 14.5px;
+  line-height: 1.25;
+}
+.fila-prov b {
+  flex: none;
+  color: var(--farol);
+  font: 700 15px var(--ti);
+}
+.hoja > h3 {
+  margin-bottom: 8px;
+  font-size: 21px;
+  padding-right: 48px;
+}
+.elige-arma {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+.elige-arma button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 2px;
+  border-radius: 12px;
+  background: var(--panel2);
+  border: 2px solid var(--linea);
+  font: 700 12px var(--ti);
+}
+.elige-arma canvas {
+  width: 38px;
+  height: 38px;
+}
+
 /* Habilidades: recetas de evolución */
 .receta-ayuda {
   font-size: 14px;
@@ -2202,6 +2294,8 @@ const BASE = () => ({
   pers: ['jacinta'],
   p: 'jacinta',
   mej: {},
+  her: {}, // herrería: nivel de cada arma
+  prov: {}, // provista para la próxima noche
   noche: 0,
   max: 0,
   best: 0,
@@ -2257,6 +2351,7 @@ function cargarCodigo(s) {
   if (!('gan' in o)) b.gan = b.mon;
   const t = b.top;
   if (!t || ![t.i, t.c, t.a].every(x => typeof x === 'string') || !/^[\w%.~-]*$/.test(t.a)) b.top = D.top;
+  limpiaTienda(b);
   D = b;
   guardar();
 }
@@ -2294,6 +2389,8 @@ const CAMPOS = [
   'gas',
   'gst',
   'ros',
+  'mg',
+  'pet',
   'xv',
   'bu',
   'ult',
@@ -4302,6 +4399,8 @@ function nueva(demo) {
     gas: 0,
     gst: 0, // total gastado en el almacén esta noche
     ros: 0, // 1 si lo que te levanta es un rosario comprado
+    mg: 0, // mango guardado y petardos de la provista
+    pet: 0,
     vis: null,
     xv: 0, // vida máxima de más por la chipa del almacén
     bu: {}, // refuerzos activos: segundos que quedan
@@ -4465,6 +4564,7 @@ function jefe(t, s) {
       r0 = t === 'mboitui' ? 22 : 20;
     for (let i = 0; i < n; i++) crea(sg, x, y, { cab: e, i: i + 1, r: r0 - i * 1.1, k: 1 - i * 0.055 });
   }
+  if (G.pet) toma({ t: 'petardo' });
   aviso(s === 2 && !G.gano ? e.nm + ' salió a buscarte' : 'Se acerca ' + e.nm);
   son('jefe');
   vib([80, 60, 120]);
@@ -4743,6 +4843,7 @@ function dana(d) {
   vib(35);
   texto(p.x, p.y - 30, '-' + Math.round(d), '#ff7a66', 1);
   chispas(p.x, p.y, '#e2492f', 8);
+  mangoGuardado();
   if (p.hp <= 0) {
     if (G.rev > 0) {
       G.rev--;
@@ -5073,7 +5174,8 @@ function armas(dt) {
   const p = G.p;
   for (const k in G.w) {
     const L = G.kai > 0 ? 6 : G.w[k],
-      s = ARMAS[k].lv[L - 1],
+      s0 = ARMAS[k].lv[L - 1],
+      s = D.her[k] ? { ...s0, dm: s0.dm * filo(k) } : s0, // lo afilado en la herrería
       ev = L > 5;
     if (k === 'luci') {
       G.luca += dt * (ev ? 3 : 2.5);
@@ -6353,6 +6455,8 @@ function llevas() {
   const l = [];
   if (G.tab) l.push(['tabaco', 'Tabaco']);
   if (G.rev) l.push(['rosario', G.ros ? 'Rosario bendito' : 'Promesa']);
+  if (G.mg) l.push(['mango', 'Mango guardado']);
+  if (G.pet) l.push(['petardo', 'Petardos para jefes']);
   if (G.xv) l.push(['chipa', `+${G.xv} de vida`]);
   if (G.cam) l.push(['cartas', G.cam === 1 ? '1 cambio de cartas' : G.cam + ' cambios de cartas']);
   for (const k in G.bu) l.push([k, `${COSAS[k].n}: ${Math.ceil(G.bu[k])} s`]);
@@ -6464,7 +6568,7 @@ function menu() {
         h(
           'nav',
           { cl: 'iconos' + (NUBE.url ? ' seis' : '') },
-          ico('Mejoras', 'mej', mejoras),
+          ico('Tienda', 'mej', abreTienda),
           ico('Bestiario', 'bes', bestiario),
           ico('Habilidades', 'hab', habilidades),
           NUBE.url ? ico('Top', 'top', top10) : null,
@@ -6681,7 +6785,8 @@ function jugar() {
         h('p', {}, 'Elegí lugar, personaje y dificultad.'),
         h('b', {}, `${abiertos} de ${ORDEN.length} lugares · Mejor noche ${fmt(D.best)}`)
       )
-    )
+    ),
+    filaProv(jugar)
   ]);
 }
 const barra = (t, x) =>
@@ -6763,6 +6868,7 @@ function prepara(keep) {
           ? 'La noche original.'
           : 'Superá esta noche para abrir la siguiente.'
     ),
+    filaProv(prepara),
     bt(
       (MAPAS[D.mapa] || MAPAS.monte).go,
       () => {
@@ -6774,7 +6880,6 @@ function prepara(keep) {
   ]);
   if (y0) $('.pant').scrollTop = y0;
 }
-/* Mejoras en fichas de a dos; la Promesa ocupa la fila entera */
 const ICMEJ = { vida: 'corazon', fuer: 'machete', vel: 'alpar', exp: 'pluma', mon: 'ojo', cam: 'cartas', rev: 'rosario' };
 const dibujo = (id, px) => {
   const c = document.createElement('canvas'),
@@ -6786,51 +6891,13 @@ const dibujo = (id, px) => {
   c.setAttribute('aria-hidden', 'true');
   return c;
 };
-function mejoras() {
-  const y0 = $('.pant') && $('.pant').scrollTop;
-  pant([
-    cab('Mejoras'),
-    h('p', {}, 'Quedan para siempre, en todas las partidas.'),
-    h(
-      'div',
-      { cl: 'mej-grilla' },
-      Object.keys(MEJ).map(k => {
-        const m = MEJ[k],
-          l = mj(k),
-          c = m.c * (l + 1),
-          x = l >= m.m;
-        return h(
-          'div',
-          { cl: 'mej' + (m.m === 1 ? ' ancha' : '') + (x ? ' max' : '') },
-          dibujo(ICMEJ[k], 96),
-          h('div', { cl: 'mej-tx' }, h('h3', {}, m.n), h('p', {}, m.d), m.m > 1 ? pips(l, m.m) : null),
-          h(
-            'button',
-            {
-              cl: 'precio',
-              disabled: x || D.mon < c,
-              'aria-label': x ? m.n + ' al máximo' : `Comprar ${m.n} por ${c} monedas`,
-              on() {
-                D.mon -= c;
-                D.mej[k] = l + 1;
-                guardar();
-                mejoras();
-              }
-            },
-            x ? 'Máx.' : [moneda(), String(c)]
-          )
-        );
-      })
-    )
-  ]);
-  if (y0) $('.pant').scrollTop = y0;
-}
 /* Guía: un renglón por tema; al tocarlo se despliega su explicación y se cierra el anterior */
 const TEMAS = [
   ['Moverte', 'alpar', 'Arrastrá un dedo por la pantalla. En computadora, flechas o WASD. Las armas atacan solas.'],
   ['Subir de nivel', 'cartas', 'Juntá las semillas que sueltan las criaturas. En cada nivel elegís una de tres cartas. Con Cambiar cartas ves otras tres.'],
   ['Armas y objetos', 'machete', 'Llevás hasta 4 de cada uno. Un arma en nivel 5 evoluciona si tenés su objeto. Todas están en Habilidades.'],
   ['Cántaros y cofres', 'cofre', 'Rompé los cántaros: dan mango, imán, petardo, monedas o tabaco. Las criaturas que brillan en rojo sueltan cofres.'],
+  ['La Tienda', 'moneda', 'Está en el menú. Mejoras y Herrería quedan para siempre: la Herrería da más daño a cada arma, hasta 5 niveles, y también vale cuando evoluciona. La Provista es para la próxima noche: llevás hasta dos cosas y se gastan al salir. Antes de salir podés devolverlas.'],
   ['El almacén', 'tienda', 'Dos veces por noche abre un almacén cerca: seguí la flecha verde y tocalo para entrar. Cada visita trae cuatro cosas distintas y casi nunca repite. Algunas sirven al momento y otras duran un rato: esas se ven arriba a la izquierda con los segundos que les quedan. Pagás con lo que juntaste en la noche y con lo que tenías guardado. En las noches difíciles sale más caro.'],
   ['Tragamonedas', 'tragamonedas', `Está dentro del almacén. Con tres dibujos iguales ganás un mango, un petardo, un imán o monedas. Tenés ${TIROS} tiros por visita, y ahí mismo ves la chance de cada premio.`],
   ['El Pombero', 'tabaco', 'Una vez por noche puede venir a pedirte tabaco. Lo comprás en el almacén o sale de los cántaros. Si le das, las criaturas se alejan de vos por 20 segundos. Si no, te manda una manada por 10 segundos. Donde él es el último jefe, no viene a pedir.'],
@@ -7174,7 +7241,7 @@ function ajustes() {
       }
     }),
     h('h3', {}, 'Restablecer progreso'),
-    h('p', { cl: 'nota' }, 'Borra monedas, mejoras, personajes, lugares abiertos, estrellas de la ruta, Bestiario y la partida en curso.'),
+    h('p', { cl: 'nota' }, 'Borra monedas, mejoras, herrería, provista, personajes, lugares abiertos, estrellas de la ruta, Bestiario y la partida en curso.'),
     bt('Restablecer progreso', borrar1, 'peligro')
   ]);
 }
@@ -7185,7 +7252,7 @@ function borrar1() {
     h(
       'p',
       {},
-      `Perdés ${D.mon} monedas, todas las mejoras, los personajes y lugares abiertos, las estrellas de la ruta, el Bestiario y la partida en curso. No se puede deshacer.`
+      `Perdés ${D.mon} monedas, todas las mejoras, la herrería, la provista, los personajes y lugares abiertos, las estrellas de la ruta, el Bestiario y la partida en curso. No se puede deshacer.`
     ),
     h('p', { cl: 'nota' }, 'Si querés guardarlo, copiá antes tu código de respaldo en Ajustes.'),
     bt('No, volver a Ajustes', ajustes, 'pr'),
@@ -7225,6 +7292,7 @@ function empezar() {
   modo = 'juego';
   ui.replaceChildren();
   $('#hud').hidden = false;
+  usaProvista();
   pintaItems();
   HU = {};
   aviso(
@@ -7510,7 +7578,7 @@ function perder() {
     bt('Otra vez', empezar, rev && D.mon >= costoRev() ? '' : 'pr'),
     G.ruta
       ? h('div', { cl: 'dos' }, bt('Ver la ruta', ruta), bt('Menú', menu))
-      : h('div', { cl: 'dos' }, bt('Mejoras', mejoras), bt('Menú', menu))
+      : h('div', { cl: 'dos' }, bt('Tienda', abreTienda), bt('Menú', menu))
   ]);
 }
 function victoria() {
@@ -7542,7 +7610,7 @@ function victoria() {
       ),
       G.ruta
         ? h('div', { cl: 'dos' }, bt('Ver la ruta', ruta), bt('Menú', menu))
-        : h('div', { cl: 'dos' }, bt('Mejoras', mejoras), bt('Menú', menu))
+        : h('div', { cl: 'dos' }, bt('Tienda', abreTienda), bt('Menú', menu))
     ],
     { cl: '' }
   );
@@ -7951,6 +8019,7 @@ function ruta(keep) {
     d.re === 'pers' && !D.pers.includes(d.p)
       ? h('p', { cl: 'nota' }, `Para la tercera estrella necesitás a ${PERS[d.p].n}: se compra en Noche libre.`)
       : null,
+    filaProv(ruta),
     h('button', { cl: 'bt pr', disabled: !ok, on: () => irRuta(id) }, ok ? 'Salir a ' + d.n : 'Todavía cerrado')
   ]);
   if (y0) $('.pant').scrollTop = y0;
@@ -8184,6 +8253,233 @@ function topApodo() {
   );
   $('.pant').append(fondo);
   campo.focus();
+}
+
+// Tienda del menú: Mejoras, Herrería (daño de cada arma) y Provista (para la próxima noche).
+/* ───────── tienda ───────── */
+const HERR = { m: 5, c: 80, d: 0.04 }, // niveles por arma, precio del primero y daño por nivel
+  MAXPROV = 2, // cosas de provista por noche
+  PROV = {
+    arma: { n: 'Arma de repuesto', d: 'Arrancás con otra arma a elección.', c: 120, i: 'machete' },
+    mango: { n: 'Mango guardado', d: 'Te cura 50 solo, una vez, cuando te queda poca vida.', c: 80, i: 'mango' },
+    petardo: { n: 'Petardos', d: 'Explota uno cuando llega cada jefe.', c: 80, i: 'petardo' },
+    semillas: { n: 'Puñado de semillas', d: 'Arrancás en nivel 3: elegís dos cartas al salir.', c: 100, i: 'semillas' }
+  };
+const hj = k => clamp(D.her[k] | 0, 0, HERR.m);
+const filo = k => 1 + hj(k) * HERR.d;
+/* solo lo que existe, por si el código de respaldo viene raro */
+function limpiaTienda(b) {
+  const her = {},
+    prov = {};
+  for (const k in ARMAS) if (b.her && b.her[k] > 0) her[k] = clamp(b.her[k] | 0, 0, HERR.m);
+  for (const k in PROV)
+    if (b.prov && b.prov[k] && Object.keys(prov).length < MAXPROV && (k !== 'arma' || ARMAS[b.prov.arma])) prov[k] = k === 'arma' ? b.prov.arma : 1;
+  b.her = her;
+  b.prov = prov;
+}
+/* al arrancar la noche se gasta la provista */
+function usaProvista() {
+  const v = D.prov;
+  if (!Object.keys(v).length) return;
+  if (ARMAS[v.arma]) G.w[v.arma] = (G.w[v.arma] || 0) + 1; // si ya era la suya, un nivel más
+  if (v.mango) G.mg = 1;
+  if (v.petardo) G.pet = 1;
+  if (v.semillas) {
+    G.xp += falta();
+    G.lv++;
+    G.xp += falta();
+    G.lv--;
+  }
+  D.prov = {};
+  guardaPartida();
+}
+function mangoGuardado() {
+  if (!G.mg || G.p.hp > G.S.vida * 0.3) return;
+  G.mg = 0;
+  G.p.hp = Math.max(0, G.p.hp);
+  cura(50);
+  G.p.inv = 1;
+  son('toma');
+  aviso('Comiste tu mango guardado');
+}
+const nomProv = k => (k === 'arma' && D.prov.arma ? ARMAS[D.prov.arma].n : PROV[k].n);
+/* renglón en las pantallas donde se elige la noche */
+function filaProv(vuelve) {
+  const v = Object.keys(D.prov);
+  return h(
+    'button',
+    { cl: 'fila-prov' + (v.length ? ' llena' : ''), on: () => tienda('prov', vuelve) },
+    h('span', { cl: 'fp-ic' }, v.length ? v.map(k => (k === 'arma' ? icono(D.prov.arma) : dibujo(PROV[k].i, 72))) : dibujo('tienda', 72)),
+    h('span', { cl: 'fp-tx' }, v.length ? 'Provista: ' + v.map(nomProv).join(' y ') : 'Salís sin provista'),
+    h('b', {}, v.length ? 'Cambiar' : 'Comprar')
+  );
+}
+let tiendaVuelve = null;
+const abreTienda = () => tienda('mej', menu);
+const PESTANAS = [
+  ['mej', 'Mejoras', () => pestMejoras()],
+  ['her', 'Herrería', () => pestHerreria()],
+  ['prov', 'Provista', () => pestProvista()]
+];
+function tienda(cual, vuelve) {
+  const mismo = $('.tienda') && $('.tienda').dataset.p === cual,
+    y0 = mismo ? $('.pant').scrollTop : 0;
+  if (vuelve) tiendaVuelve = vuelve;
+  pant([
+    h(
+      'div',
+      { cl: 'tope' },
+      h('button', { cl: 'atras', on: () => (tiendaVuelve || menu)() }, '‹ Volver'),
+      h('h2', {}, 'Tienda'),
+      h('span', { cl: 'mon', 'aria-label': D.mon + ' monedas' }, moneda(), String(D.mon))
+    ),
+    h(
+      'div',
+      { cl: 'top-pest tienda', 'data-p': cual },
+      PESTANAS.map(([id, n]) => h('button', { cl: 'pest' + (id === cual ? ' on' : ''), 'aria-pressed': String(id === cual), on: () => tienda(id) }, n))
+    ),
+    ...PESTANAS.find(p => p[0] === cual)[2]()
+  ]);
+  if (y0) $('.pant').scrollTop = y0;
+}
+/* Mejoras en fichas de a dos; la Promesa ocupa la fila entera */
+function pestMejoras() {
+  return [
+    h('p', { cl: 'receta-ayuda' }, 'Quedan para siempre, en todas las partidas.'),
+    h(
+      'div',
+      { cl: 'mej-grilla' },
+      Object.keys(MEJ).map(k => {
+        const m = MEJ[k],
+          l = mj(k),
+          c = m.c * (l + 1),
+          x = l >= m.m;
+        return h(
+          'div',
+          { cl: 'mej' + (m.m === 1 ? ' ancha' : '') + (x ? ' max' : '') },
+          dibujo(ICMEJ[k], 96),
+          h('div', { cl: 'mej-tx' }, h('h3', {}, m.n), h('p', {}, m.d), m.m > 1 ? pips(l, m.m) : null),
+          botonPrecio(m.n, c, x, () => {
+            D.mej[k] = l + 1;
+            tienda('mej');
+          })
+        );
+      })
+    )
+  ];
+}
+const botonPrecio = (n, c, max, f) =>
+  h(
+    'button',
+    {
+      cl: 'precio',
+      disabled: max || D.mon < c,
+      'aria-label': max ? n + ' al máximo' : `Comprar ${n} por ${c} monedas`,
+      on() {
+        if (D.mon < c) return;
+        D.mon -= c;
+        f();
+        guardar();
+      }
+    },
+    max ? 'Máx.' : [moneda(), String(c)]
+  );
+function pestHerreria() {
+  const pc = Math.round(HERR.d * 100);
+  return [
+    h('p', { cl: 'receta-ayuda' }, `+${pc} % de daño al arma por nivel, para siempre.`),
+    h(
+      'div',
+      { cl: 'mej-grilla herr' },
+      Object.keys(ARMAS).map(k => {
+        const l = hj(k),
+          x = l >= HERR.m;
+        return h(
+          'div',
+          { cl: 'mej' + (x ? ' max' : '') },
+          icono(k),
+          h('div', { cl: 'mej-tx' }, h('h3', {}, ARMAS[k].n), pips(l, HERR.m), h('p', {}, l ? `+${l * pc} % de daño` : 'Sin mejorar')),
+          botonPrecio(ARMAS[k].n, HERR.c * (l + 1), x, () => {
+            D.her[k] = l + 1;
+            tienda('her');
+          })
+        );
+      })
+    )
+  ];
+}
+function pestProvista() {
+  const n = Object.keys(D.prov).length;
+  return [
+    h('p', { cl: 'receta-ayuda' }, `Para la próxima noche, hasta ${MAXPROV} cosas. Se gastan al salir.`),
+    ...Object.keys(PROV).map(k => {
+      const o = PROV[k],
+        ya = D.prov[k],
+        lleno = !ya && n >= MAXPROV;
+      return h(
+        'div',
+        { cl: 'carta venta' + (ya ? ' sel' : '') },
+        k === 'arma' && ya ? icono(ya) : dibujo(o.i, 96),
+        h('div', {}, h('h3', {}, nomProv(k)), h('p', {}, k === 'arma' && ya ? 'Tu arma de repuesto.' : o.d)),
+        h(
+          'button',
+          {
+            cl: 'precio' + (ya ? ' devuelve' : ''),
+            disabled: !ya && (lleno || D.mon < o.c),
+            'aria-label': ya ? `Devolver ${nomProv(k)} y recuperar ${o.c} monedas` : `Comprar ${o.n} por ${o.c} monedas`,
+            on() {
+              if (ya) {
+                delete D.prov[k];
+                D.mon += o.c;
+              } else if (k === 'arma') return eligeArma();
+              else {
+                D.prov[k] = 1;
+                D.mon -= o.c;
+              }
+              guardar();
+              tienda('prov');
+            }
+          },
+          ya ? 'Devolver' : [moneda(), String(o.c)]
+        )
+      );
+    }),
+    h('p', { cl: 'nota' }, n >= MAXPROV ? 'Ya llevás dos cosas. Devolvé una para cambiarla.' : `Llevás ${n} de ${MAXPROV}. Si te arrepentís, devolvés y recuperás las monedas.`)
+  ];
+}
+function eligeArma() {
+  const propia = PERS[D.p].arma,
+    cierra = () => fondo.remove();
+  const hoja = h(
+    'div',
+    { cl: 'hoja', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Elegí tu arma de repuesto' },
+    h('button', { cl: 'cerrar', on: cierra, 'aria-label': 'Cerrar' }, '✕'),
+    h('h3', {}, '¿Qué arma llevás?'),
+    h('p', {}, `${PERS[D.p].n} ya sale con ${ARMAS[propia].n}. Si elegís la misma, arranca un nivel más alta.`),
+    h(
+      'div',
+      { cl: 'elige-arma' },
+      Object.keys(ARMAS).map(k =>
+        h(
+          'button',
+          {
+            on() {
+              if (D.mon < PROV.arma.c || D.prov.arma) return;
+              D.mon -= PROV.arma.c;
+              D.prov.arma = k;
+              guardar();
+              tienda('prov');
+            }
+          },
+          icono(k),
+          h('span', {}, ARMAS[k].n)
+        )
+      )
+    )
+  );
+  const fondo = h('div', { cl: 'hoja-fondo', on: e => e.target === fondo && cierra() }, hoja);
+  $('.pant').append(fondo);
+  hoja.querySelector('.cerrar').focus();
 }
 
 // Escena: dibujo de la escena en cada cuadro.
@@ -8953,7 +9249,10 @@ addEventListener('popstate', () => {
     guarda();
     return;
   }
-  if (modo === 'fin' || (modo === 'menu' && $('.tope'))) menu();
+  if (modo === 'fin' || (modo === 'menu' && $('.tope'))) {
+    const a = $('.atras'); // en la Tienda vuelve a la pantalla de donde se entró
+    a ? a.click() : menu();
+  }
 });
 
 // Ciclo: ciclo principal y arranque.

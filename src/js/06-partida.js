@@ -56,6 +56,8 @@ function nueva(demo) {
     gas: 0,
     gst: 0, // total gastado en el almacén esta noche
     ros: 0, // 1 si lo que te levanta es un rosario comprado
+    mg: 0, // mango guardado y petardos de la provista
+    pet: 0,
     vis: null,
     xv: 0, // vida máxima de más por la chipa del almacén
     bu: {}, // refuerzos activos: segundos que quedan
@@ -219,6 +221,7 @@ function jefe(t, s) {
       r0 = t === 'mboitui' ? 22 : 20;
     for (let i = 0; i < n; i++) crea(sg, x, y, { cab: e, i: i + 1, r: r0 - i * 1.1, k: 1 - i * 0.055 });
   }
+  if (G.pet) toma({ t: 'petardo' });
   aviso(s === 2 && !G.gano ? e.nm + ' salió a buscarte' : 'Se acerca ' + e.nm);
   son('jefe');
   vib([80, 60, 120]);
@@ -497,6 +500,7 @@ function dana(d) {
   vib(35);
   texto(p.x, p.y - 30, '-' + Math.round(d), '#ff7a66', 1);
   chispas(p.x, p.y, '#e2492f', 8);
+  mangoGuardado();
   if (p.hp <= 0) {
     if (G.rev > 0) {
       G.rev--;

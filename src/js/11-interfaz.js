@@ -90,7 +90,7 @@ function menu() {
         h(
           'nav',
           { cl: 'iconos' + (NUBE.url ? ' seis' : '') },
-          ico('Mejoras', 'mej', mejoras),
+          ico('Tienda', 'mej', abreTienda),
           ico('Bestiario', 'bes', bestiario),
           ico('Habilidades', 'hab', habilidades),
           NUBE.url ? ico('Top', 'top', top10) : null,
@@ -307,7 +307,8 @@ function jugar() {
         h('p', {}, 'Elegí lugar, personaje y dificultad.'),
         h('b', {}, `${abiertos} de ${ORDEN.length} lugares · Mejor noche ${fmt(D.best)}`)
       )
-    )
+    ),
+    filaProv(jugar)
   ]);
 }
 const barra = (t, x) =>
@@ -389,6 +390,7 @@ function prepara(keep) {
           ? 'La noche original.'
           : 'Superá esta noche para abrir la siguiente.'
     ),
+    filaProv(prepara),
     bt(
       (MAPAS[D.mapa] || MAPAS.monte).go,
       () => {
@@ -400,7 +402,6 @@ function prepara(keep) {
   ]);
   if (y0) $('.pant').scrollTop = y0;
 }
-/* Mejoras en fichas de a dos; la Promesa ocupa la fila entera */
 const ICMEJ = { vida: 'corazon', fuer: 'machete', vel: 'alpar', exp: 'pluma', mon: 'ojo', cam: 'cartas', rev: 'rosario' };
 const dibujo = (id, px) => {
   const c = document.createElement('canvas'),
@@ -412,51 +413,13 @@ const dibujo = (id, px) => {
   c.setAttribute('aria-hidden', 'true');
   return c;
 };
-function mejoras() {
-  const y0 = $('.pant') && $('.pant').scrollTop;
-  pant([
-    cab('Mejoras'),
-    h('p', {}, 'Quedan para siempre, en todas las partidas.'),
-    h(
-      'div',
-      { cl: 'mej-grilla' },
-      Object.keys(MEJ).map(k => {
-        const m = MEJ[k],
-          l = mj(k),
-          c = m.c * (l + 1),
-          x = l >= m.m;
-        return h(
-          'div',
-          { cl: 'mej' + (m.m === 1 ? ' ancha' : '') + (x ? ' max' : '') },
-          dibujo(ICMEJ[k], 96),
-          h('div', { cl: 'mej-tx' }, h('h3', {}, m.n), h('p', {}, m.d), m.m > 1 ? pips(l, m.m) : null),
-          h(
-            'button',
-            {
-              cl: 'precio',
-              disabled: x || D.mon < c,
-              'aria-label': x ? m.n + ' al máximo' : `Comprar ${m.n} por ${c} monedas`,
-              on() {
-                D.mon -= c;
-                D.mej[k] = l + 1;
-                guardar();
-                mejoras();
-              }
-            },
-            x ? 'Máx.' : [moneda(), String(c)]
-          )
-        );
-      })
-    )
-  ]);
-  if (y0) $('.pant').scrollTop = y0;
-}
 /* Guía: un renglón por tema; al tocarlo se despliega su explicación y se cierra el anterior */
 const TEMAS = [
   ['Moverte', 'alpar', 'Arrastrá un dedo por la pantalla. En computadora, flechas o WASD. Las armas atacan solas.'],
   ['Subir de nivel', 'cartas', 'Juntá las semillas que sueltan las criaturas. En cada nivel elegís una de tres cartas. Con Cambiar cartas ves otras tres.'],
   ['Armas y objetos', 'machete', 'Llevás hasta 4 de cada uno. Un arma en nivel 5 evoluciona si tenés su objeto. Todas están en Habilidades.'],
   ['Cántaros y cofres', 'cofre', 'Rompé los cántaros: dan mango, imán, petardo, monedas o tabaco. Las criaturas que brillan en rojo sueltan cofres.'],
+  ['La Tienda', 'moneda', 'Está en el menú. Mejoras y Herrería quedan para siempre: la Herrería da más daño a cada arma, hasta 5 niveles, y también vale cuando evoluciona. La Provista es para la próxima noche: llevás hasta dos cosas y se gastan al salir. Antes de salir podés devolverlas.'],
   ['El almacén', 'tienda', 'Dos veces por noche abre un almacén cerca: seguí la flecha verde y tocalo para entrar. Cada visita trae cuatro cosas distintas y casi nunca repite. Algunas sirven al momento y otras duran un rato: esas se ven arriba a la izquierda con los segundos que les quedan. Pagás con lo que juntaste en la noche y con lo que tenías guardado. En las noches difíciles sale más caro.'],
   ['Tragamonedas', 'tragamonedas', `Está dentro del almacén. Con tres dibujos iguales ganás un mango, un petardo, un imán o monedas. Tenés ${TIROS} tiros por visita, y ahí mismo ves la chance de cada premio.`],
   ['El Pombero', 'tabaco', 'Una vez por noche puede venir a pedirte tabaco. Lo comprás en el almacén o sale de los cántaros. Si le das, las criaturas se alejan de vos por 20 segundos. Si no, te manda una manada por 10 segundos. Donde él es el último jefe, no viene a pedir.'],
@@ -800,7 +763,7 @@ function ajustes() {
       }
     }),
     h('h3', {}, 'Restablecer progreso'),
-    h('p', { cl: 'nota' }, 'Borra monedas, mejoras, personajes, lugares abiertos, estrellas de la ruta, Bestiario y la partida en curso.'),
+    h('p', { cl: 'nota' }, 'Borra monedas, mejoras, herrería, provista, personajes, lugares abiertos, estrellas de la ruta, Bestiario y la partida en curso.'),
     bt('Restablecer progreso', borrar1, 'peligro')
   ]);
 }
@@ -811,7 +774,7 @@ function borrar1() {
     h(
       'p',
       {},
-      `Perdés ${D.mon} monedas, todas las mejoras, los personajes y lugares abiertos, las estrellas de la ruta, el Bestiario y la partida en curso. No se puede deshacer.`
+      `Perdés ${D.mon} monedas, todas las mejoras, la herrería, la provista, los personajes y lugares abiertos, las estrellas de la ruta, el Bestiario y la partida en curso. No se puede deshacer.`
     ),
     h('p', { cl: 'nota' }, 'Si querés guardarlo, copiá antes tu código de respaldo en Ajustes.'),
     bt('No, volver a Ajustes', ajustes, 'pr'),
@@ -851,6 +814,7 @@ function empezar() {
   modo = 'juego';
   ui.replaceChildren();
   $('#hud').hidden = false;
+  usaProvista();
   pintaItems();
   HU = {};
   aviso(
@@ -1136,7 +1100,7 @@ function perder() {
     bt('Otra vez', empezar, rev && D.mon >= costoRev() ? '' : 'pr'),
     G.ruta
       ? h('div', { cl: 'dos' }, bt('Ver la ruta', ruta), bt('Menú', menu))
-      : h('div', { cl: 'dos' }, bt('Mejoras', mejoras), bt('Menú', menu))
+      : h('div', { cl: 'dos' }, bt('Tienda', abreTienda), bt('Menú', menu))
   ]);
 }
 function victoria() {
@@ -1168,7 +1132,7 @@ function victoria() {
       ),
       G.ruta
         ? h('div', { cl: 'dos' }, bt('Ver la ruta', ruta), bt('Menú', menu))
-        : h('div', { cl: 'dos' }, bt('Mejoras', mejoras), bt('Menú', menu))
+        : h('div', { cl: 'dos' }, bt('Tienda', abreTienda), bt('Menú', menu))
     ],
     { cl: '' }
   );

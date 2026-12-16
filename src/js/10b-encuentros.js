@@ -383,6 +383,8 @@ function llevas() {
   const l = [];
   if (G.tab) l.push(['tabaco', 'Tabaco']);
   if (G.rev) l.push(['rosario', G.ros ? 'Rosario bendito' : 'Promesa']);
+  if (G.mg) l.push(['mango', 'Mango guardado']);
+  if (G.pet) l.push(['petardo', 'Petardos para jefes']);
   if (G.xv) l.push(['chipa', `+${G.xv} de vida`]);
   if (G.cam) l.push(['cartas', G.cam === 1 ? '1 cambio de cartas' : G.cam + ' cambios de cartas']);
   for (const k in G.bu) l.push([k, `${COSAS[k].n}: ${Math.ceil(G.bu[k])} s`]);

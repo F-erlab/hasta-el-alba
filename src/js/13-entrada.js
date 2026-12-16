@@ -115,5 +115,8 @@ addEventListener('popstate', () => {
     guarda();
     return;
   }
-  if (modo === 'fin' || (modo === 'menu' && $('.tope'))) menu();
+  if (modo === 'fin' || (modo === 'menu' && $('.tope'))) {
+    const a = $('.atras'); // en la Tienda vuelve a la pantalla de donde se entró
+    a ? a.click() : menu();
+  }
 });
