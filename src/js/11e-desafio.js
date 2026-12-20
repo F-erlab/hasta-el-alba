@@ -5,7 +5,10 @@
    D.dsf = { d: día del mejor, b: mejor tiempo, k: bajas de ese, u: último día premiado,
              r: racha de días seguidos, rm: racha más larga, s: lo último que se mandó al top } */
 const DES_DIF = 1, // dificultad, como la noche 2
-  DES_PREMIO = r => 60 + 20 * Math.min(r - 1, 5); // monedas del primer intento del día, según la racha
+  DES_PREMIO = 60, // monedas del primer intento del día
+  // cada 3 días seguidos, un premio de racha que crece: 100, 150, 200, 250 y después 300 siempre
+  bonoRacha = r => (r > 0 && r % 3 === 0 ? Math.min(50 + (50 * r) / 3, 300) : 0),
+  proxBono = r => (Math.floor(r / 3) + 1) * 3; // el próximo día de racha con premio
 let desAct = null; // desafío de la partida actual (null: no es desafío)
 const DIA = 864e5;
 const hoyPY = () => new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10);
@@ -53,6 +56,19 @@ function varDes(o) {
 const dsf = () => D.dsf;
 const mejorHoy = () => (dsf().d === hoyPY() ? dsf().b | 0 : 0);
 const jugoHoy = () => dsf().u === hoyPY();
+// la racha que sigue viva: si el último día jugado no es hoy ni ayer, ya se cortó
+const rachaHoy = () => (dsf().u === hoyPY() || dsf().u === otroDia(hoyPY(), -1) ? dsf().r | 0 : 0);
+/* la racha arriba en el menú: la llama se apaga si hoy todavía no se jugó */
+const chipRacha = () => {
+  const r = rachaHoy(),
+    hoy = jugoHoy();
+  return h(
+    'button',
+    { cl: 'racha' + (hoy ? '' : ' fria'), on: desafio, 'aria-label': `Racha del desafío: ${r} días` + (hoy ? '' : ', hoy sin jugar') },
+    dibujo('fuego', 22),
+    String(r)
+  );
+};
 // el personaje del desafío se presta: el elegido vuelve al salir
 function restauraPers() {
   if (D.pd && PERS[D.pd]) D.p = D.pd;
@@ -80,10 +96,12 @@ function cuentaDesafio() {
     s.r = s.u === otroDia(dia, -1) ? (s.r | 0) + 1 : 1;
     s.rm = Math.max(s.rm | 0, s.r);
     s.u = dia;
-    const m = DES_PREMIO(s.r);
+    const b = bonoRacha(s.r),
+      m = DES_PREMIO + b;
     D.mon += m;
     D.gan += m;
-    G.dsPremio = m;
+    G.dsPremio = DES_PREMIO;
+    G.dsBono = b;
   }
 }
 const textoVars = o => o.vr.map(v => VARS[v].n).join(' y ');
@@ -99,7 +117,11 @@ function bloqueDes() {
       G.dsRec ? `¡Nuevo récord del día! ${fmt(s.b)}` : `Tu mejor de hoy: ${fmt(s.d === G.dsf ? s.b : G.t)}`
     ),
     G.dsPremio
-      ? h('p', { cl: 'mon' }, `Premio del día: +${G.dsPremio} monedas` + (s.r > 1 ? ` (${s.r} días seguidos)` : ''))
+      ? h('p', { cl: 'mon' }, `Premio del día: +${G.dsPremio} monedas`)
+      : null,
+    G.dsBono ? h('p', { cl: 'mon' }, `¡Racha de ${s.r} días! +${G.dsBono} monedas`) : null,
+    G.dsPremio && !G.dsBono
+      ? h('p', { cl: 'nota' }, `Racha: ${s.r} ${s.r > 1 ? 'días' : 'día'}. A los ${proxBono(s.r)} días ganás +${bonoRacha(proxBono(s.r))}.`)
       : null,
     miApodo() ? null : h('p', { cl: 'nota' }, 'Elegí un apodo en el Top para aparecer en el top del día.')
   );
@@ -112,8 +134,9 @@ function desafio() {
     p = PERS[o.p],
     m = MAPAS[o.m],
     b = mejorHoy(),
-    s = dsf(),
-    sigue = s.u === otroDia(hoyPY(), -1) ? (s.r | 0) + 1 : 1;
+    r = rachaHoy(),
+    sigue = jugoHoy() ? r : r + 1, // el día de racha que cuenta hoy
+    meta = bonoRacha(sigue) && !jugoHoy() ? sigue : proxBono(sigue);
   pant([
     cab('Desafío del día'),
     h('div', { cl: 'des-cab' }, vistaMapa(o.m), h('div', {}, h('h3', {}, m.n), h('p', {}, 'Con ' + p.n + ', ' + p.o.toLowerCase())), cara(o.p)),
@@ -128,12 +151,27 @@ function desafio() {
       'p',
       { cl: 'des-estado' },
       jugoHoy()
-        ? `Tu mejor de hoy: ${fmt(b)}` + (s.r > 1 ? ` · ${s.r} días seguidos` : '')
-        : `Premio por jugarlo hoy: +${DES_PREMIO(sigue)} monedas` + (sigue > 1 ? ` (${sigue} días seguidos)` : '')
+        ? `Tu mejor de hoy: ${fmt(b)}`
+        : `Premio por jugarlo hoy: +${DES_PREMIO + bonoRacha(sigue)} monedas` + (bonoRacha(sigue) ? ' con la racha' : '')
     ),
+    pistaRacha(r, sigue, meta),
     h('p', { cl: 'nota' }, 'Mañana hay otro. Cambia a la medianoche de Paraguay.'),
     h('div', { cl: 'pie' }, bt('Jugar el desafío', irDesafio, 'pr'), NUBE.url ? bt('Top de hoy', () => top10('hoy')) : null)
   ]);
+}
+/* la racha en la pantalla del desafío: tres casillas por tanda, la última con su premio */
+function pistaRacha(r, sigue, meta) {
+  const ini = meta - 3;
+  return h(
+    'div',
+    { cl: 'des-racha' },
+    h('p', {}, dibujo('fuego', 20), h('b', {}, `Racha: ${r} ${r === 1 ? 'día' : 'días'}`), h('span', {}, `Día ${meta}: +${bonoRacha(meta)}`)),
+    h(
+      'div',
+      { cl: 'casillas' },
+      [1, 2, 3].map(i => h('i', { cl: ini + i <= r ? 'si' : ini + i === sigue && !jugoHoy() ? 'hoy' : '' }, String(ini + i)))
+    )
+  );
 }
 /* carta en Jugar */
 function cartaDesafio() {
