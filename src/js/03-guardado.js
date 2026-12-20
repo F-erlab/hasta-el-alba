@@ -13,6 +13,10 @@ const BASE = () => ({
   pers: ['jacinta'],
   p: 'jacinta',
   mej: {},
+  lg: {}, // logros ganados (11f-logros.js)
+  lc: {}, // lo que hace falta anotar para algunos logros
+  dsf: {}, // desafío del día (11e-desafio.js)
+  pd: '', // personaje elegido mientras se juega el desafío con otro
   vj: 3, // reglas con que se compraron las mejoras (ver ajustaMejoras en 11d-tienda.js)
   her: {}, // herrería: nivel de cada arma
   prov: {}, // provista para la próxima noche
@@ -66,7 +70,11 @@ function cargarCodigo(s) {
   for (const k in b) if (k in o && typeof o[k] === typeof b[k]) b[k] = o[k];
   b.pers = b.pers.filter(p => PERS[p]);
   if (!b.pers.includes('jacinta')) b.pers.push('jacinta');
-  if (!b.pers.includes(b.p)) b.p = 'jacinta';
+  // pd: el elegido mientras se juega el desafío con otro personaje
+  if (!PERS[b.pd]) b.pd = '';
+  if (b.pd && !b.pers.includes(b.pd)) b.pd = 'jacinta';
+  if (!b.pd && !b.pers.includes(b.p)) b.p = 'jacinta';
+  for (const k of ['lg', 'lc', 'dsf']) if (!b[k] || Array.isArray(b[k])) b[k] = {};
   b.max = clamp(b.max | 0, 0, 4);
   if (!MAPAS[b.mapa]) b.mapa = 'monte';
   b.noche = clamp(b.noche | 0, 0, b.max);
@@ -119,7 +127,8 @@ const CAMPOS = [
   'xv',
   'bu',
   'ult',
-  'cofre'
+  'cofre',
+  'dsf'
 ];
 function guardaPartida() {
   if (!G || G.demo || G.fin > 0 || !['juego', 'pausa', 'nivel', 'cofre'].includes(modo)) return;
@@ -155,8 +164,11 @@ function retomar() {
   const o = leePartida();
   if (!o) return menu();
   guarda();
+  restauraPers();
+  desAct = o.dsf ? reto(o.dsf) : null;
+  if (desAct) D.pd = D.p;
   D.p = o.q;
-  if (MAPAS[o.m]) D.mapa = o.m;
+  if (MAPAS[o.m] && !desAct) D.mapa = o.m;
   rutaAct = o.ruta && DEPTOS[o.ruta] ? o.ruta : null;
   nueva();
   for (const k of CAMPOS) if (o[k] !== undefined) G[k] = o[k];

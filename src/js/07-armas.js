@@ -305,7 +305,7 @@ function armas(dt) {
   for (const k in G.w) {
     const L = G.kai > 0 ? 6 : G.w[k],
       s0 = ARMAS[k].lv[L - 1],
-      s = D.her[k] ? { ...s0, dm: s0.dm * filo(k) } : s0, // lo afilado en la herrería
+      s = hj(k) ? { ...s0, dm: s0.dm * filo(k) } : s0, // lo afilado en la herrería
       ev = L > 5;
     if (k === 'luci') {
       G.luca += dt * (ev ? 3 : 2.5);

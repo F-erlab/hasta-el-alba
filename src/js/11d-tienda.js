@@ -10,7 +10,7 @@ const HERR = { m: 15, c: 75, d: 0.02 }, // niveles por arma, precio del primero 
   };
 // lo comprado antes de la versión 41 no tiene anotado el pago: se devuelve el precio de entonces (v)
 const devuelve = k => clamp(D.pago[k] ?? PROV[k].v, 0, PROV[k].c);
-const hj = k => clamp(D.her[k] | 0, 0, HERR.m);
+const hj = k => (desAct ? 0 : clamp(D.her[k] | 0, 0, HERR.m)); // en el desafío no cuenta
 const textoHerr = k => `Herrería nivel ${hj(k)}: +${Math.round(hj(k) * HERR.d * 100)} % de daño`;
 const filo = k => 1 + hj(k) * HERR.d;
 /* solo lo que existe, por si el código de respaldo viene raro */
@@ -93,7 +93,7 @@ function avisaAjuste() {
 /* al arrancar la noche se gasta la provista */
 function usaProvista() {
   const v = D.prov;
-  if (!Object.keys(v).length) return;
+  if (!Object.keys(v).length || desAct) return; // en el desafío queda para la próxima
   if (ARMAS[v.arma]) G.w[v.arma] = (G.w[v.arma] || 0) + 1; // si ya era la suya, un nivel más
   if (v.mango) G.mg = 1;
   if (v.petardo) G.pet = 1;

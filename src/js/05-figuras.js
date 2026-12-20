@@ -1170,6 +1170,31 @@ const IC = {
     pa(g, 'M16 9H20Q19 20 22 26Q16 22 16 9Z', '#ffe3a6');
     pa(g, 'M21 29H27L28 37H20Z', '#d8932f');
     pa(g, 'M14 37H34V43H14Z', '#8a4b2a');
+  },
+  medalla: g => {
+    pa(g, 'M13 3H22L27 20H19Z', '#b8402e');
+    pa(g, 'M35 3H26L21 20H29Z', '#3a77b8');
+    pa(g, 'M16 3H19L24 20H21Z', '#e06a52');
+    ov(g, 24, 31, 14, 14, '#9a6418');
+    ov(g, 24, 30, 13, 13, '#ffc45e');
+    ov(g, 24, 30, 9.5, 9.5, '#e0a83a');
+    let s = '';
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + (i * Math.PI) / 5,
+        r = i % 2 ? 3 : 7;
+      s += (i ? 'L' : 'M') + (24 + Math.cos(a) * r).toFixed(2) + ' ' + (30 + Math.sin(a) * r).toFixed(2);
+    }
+    pa(g, s + 'Z', '#fff1c8');
+    li(g, 'M15 25A10 10 0 0 1 21 20', '#ffe9b0', 2);
+  },
+  calendario: g => {
+    pa(g, 'M7 10H41V42Q41 44 39 44H9Q7 44 7 42Z', '#efe2c4');
+    pa(g, 'M7 10H41V19H7Z', '#b8402e');
+    for (const x of [15, 33]) {
+      li(g, `M${x} 6V13`, '#5a2418', 3.2);
+    }
+    for (let i = 0; i < 9; i++) ov(g, 14 + (i % 3) * 10, 25 + ((i / 3) | 0) * 7, 2.4, 2.4, i === 4 ? '#e0a83a' : '#b9a888');
+    ov(g, 24, 32, 5, 5, '#ffc45e');
   }
 };
 const IS = {};

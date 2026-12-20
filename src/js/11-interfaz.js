@@ -51,6 +51,9 @@ function menu() {
   modo = 'menu';
   $('#aviso').style.opacity = 0;
   $('#hud').hidden = true;
+  desAct = null;
+  restauraPers();
+  revisaLogros();
   nueva(1);
   const est = totalEst(),
     tope = Object.keys(DEPTOS).length * 3,
@@ -83,12 +86,16 @@ function menu() {
         { cl: 'caja' },
         hay ? bt('Continuar partida', retomar, 'pr') : null,
         bt('Jugar', jugar, hay ? '' : 'pr'),
+        jugoHoy()
+          ? null
+          : h('button', { cl: 'bt des-menu', on: desafio }, h('span', {}, 'Desafío del día'), h('small', {}, `${MAPAS[reto(hoyPY()).m].n} con ${PERS[reto(hoyPY()).p].n} · sin jugar`)),
         h(
           'nav',
-          { cl: 'iconos' + (NUBE.url ? ' seis' : '') },
+          { cl: 'iconos' + (NUBE.url ? ' siete' : ' seis') },
           ico('Tienda', 'mej', abreTienda),
           ico('Bestiario', 'bes', bestiario),
           ico('Habilidades', 'hab', habilidades),
+          ico('Logros', 'log', logros),
           NUBE.url ? ico('Top', 'top', top10) : null,
           ico('Guía', 'gui', guia),
           ico('Ajustes', 'aju', ajustes)
@@ -99,6 +106,7 @@ function menu() {
     { cl: '', id: 'menu', crudo: 1, raiz: 1 }
   );
   if (D.aj) avisaAjuste();
+  else if (nuevosLogros.length) avisaLogros();
 }
 const moneda = () => {
   const c = document.createElement('canvas');
@@ -107,7 +115,7 @@ const moneda = () => {
   return c;
 };
 /* íconos del menú: dibujados con el mismo estilo que los objetos del juego */
-const ICO = { mej: 'mejora', bes: 'libro', hab: 'machete', gui: 'farol', aju: 'engranaje', top: 'trofeo' };
+const ICO = { mej: 'mejora', bes: 'libro', hab: 'machete', gui: 'farol', aju: 'engranaje', top: 'trofeo', log: 'medalla' };
 // recorta lo dibujado de cada ícono y lo centra, así todos ocupan lo mismo
 const centrado = s => {
   const w = s.width,
@@ -283,6 +291,7 @@ function miniRuta() {
   return c;
 }
 function jugar() {
+  restauraPers();
   const tope = Object.keys(DEPTOS).length * 3,
     abiertos = ORDEN.filter(abierto).length;
   pant([
@@ -305,6 +314,7 @@ function jugar() {
         h('b', {}, `${abiertos} de ${ORDEN.length} lugares · Mejor noche ${fmt(D.best)}`)
       )
     ),
+    cartaDesafio(),
     filaProv(jugar)
   ]);
 }
@@ -422,6 +432,7 @@ function prepara(keep) {
         (MAPAS[D.mapa] || MAPAS.monte).go,
         () => {
           rutaAct = null;
+          desAct = null;
           empezar();
         },
         'pr'
@@ -448,7 +459,7 @@ const TEMAS = [
   ['Armas y objetos', 'machete', 'Llevás hasta 4 de cada uno. En la noche suben hasta nivel 5, y un arma en nivel 5 evoluciona si tenés su objeto. Ese nivel arranca de cero cada noche; el de la Herrería queda para siempre. Todas están en Habilidades.'],
   ['Cántaros y cofres', 'cofre', 'Rompé los cántaros: dan mango, imán, petardo, monedas o tabaco. Las criaturas que brillan en rojo sueltan cofres.'],
   ['La Tienda', 'moneda', 'Está en el menú. Mejoras y Herrería quedan para siempre: la Herrería da más daño a cada arma, hasta 15 niveles, y también vale cuando evoluciona. La Provista es para la próxima noche: llevás hasta dos cosas y se gastan al salir. Antes de salir podés devolverlas.'],
-  ['El almacén', 'tienda', 'Dos veces por noche abre un almacén cerca: seguí la flecha verde y tocalo para entrar. Cada visita trae cuatro cosas distintas y casi nunca repite. Algunas sirven al momento y otras duran un rato: esas se ven arriba a la izquierda con los segundos que les quedan. Pagás con lo que juntaste en la noche y con lo que tenías guardado. En las noches difíciles sale más caro.'],
+  ['El almacén', 'tienda', 'Dos veces por noche abre un almacén cerca: seguí la flecha verde y tocalo para entrar. Cada visita trae cuatro cosas distintas y casi nunca repite. Algunas sirven al momento y otras duran un rato: esas se ven arriba a la izquierda con los segundos que les quedan. Pagás con lo que juntaste en la noche y con lo que tenías guardado (en el desafío del día, solo con lo de la noche). En las noches difíciles sale más caro.'],
   ['Tragamonedas', 'tragamonedas', `Está dentro del almacén. Con tres dibujos iguales ganás un mango, un petardo, un imán o monedas. Tenés ${TIROS} tiros por visita, y ahí mismo ves la chance de cada premio.`],
   ['El Pombero', 'tabaco', 'Una vez por noche puede venir a pedirte tabaco. Lo comprás en el almacén o sale de los cántaros. Si le das, las criaturas se alejan de vos por 20 segundos. Si no, te manda una manada por 10 segundos. Donde él es el último jefe, no viene a pedir.'],
   ["Ka'i ladrillo", 'kai', 'Muy de vez en cuando una criatura suelta un ka\'i ladrillo: por 3 segundos todas tus armas y objetos quedan al máximo. A veces también lo vende el almacén.'],
@@ -456,7 +467,9 @@ const TEMAS = [
   ['Ruta del alba', 'ruta', 'Una noche por departamento de Paraguay. Arrancás en Central y cada vez que amanece se abren los vecinos. Cada departamento da hasta tres estrellas: llegar al amanecer, no revivir y cumplir su reto. Asunción pide 30 estrellas.'],
   ['Zonas rojas', 'petardo', 'Si el suelo se marca en rojo, salí de ahí: en un instante cae un ataque fuerte. Una línea roja avisa que algo va a embestir.'],
   ['Desorientación', 'ojo', 'El grito de Mala Visión tuerce tu movimiento por un momento. Lo notás por los puntitos que giran sobre tu cabeza.'],
-  ['El Top', 'trofeo', 'Compará con otros jugadores quién aguantó más, quién venció más criaturas y quién ganó más plata. Entrá en Top desde el menú y elegí un apodo para aparecer. Gastar monedas no te baja de puesto.'],
+  ['El Top', 'trofeo', 'Compará con otros jugadores quién aguantó más, quién venció más criaturas y quién ganó más plata. En Hoy está el top del desafío del día. Entrá en Top desde el menú y elegí un apodo para aparecer. Gastar monedas no te baja de puesto.'],
+  ['Logros', 'medalla', 'Medallas por lo que vas haciendo: ganar noches, juntar estrellas, vencer criaturas, evolucionar armas y más. Cada una da monedas una sola vez. Lo que ya habías hecho antes también cuenta. Están en Logros, en el menú, con lo que te falta para cada una.'],
+  ['Desafío del día', 'calendario', 'Todos los días hay una noche nueva, igual para todos: el mismo lugar, el mismo personaje y las mismas variantes. Se juega sin mejoras, sin herrería y sin provista, así gana el que mejor juega. Vale lo que aguantes y podés intentarlo todas las veces que quieras. La primera vez de cada día da monedas, y más si lo jugás varios días seguidos. Cambia a la medianoche de Paraguay.'],
   ['Pausa', 'terere', 'Con el botón de arriba a la derecha, o Esc en computadora.']
 ];
 function guia() {
@@ -815,7 +828,9 @@ function empezar() {
   pintaItems();
   HU = {};
   aviso(
-    G.ruta
+    G.dsf
+      ? 'Desafío del día'
+      : G.ruta
       ? DEPTOS[G.ruta].n
       : D.part
         ? 'Noche ' + (G.n + 1)
@@ -1016,6 +1031,8 @@ function cuentas() {
     G.cp = 1;
     D.part++;
   }
+  if (G.dsf) cuentaDesafio();
+  revisaLogros();
   guardar();
   enviarTop();
 }
@@ -1061,7 +1078,7 @@ function revivir() {
   aviso('Te levantás otra vez');
 }
 const botonRev = () => {
-  if (G.demo || G.p.hp > 0) return null;
+  if (G.demo || G.p.hp > 0 || G.dsf) return null; // en el desafío no se revive con monedas guardadas
   const c = costoRev(),
     ok = D.mon >= c;
   return h(
@@ -1092,12 +1109,16 @@ function perder() {
           ? `Faltaban ${fmt(f)} para enfrentar a ${NOM[G.m.jefes[2][1]]}.`
           : 'Estuviste a un paso del amanecer.'
     ),
+    G.dsf ? bloqueDes() : null,
     tabla(),
     abrio(),
+    bloqueLogros(),
     avG(),
     rev,
     bt('Otra vez', empezar, rev && D.mon >= costoRev() ? '' : 'pr'),
-    G.ruta
+    G.dsf
+      ? botonesDes()
+      : G.ruta
       ? h('div', { cl: 'dos' }, bt('Ver la ruta', ruta), bt('Menú', menu))
       : h('div', { cl: 'dos' }, bt('Tienda', abreTienda), bt('Menú', menu))
   ]);
@@ -1107,7 +1128,8 @@ function victoria() {
   sueltaJ();
   G.mon += 40 * (1 + G.n * 0.3);
   D.vict++;
-  const nu = !G.ruta && G.n === D.max && D.max < 4;
+  logrosVictoria();
+  const nu = !G.ruta && !G.dsf && G.n === D.max && D.max < 4;
   if (nu) D.max++;
   const pre = G.ruta ? premioRuta() : null;
   cuentas();
@@ -1116,8 +1138,10 @@ function victoria() {
       h('h2', {}, 'Amaneció'),
       h('p', {}, G.m.fin + (nu ? ` Se abrió la noche ${D.max + 1}.` : '')),
       pre,
+      G.dsf ? bloqueDes() : null,
       tabla(),
       abrio(),
+      bloqueLogros(),
       avG(),
       bt(
         'Seguir sin fin',
@@ -1129,8 +1153,10 @@ function victoria() {
         },
         'pr'
       ),
-      h('p', { cl: 'nota' }, 'Pasado el amanecer, las monedas rinden la tercera parte.'),
-      G.ruta
+      h('p', { cl: 'nota' }, G.dsf ? 'Si seguís, el tiempo sigue contando para el desafío.' : 'Pasado el amanecer, las monedas rinden la tercera parte.'),
+      G.dsf
+        ? botonesDes()
+        : G.ruta
         ? h('div', { cl: 'dos' }, bt('Ver la ruta', ruta), bt('Menú', menu))
         : h('div', { cl: 'dos' }, bt('Tienda', abreTienda), bt('Menú', menu))
     ],

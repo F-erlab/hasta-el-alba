@@ -66,6 +66,7 @@ function cumpleReto(d) {
 const pelRuta = d => clamp(Math.round(d.dif) + 1, 1, 5);
 function irRuta(id) {
   rutaAct = id;
+  desAct = null;
   D.rutaSel = id;
   guardar();
   empezar();
@@ -268,6 +269,7 @@ function pasa(k) {
   ruta(1);
 }
 function ruta(keep) {
+  restauraPers();
   const y0 = keep && $('.pant') ? $('.pant').scrollTop : 0;
   if (!DEPTOS[D.rutaSel]) D.rutaSel = RUTA0;
   const id = D.rutaSel,

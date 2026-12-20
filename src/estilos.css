@@ -1387,7 +1387,7 @@ h3 .niv {
 }
 .top-pest {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 8px;
 }
 .top-pest .pest {
@@ -1679,4 +1679,184 @@ h3 .niv {
     font-size: 18px;
     line-height: 1.1;
   }
+}
+
+/* Menú con siete íconos: dos filas, la de abajo centrada */
+.iconos.siete {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.siete .ico {
+  width: 25%;
+}
+
+/* Desafío del día */
+.des-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-color: #e0a83a;
+}
+.des-menu small {
+  font: 600 13px var(--tx, inherit);
+  opacity: 0.8;
+}
+.des-cab {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 10px;
+  border-radius: 16px;
+  background: var(--panel);
+  border: 1.5px solid var(--linea);
+}
+.des-cab canvas {
+  width: 80px;
+  height: 80px;
+  border-radius: 12px;
+  flex: none;
+}
+.des-cab > div {
+  flex: 1;
+}
+.des-cab canvas:last-child {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--panel2);
+}
+.des-cab h3 {
+  margin: 0 0 4px;
+}
+.des-cab p {
+  margin: 0;
+}
+.des-reglas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+.des-reglas li {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--panel);
+  line-height: 1.4;
+}
+.des-estado {
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
+  color: #ffc45e;
+}
+
+/* Logros */
+.logros-total {
+  margin: 0;
+  text-align: center;
+}
+.logros-grupo {
+  margin: 10px 2px 0;
+  font-size: 15px;
+  opacity: 0.85;
+}
+.logros {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.logro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 8px;
+  border-radius: 14px;
+  background: var(--panel);
+  border: 1.5px solid var(--linea);
+  text-align: center;
+}
+.logro > canvas {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  filter: grayscale(1) brightness(0.55);
+}
+.logro.si {
+  border-color: #e0a83a;
+}
+.logro.si > canvas {
+  filter: none;
+}
+.logro > div {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
+  gap: 4px;
+}
+.logro h3 {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.15;
+}
+.logro p {
+  flex: 1;
+  margin: 0;
+  font-size: 12.5px;
+  opacity: 0.8;
+  line-height: 1.3;
+}
+.logro small {
+  font-weight: 700;
+  font-size: 12.5px;
+  opacity: 0.8;
+}
+.logro small.ok {
+  color: #ffc45e;
+  opacity: 1;
+}
+.barrita {
+  position: relative;
+  height: 18px;
+  border-radius: 9px;
+  background: #0b1518;
+  overflow: hidden;
+}
+.barrita i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: #7fbf7a;
+}
+.barrita span {
+  position: relative;
+  display: block;
+  text-align: center;
+  font: 700 12px/18px var(--ti);
+}
+.logros-nuevos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  max-height: 46vh;
+  overflow: auto;
+}
+.logros-nuevos li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logros-nuevos canvas {
+  width: 32px;
+  height: 32px;
+}
+.logros-nuevos span {
+  flex: 1;
+}
+.logros-nuevos b {
+  color: #ffc45e;
 }

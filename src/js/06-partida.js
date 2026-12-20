@@ -3,7 +3,7 @@
 const SINFIN = 1 / 3; // pasado el amanecer las monedas rinden la tercera parte
 let G,
   modo = 'menu';
-const mj = k => clamp(D.mej[k] | 0, 0, MEJ[k].m);
+const mj = k => (desAct ? 0 : clamp(D.mej[k] | 0, 0, MEJ[k].m)); // en el desafío no cuentan
 const mv = k => mj(k) * MEJ[k].v; // lo que suma en total esa mejora
 function nueva(demo) {
   const c = PERS[D.p];
@@ -76,6 +76,14 @@ function nueva(demo) {
     G.n = d.dif;
     G.vr = varRuta(rutaAct);
     G.m = MAPAS[d.m];
+  }
+  // Desafío del día: lugar, dificultad y variantes del día; el personaje ya lo puso irDesafio.
+  if (!demo && desAct) {
+    G.dsf = desAct.dia;
+    G.dsB0 = mejorHoy();
+    G.n = desAct.dif;
+    G.vr = varDes(desAct);
+    G.m = MAPAS[desAct.m];
   }
   G.w[c.arma] = 1;
   G.cd[c.arma] = 0.3;
@@ -460,7 +468,7 @@ function mata(e) {
     G.flash = 0.7;
     G.hz.length = 0;
     G.ef.push({ t: 'onda', x: e.x, y: e.y, r: 460, l: 0.9, m: 0.9 });
-    if (!G.demo && e.slot != null) {
+    if (!G.demo && e.slot != null && !G.dsf) {
       const id = G.m.id,
         a = D.prog[id] || 0;
       if (e.slot + 1 > a) {

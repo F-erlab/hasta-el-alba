@@ -1400,7 +1400,7 @@ h3 .niv {
 }
 .top-pest {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 8px;
 }
 .top-pest .pest {
@@ -1692,6 +1692,186 @@ h3 .niv {
     font-size: 18px;
     line-height: 1.1;
   }
+}
+
+/* Menú con siete íconos: dos filas, la de abajo centrada */
+.iconos.siete {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.siete .ico {
+  width: 25%;
+}
+
+/* Desafío del día */
+.des-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-color: #e0a83a;
+}
+.des-menu small {
+  font: 600 13px var(--tx, inherit);
+  opacity: 0.8;
+}
+.des-cab {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 10px;
+  border-radius: 16px;
+  background: var(--panel);
+  border: 1.5px solid var(--linea);
+}
+.des-cab canvas {
+  width: 80px;
+  height: 80px;
+  border-radius: 12px;
+  flex: none;
+}
+.des-cab > div {
+  flex: 1;
+}
+.des-cab canvas:last-child {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--panel2);
+}
+.des-cab h3 {
+  margin: 0 0 4px;
+}
+.des-cab p {
+  margin: 0;
+}
+.des-reglas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+.des-reglas li {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--panel);
+  line-height: 1.4;
+}
+.des-estado {
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
+  color: #ffc45e;
+}
+
+/* Logros */
+.logros-total {
+  margin: 0;
+  text-align: center;
+}
+.logros-grupo {
+  margin: 10px 2px 0;
+  font-size: 15px;
+  opacity: 0.85;
+}
+.logros {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.logro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 8px;
+  border-radius: 14px;
+  background: var(--panel);
+  border: 1.5px solid var(--linea);
+  text-align: center;
+}
+.logro > canvas {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  filter: grayscale(1) brightness(0.55);
+}
+.logro.si {
+  border-color: #e0a83a;
+}
+.logro.si > canvas {
+  filter: none;
+}
+.logro > div {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
+  gap: 4px;
+}
+.logro h3 {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.15;
+}
+.logro p {
+  flex: 1;
+  margin: 0;
+  font-size: 12.5px;
+  opacity: 0.8;
+  line-height: 1.3;
+}
+.logro small {
+  font-weight: 700;
+  font-size: 12.5px;
+  opacity: 0.8;
+}
+.logro small.ok {
+  color: #ffc45e;
+  opacity: 1;
+}
+.barrita {
+  position: relative;
+  height: 18px;
+  border-radius: 9px;
+  background: #0b1518;
+  overflow: hidden;
+}
+.barrita i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: #7fbf7a;
+}
+.barrita span {
+  position: relative;
+  display: block;
+  text-align: center;
+  font: 700 12px/18px var(--ti);
+}
+.logros-nuevos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  max-height: 46vh;
+  overflow: auto;
+}
+.logros-nuevos li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logros-nuevos canvas {
+  width: 32px;
+  height: 32px;
+}
+.logros-nuevos span {
+  flex: 1;
+}
+.logros-nuevos b {
+  color: #ffc45e;
 }
 
 </style>
@@ -2401,6 +2581,10 @@ const BASE = () => ({
   pers: ['jacinta'],
   p: 'jacinta',
   mej: {},
+  lg: {}, // logros ganados (11f-logros.js)
+  lc: {}, // lo que hace falta anotar para algunos logros
+  dsf: {}, // desafío del día (11e-desafio.js)
+  pd: '', // personaje elegido mientras se juega el desafío con otro
   vj: 3, // reglas con que se compraron las mejoras (ver ajustaMejoras en 11d-tienda.js)
   her: {}, // herrería: nivel de cada arma
   prov: {}, // provista para la próxima noche
@@ -2454,7 +2638,11 @@ function cargarCodigo(s) {
   for (const k in b) if (k in o && typeof o[k] === typeof b[k]) b[k] = o[k];
   b.pers = b.pers.filter(p => PERS[p]);
   if (!b.pers.includes('jacinta')) b.pers.push('jacinta');
-  if (!b.pers.includes(b.p)) b.p = 'jacinta';
+  // pd: el elegido mientras se juega el desafío con otro personaje
+  if (!PERS[b.pd]) b.pd = '';
+  if (b.pd && !b.pers.includes(b.pd)) b.pd = 'jacinta';
+  if (!b.pd && !b.pers.includes(b.p)) b.p = 'jacinta';
+  for (const k of ['lg', 'lc', 'dsf']) if (!b[k] || Array.isArray(b[k])) b[k] = {};
   b.max = clamp(b.max | 0, 0, 4);
   if (!MAPAS[b.mapa]) b.mapa = 'monte';
   b.noche = clamp(b.noche | 0, 0, b.max);
@@ -2507,7 +2695,8 @@ const CAMPOS = [
   'xv',
   'bu',
   'ult',
-  'cofre'
+  'cofre',
+  'dsf'
 ];
 function guardaPartida() {
   if (!G || G.demo || G.fin > 0 || !['juego', 'pausa', 'nivel', 'cofre'].includes(modo)) return;
@@ -2543,8 +2732,11 @@ function retomar() {
   const o = leePartida();
   if (!o) return menu();
   guarda();
+  restauraPers();
+  desAct = o.dsf ? reto(o.dsf) : null;
+  if (desAct) D.pd = D.p;
   D.p = o.q;
-  if (MAPAS[o.m]) D.mapa = o.m;
+  if (MAPAS[o.m] && !desAct) D.mapa = o.m;
   rutaAct = o.ruta && DEPTOS[o.ruta] ? o.ruta : null;
   nueva();
   for (const k of CAMPOS) if (o[k] !== undefined) G[k] = o[k];
@@ -3922,6 +4114,31 @@ const IC = {
     pa(g, 'M16 9H20Q19 20 22 26Q16 22 16 9Z', '#ffe3a6');
     pa(g, 'M21 29H27L28 37H20Z', '#d8932f');
     pa(g, 'M14 37H34V43H14Z', '#8a4b2a');
+  },
+  medalla: g => {
+    pa(g, 'M13 3H22L27 20H19Z', '#b8402e');
+    pa(g, 'M35 3H26L21 20H29Z', '#3a77b8');
+    pa(g, 'M16 3H19L24 20H21Z', '#e06a52');
+    ov(g, 24, 31, 14, 14, '#9a6418');
+    ov(g, 24, 30, 13, 13, '#ffc45e');
+    ov(g, 24, 30, 9.5, 9.5, '#e0a83a');
+    let s = '';
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + (i * Math.PI) / 5,
+        r = i % 2 ? 3 : 7;
+      s += (i ? 'L' : 'M') + (24 + Math.cos(a) * r).toFixed(2) + ' ' + (30 + Math.sin(a) * r).toFixed(2);
+    }
+    pa(g, s + 'Z', '#fff1c8');
+    li(g, 'M15 25A10 10 0 0 1 21 20', '#ffe9b0', 2);
+  },
+  calendario: g => {
+    pa(g, 'M7 10H41V42Q41 44 39 44H9Q7 44 7 42Z', '#efe2c4');
+    pa(g, 'M7 10H41V19H7Z', '#b8402e');
+    for (const x of [15, 33]) {
+      li(g, `M${x} 6V13`, '#5a2418', 3.2);
+    }
+    for (let i = 0; i < 9; i++) ov(g, 14 + (i % 3) * 10, 25 + ((i / 3) | 0) * 7, 2.4, 2.4, i === 4 ? '#e0a83a' : '#b9a888');
+    ov(g, 24, 32, 5, 5, '#ffc45e');
   }
 };
 const IS = {};
@@ -4459,7 +4676,7 @@ medir();
 const SINFIN = 1 / 3; // pasado el amanecer las monedas rinden la tercera parte
 let G,
   modo = 'menu';
-const mj = k => clamp(D.mej[k] | 0, 0, MEJ[k].m);
+const mj = k => (desAct ? 0 : clamp(D.mej[k] | 0, 0, MEJ[k].m)); // en el desafío no cuentan
 const mv = k => mj(k) * MEJ[k].v; // lo que suma en total esa mejora
 function nueva(demo) {
   const c = PERS[D.p];
@@ -4532,6 +4749,14 @@ function nueva(demo) {
     G.n = d.dif;
     G.vr = varRuta(rutaAct);
     G.m = MAPAS[d.m];
+  }
+  // Desafío del día: lugar, dificultad y variantes del día; el personaje ya lo puso irDesafio.
+  if (!demo && desAct) {
+    G.dsf = desAct.dia;
+    G.dsB0 = mejorHoy();
+    G.n = desAct.dif;
+    G.vr = varDes(desAct);
+    G.m = MAPAS[desAct.m];
   }
   G.w[c.arma] = 1;
   G.cd[c.arma] = 0.3;
@@ -4916,7 +5141,7 @@ function mata(e) {
     G.flash = 0.7;
     G.hz.length = 0;
     G.ef.push({ t: 'onda', x: e.x, y: e.y, r: 460, l: 0.9, m: 0.9 });
-    if (!G.demo && e.slot != null) {
+    if (!G.demo && e.slot != null && !G.dsf) {
       const id = G.m.id,
         a = D.prog[id] || 0;
       if (e.slot + 1 > a) {
@@ -5295,7 +5520,7 @@ function armas(dt) {
   for (const k in G.w) {
     const L = G.kai > 0 ? 6 : G.w[k],
       s0 = ARMAS[k].lv[L - 1],
-      s = D.her[k] ? { ...s0, dm: s0.dm * filo(k) } : s0, // lo afilado en la herrería
+      s = hj(k) ? { ...s0, dm: s0.dm * filo(k) } : s0, // lo afilado en la herrería
       ev = L > 5;
     if (k === 'luci') {
       G.luca += dt * (ev ? 3 : 2.5);
@@ -5884,7 +6109,7 @@ function paso1(dt) {
     }
   }
   cura(G.S.reg * dt);
-  if (G.ruta && G.p.hp < G.S.vida * G.mh) G.mh = Math.max(0, G.p.hp / G.S.vida);
+  if (G.p.hp < G.S.vida * G.mh) G.mh = Math.max(0, G.p.hp / G.S.vida);
   rejilla();
   if (G.fin <= 0) director(dt);
   armas(dt);
@@ -6066,7 +6291,10 @@ function paso1(dt) {
       G.lv++;
       subeNivel();
     }
-    if (modo === 'juego' && !G.demo) encuentros(dt);
+    if (modo === 'juego' && !G.demo) {
+      encuentros(dt);
+      logrosVivo(dt);
+    }
   }
 }
 function toma(o) {
@@ -6235,12 +6463,13 @@ const vienePombero = () => !G.po && !G.m.jefes.some(j => j[1] === 'pombero');
 /* Se paga primero con lo juntado esta noche y después con lo guardado.
    G.gas es lo gastado de esta noche que cuentas() todavía no descontó. */
 const deNoche = () => Math.max(0, Math.floor(G.mon - (G.cob || 0) - G.gas));
-const plata = () => D.mon + deNoche();
+const plata = () => (desAct ? 0 : D.mon) + deNoche(); // en el desafío, solo lo de esta noche
 function paga(c) {
   if (plata() < c) return false;
   const n = Math.min(c, deNoche());
   G.gas += n;
   G.gst += c;
+  anotaLogro('alm', c);
   D.mon -= c - n;
   guardaPartida();
   return true;
@@ -6388,6 +6617,7 @@ function abrePombero() {
             on: elige(() => {
               G.tab--;
               G.paz = T_PAZ;
+              anotaLogro('tab');
               aviso('El Pombero te cuida');
               son('evo');
             })
@@ -6545,6 +6775,7 @@ function tragamonedas(e) {
       gira = false;
       if (g) {
         if (!g.m) llevate(g.i);
+        if (g.i === 'trofeo') anotaLogro('gordo');
         son('evo');
         vib([30, 40, 60]);
         dice.classList.add('gana');
@@ -6649,6 +6880,9 @@ function menu() {
   modo = 'menu';
   $('#aviso').style.opacity = 0;
   $('#hud').hidden = true;
+  desAct = null;
+  restauraPers();
+  revisaLogros();
   nueva(1);
   const est = totalEst(),
     tope = Object.keys(DEPTOS).length * 3,
@@ -6681,12 +6915,16 @@ function menu() {
         { cl: 'caja' },
         hay ? bt('Continuar partida', retomar, 'pr') : null,
         bt('Jugar', jugar, hay ? '' : 'pr'),
+        jugoHoy()
+          ? null
+          : h('button', { cl: 'bt des-menu', on: desafio }, h('span', {}, 'Desafío del día'), h('small', {}, `${MAPAS[reto(hoyPY()).m].n} con ${PERS[reto(hoyPY()).p].n} · sin jugar`)),
         h(
           'nav',
-          { cl: 'iconos' + (NUBE.url ? ' seis' : '') },
+          { cl: 'iconos' + (NUBE.url ? ' siete' : ' seis') },
           ico('Tienda', 'mej', abreTienda),
           ico('Bestiario', 'bes', bestiario),
           ico('Habilidades', 'hab', habilidades),
+          ico('Logros', 'log', logros),
           NUBE.url ? ico('Top', 'top', top10) : null,
           ico('Guía', 'gui', guia),
           ico('Ajustes', 'aju', ajustes)
@@ -6697,6 +6935,7 @@ function menu() {
     { cl: '', id: 'menu', crudo: 1, raiz: 1 }
   );
   if (D.aj) avisaAjuste();
+  else if (nuevosLogros.length) avisaLogros();
 }
 const moneda = () => {
   const c = document.createElement('canvas');
@@ -6705,7 +6944,7 @@ const moneda = () => {
   return c;
 };
 /* íconos del menú: dibujados con el mismo estilo que los objetos del juego */
-const ICO = { mej: 'mejora', bes: 'libro', hab: 'machete', gui: 'farol', aju: 'engranaje', top: 'trofeo' };
+const ICO = { mej: 'mejora', bes: 'libro', hab: 'machete', gui: 'farol', aju: 'engranaje', top: 'trofeo', log: 'medalla' };
 // recorta lo dibujado de cada ícono y lo centra, así todos ocupan lo mismo
 const centrado = s => {
   const w = s.width,
@@ -6881,6 +7120,7 @@ function miniRuta() {
   return c;
 }
 function jugar() {
+  restauraPers();
   const tope = Object.keys(DEPTOS).length * 3,
     abiertos = ORDEN.filter(abierto).length;
   pant([
@@ -6903,6 +7143,7 @@ function jugar() {
         h('b', {}, `${abiertos} de ${ORDEN.length} lugares · Mejor noche ${fmt(D.best)}`)
       )
     ),
+    cartaDesafio(),
     filaProv(jugar)
   ]);
 }
@@ -7020,6 +7261,7 @@ function prepara(keep) {
         (MAPAS[D.mapa] || MAPAS.monte).go,
         () => {
           rutaAct = null;
+          desAct = null;
           empezar();
         },
         'pr'
@@ -7046,7 +7288,7 @@ const TEMAS = [
   ['Armas y objetos', 'machete', 'Llevás hasta 4 de cada uno. En la noche suben hasta nivel 5, y un arma en nivel 5 evoluciona si tenés su objeto. Ese nivel arranca de cero cada noche; el de la Herrería queda para siempre. Todas están en Habilidades.'],
   ['Cántaros y cofres', 'cofre', 'Rompé los cántaros: dan mango, imán, petardo, monedas o tabaco. Las criaturas que brillan en rojo sueltan cofres.'],
   ['La Tienda', 'moneda', 'Está en el menú. Mejoras y Herrería quedan para siempre: la Herrería da más daño a cada arma, hasta 15 niveles, y también vale cuando evoluciona. La Provista es para la próxima noche: llevás hasta dos cosas y se gastan al salir. Antes de salir podés devolverlas.'],
-  ['El almacén', 'tienda', 'Dos veces por noche abre un almacén cerca: seguí la flecha verde y tocalo para entrar. Cada visita trae cuatro cosas distintas y casi nunca repite. Algunas sirven al momento y otras duran un rato: esas se ven arriba a la izquierda con los segundos que les quedan. Pagás con lo que juntaste en la noche y con lo que tenías guardado. En las noches difíciles sale más caro.'],
+  ['El almacén', 'tienda', 'Dos veces por noche abre un almacén cerca: seguí la flecha verde y tocalo para entrar. Cada visita trae cuatro cosas distintas y casi nunca repite. Algunas sirven al momento y otras duran un rato: esas se ven arriba a la izquierda con los segundos que les quedan. Pagás con lo que juntaste en la noche y con lo que tenías guardado (en el desafío del día, solo con lo de la noche). En las noches difíciles sale más caro.'],
   ['Tragamonedas', 'tragamonedas', `Está dentro del almacén. Con tres dibujos iguales ganás un mango, un petardo, un imán o monedas. Tenés ${TIROS} tiros por visita, y ahí mismo ves la chance de cada premio.`],
   ['El Pombero', 'tabaco', 'Una vez por noche puede venir a pedirte tabaco. Lo comprás en el almacén o sale de los cántaros. Si le das, las criaturas se alejan de vos por 20 segundos. Si no, te manda una manada por 10 segundos. Donde él es el último jefe, no viene a pedir.'],
   ["Ka'i ladrillo", 'kai', 'Muy de vez en cuando una criatura suelta un ka\'i ladrillo: por 3 segundos todas tus armas y objetos quedan al máximo. A veces también lo vende el almacén.'],
@@ -7054,7 +7296,9 @@ const TEMAS = [
   ['Ruta del alba', 'ruta', 'Una noche por departamento de Paraguay. Arrancás en Central y cada vez que amanece se abren los vecinos. Cada departamento da hasta tres estrellas: llegar al amanecer, no revivir y cumplir su reto. Asunción pide 30 estrellas.'],
   ['Zonas rojas', 'petardo', 'Si el suelo se marca en rojo, salí de ahí: en un instante cae un ataque fuerte. Una línea roja avisa que algo va a embestir.'],
   ['Desorientación', 'ojo', 'El grito de Mala Visión tuerce tu movimiento por un momento. Lo notás por los puntitos que giran sobre tu cabeza.'],
-  ['El Top', 'trofeo', 'Compará con otros jugadores quién aguantó más, quién venció más criaturas y quién ganó más plata. Entrá en Top desde el menú y elegí un apodo para aparecer. Gastar monedas no te baja de puesto.'],
+  ['El Top', 'trofeo', 'Compará con otros jugadores quién aguantó más, quién venció más criaturas y quién ganó más plata. En Hoy está el top del desafío del día. Entrá en Top desde el menú y elegí un apodo para aparecer. Gastar monedas no te baja de puesto.'],
+  ['Logros', 'medalla', 'Medallas por lo que vas haciendo: ganar noches, juntar estrellas, vencer criaturas, evolucionar armas y más. Cada una da monedas una sola vez. Lo que ya habías hecho antes también cuenta. Están en Logros, en el menú, con lo que te falta para cada una.'],
+  ['Desafío del día', 'calendario', 'Todos los días hay una noche nueva, igual para todos: el mismo lugar, el mismo personaje y las mismas variantes. Se juega sin mejoras, sin herrería y sin provista, así gana el que mejor juega. Vale lo que aguantes y podés intentarlo todas las veces que quieras. La primera vez de cada día da monedas, y más si lo jugás varios días seguidos. Cambia a la medianoche de Paraguay.'],
   ['Pausa', 'terere', 'Con el botón de arriba a la derecha, o Esc en computadora.']
 ];
 function guia() {
@@ -7413,7 +7657,9 @@ function empezar() {
   pintaItems();
   HU = {};
   aviso(
-    G.ruta
+    G.dsf
+      ? 'Desafío del día'
+      : G.ruta
       ? DEPTOS[G.ruta].n
       : D.part
         ? 'Noche ' + (G.n + 1)
@@ -7614,6 +7860,8 @@ function cuentas() {
     G.cp = 1;
     D.part++;
   }
+  if (G.dsf) cuentaDesafio();
+  revisaLogros();
   guardar();
   enviarTop();
 }
@@ -7659,7 +7907,7 @@ function revivir() {
   aviso('Te levantás otra vez');
 }
 const botonRev = () => {
-  if (G.demo || G.p.hp > 0) return null;
+  if (G.demo || G.p.hp > 0 || G.dsf) return null; // en el desafío no se revive con monedas guardadas
   const c = costoRev(),
     ok = D.mon >= c;
   return h(
@@ -7690,12 +7938,16 @@ function perder() {
           ? `Faltaban ${fmt(f)} para enfrentar a ${NOM[G.m.jefes[2][1]]}.`
           : 'Estuviste a un paso del amanecer.'
     ),
+    G.dsf ? bloqueDes() : null,
     tabla(),
     abrio(),
+    bloqueLogros(),
     avG(),
     rev,
     bt('Otra vez', empezar, rev && D.mon >= costoRev() ? '' : 'pr'),
-    G.ruta
+    G.dsf
+      ? botonesDes()
+      : G.ruta
       ? h('div', { cl: 'dos' }, bt('Ver la ruta', ruta), bt('Menú', menu))
       : h('div', { cl: 'dos' }, bt('Tienda', abreTienda), bt('Menú', menu))
   ]);
@@ -7705,7 +7957,8 @@ function victoria() {
   sueltaJ();
   G.mon += 40 * (1 + G.n * 0.3);
   D.vict++;
-  const nu = !G.ruta && G.n === D.max && D.max < 4;
+  logrosVictoria();
+  const nu = !G.ruta && !G.dsf && G.n === D.max && D.max < 4;
   if (nu) D.max++;
   const pre = G.ruta ? premioRuta() : null;
   cuentas();
@@ -7714,8 +7967,10 @@ function victoria() {
       h('h2', {}, 'Amaneció'),
       h('p', {}, G.m.fin + (nu ? ` Se abrió la noche ${D.max + 1}.` : '')),
       pre,
+      G.dsf ? bloqueDes() : null,
       tabla(),
       abrio(),
+      bloqueLogros(),
       avG(),
       bt(
         'Seguir sin fin',
@@ -7727,8 +7982,10 @@ function victoria() {
         },
         'pr'
       ),
-      h('p', { cl: 'nota' }, 'Pasado el amanecer, las monedas rinden la tercera parte.'),
-      G.ruta
+      h('p', { cl: 'nota' }, G.dsf ? 'Si seguís, el tiempo sigue contando para el desafío.' : 'Pasado el amanecer, las monedas rinden la tercera parte.'),
+      G.dsf
+        ? botonesDes()
+        : G.ruta
         ? h('div', { cl: 'dos' }, bt('Ver la ruta', ruta), bt('Menú', menu))
         : h('div', { cl: 'dos' }, bt('Tienda', abreTienda), bt('Menú', menu))
     ],
@@ -7856,6 +8113,7 @@ function cumpleReto(d) {
 const pelRuta = d => clamp(Math.round(d.dif) + 1, 1, 5);
 function irRuta(id) {
   rutaAct = id;
+  desAct = null;
   D.rutaSel = id;
   guardar();
   empezar();
@@ -8058,6 +8316,7 @@ function pasa(k) {
   ruta(1);
 }
 function ruta(keep) {
+  restauraPers();
   const y0 = keep && $('.pant') ? $('.pant').scrollTop : 0;
   if (!DEPTOS[D.rutaSel]) D.rutaSel = RUTA0;
   const id = D.rutaSel,
@@ -8155,7 +8414,13 @@ const NUBE = { url: 'https://yjkmsbolyhhmtlutxdth.supabase.co', clave: 'sb_publi
 const TOPS = {
   tiempo: { n: 'Más duró', d: 'Mejor tiempo en una partida', f: fmt },
   bajas: { n: 'Más mató', d: 'Criaturas vencidas en total', f: v => miles(v) },
-  plata: { n: 'Más plata', d: 'Monedas ganadas en total', f: v => miles(v) }
+  plata: { n: 'Más plata', d: 'Monedas ganadas en total', f: v => miles(v) },
+  hoy: { n: 'Hoy', d: '', f: fmt } // desafío del día (11e-desafio.js)
+};
+const descTop = k => {
+  if (k !== 'hoy') return TOPS[k].d;
+  const o = reto(hoyPY());
+  return `Desafío del día: ${MAPAS[o.m].n} con ${PERS[o.p].n}. Cuenta lo que aguantaste.`;
 };
 const miles = v => String(v).replace(/\B(?=(\d{3})+$)/g, '.');
 const APODO = /^[A-Za-z0-9ÁÉÍÓÚÜÑÃẼĨÕŨỸáéíóúüñãẽĩõũỹ _-]{3,14}$/;
@@ -8198,11 +8463,28 @@ const anota = (t, apodo) =>
 // manda los puntajes si cambiaron; si falla, se reintenta en la próxima ocasión
 async function enviarTop() {
   if (TEST || !NUBE.url || !miApodo()) return;
+  enviarDes();
   const t = D.top,
     marca = [t.i, t.a, D.best, D.kills, D.gan].join();
   if (marca === topEnviado) return;
   try {
     if ((await anota(t, miApodo())) === 'ok') topEnviado = marca;
+  } catch (e) {}
+}
+/* el mejor tiempo del desafío: se manda el de hoy o el de ayer (si se jugó cerca de la medianoche) */
+async function enviarDes() {
+  const s = D.dsf,
+    t = D.top;
+  if (!s.d || !s.b || s.d < otroDia(hoyPY(), -1)) return;
+  const marca = [t.i, s.d, s.b].join();
+  if (marca === s.s) return;
+  try {
+    const r = await nube('anotar_desafio', { p_id: t.i, p_clave: t.c, p_dia: s.d, p_tiempo: clamp(s.b, 0, 14400), p_bajas: clamp(s.k | 0, 0, 1e6) });
+    if (r && r.r === 'ok') {
+      s.s = marca;
+      if (r.puesto <= 3) anotaLogro('pod');
+      guardar();
+    }
   } catch (e) {}
 }
 addEventListener('online', enviarTop);
@@ -8222,7 +8504,7 @@ function top10(sel) {
         )
       )
     ),
-    h('p', { cl: 'nota' }, TOPS[topSel].d),
+    h('p', { cl: 'nota' }, descTop(topSel)),
     h('div', { cl: 'top-cuerpo', role: 'status' }),
     miApodo()
       ? h('button', { cl: 'top-yo', on: topApodo }, 'Jugás como ', h('b', {}, miApodo()), ' · Cambiar')
@@ -8237,9 +8519,14 @@ async function pideTop() {
   caja().replaceChildren(h('p', { cl: 'top-aviso' }, 'Buscando los puntajes…'));
   try {
     await enviarTop();
-    const d = await nube('ver_top', { p_id: miApodo() ? D.top.i : null });
+    const yo = miApodo() ? D.top.i : null,
+      [d, hoy] = await Promise.all([
+        nube('ver_top', { p_id: yo }),
+        // si todavía no existe en la base, el resto del top anda igual
+        nube('ver_desafio', { p_dia: hoyPY(), p_id: yo }).catch(() => null)
+      ]);
     if (vez !== topVez) return;
-    topDatos = d;
+    topDatos = { ...d, hoy };
     if (caja()) pintaTop();
     // al salir y volver a entrar se piden de nuevo
     setTimeout(() => vez === topVez && (topDatos = null), 30000);
@@ -8255,8 +8542,15 @@ function pintaTop() {
   const l = topDatos[topSel] || [],
     f = TOPS[topSel].f,
     caja = $('.top-cuerpo');
+  if (topSel === 'hoy' && !topDatos.hoy) {
+    caja.replaceChildren(h('p', { cl: 'top-aviso' }, 'El top del desafío todavía no está listo. Probá más tarde.'));
+    return;
+  }
   if (!l.length) {
-    caja.replaceChildren(h('p', { cl: 'top-aviso' }, 'Todavía no hay nadie. Podés ser el primer puesto.'));
+    caja.replaceChildren(
+      h('p', { cl: 'top-aviso' }, 'Todavía no hay nadie. Podés ser el primer puesto.'),
+      topSel === 'hoy' ? bt('Jugar el desafío', desafio, 'pr') : null
+    );
     return;
   }
   const podio = l.filter(x => x.puesto <= 3),
@@ -8387,7 +8681,7 @@ const HERR = { m: 15, c: 75, d: 0.02 }, // niveles por arma, precio del primero 
   };
 // lo comprado antes de la versión 41 no tiene anotado el pago: se devuelve el precio de entonces (v)
 const devuelve = k => clamp(D.pago[k] ?? PROV[k].v, 0, PROV[k].c);
-const hj = k => clamp(D.her[k] | 0, 0, HERR.m);
+const hj = k => (desAct ? 0 : clamp(D.her[k] | 0, 0, HERR.m)); // en el desafío no cuenta
 const textoHerr = k => `Herrería nivel ${hj(k)}: +${Math.round(hj(k) * HERR.d * 100)} % de daño`;
 const filo = k => 1 + hj(k) * HERR.d;
 /* solo lo que existe, por si el código de respaldo viene raro */
@@ -8470,7 +8764,7 @@ function avisaAjuste() {
 /* al arrancar la noche se gasta la provista */
 function usaProvista() {
   const v = D.prov;
-  if (!Object.keys(v).length) return;
+  if (!Object.keys(v).length || desAct) return; // en el desafío queda para la próxima
   if (ARMAS[v.arma]) G.w[v.arma] = (G.w[v.arma] || 0) + 1; // si ya era la suya, un nivel más
   if (v.mango) G.mg = 1;
   if (v.petardo) G.pet = 1;
@@ -8677,6 +8971,323 @@ function eligeArma() {
   const fondo = h('div', { cl: 'hoja-fondo', on: e => e.target === fondo && cierra() }, hoja);
   $('.pant').append(fondo);
   hoja.querySelector('.cerrar').focus();
+}
+
+// Desafío del día: la misma noche para todos, sin mejoras ni herrería, con su propio top.
+/* ───────── desafío del día ─────────
+   El día va por la hora de Paraguay (UTC-3). De la fecha salen el lugar, el personaje
+   y las variantes, así que todos los teléfonos arman el mismo desafío sin preguntar a nadie.
+   D.dsf = { d: día del mejor, b: mejor tiempo, k: bajas de ese, u: último día premiado,
+             r: racha de días seguidos, rm: racha más larga, s: lo último que se mandó al top } */
+const DES_DIF = 1, // dificultad, como la noche 2
+  DES_PREMIO = r => 60 + 20 * Math.min(r - 1, 5); // monedas del primer intento del día, según la racha
+let desAct = null; // desafío de la partida actual (null: no es desafío)
+const DIA = 864e5;
+const hoyPY = () => new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10);
+const otroDia = (dia, n) => new Date(Date.parse(dia) + n * DIA).toISOString().slice(0, 10);
+function semilla(s) {
+  let a = 1779033703 ^ s.length;
+  for (let i = 0; i < s.length; i++) a = Math.imul(a ^ s.charCodeAt(i), 3432918353);
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const baraja = (l, r) => {
+  const b = [...l];
+  for (let i = b.length - 1; i > 0; i--) {
+    const j = (r() * (i + 1)) | 0;
+    [b[i], b[j]] = [b[j], b[i]];
+  }
+  return b;
+};
+/* los lugares van en tandas de nueve días: pasan todos, sin repetir dos días seguidos */
+function lugarDia(dia) {
+  const n = Math.round(Date.parse(dia) / DIA),
+    c = Math.floor(n / ORDEN.length),
+    tanda = c => baraja(ORDEN, semilla('lugares' + c)),
+    l = tanda(c);
+  if (l[0] === tanda(c - 1)[ORDEN.length - 1]) [l[0], l[1]] = [l[1], l[0]];
+  return l[n - c * ORDEN.length];
+}
+function reto(dia) {
+  const r = semilla('alba' + dia),
+    toma = l => l[(r() * l.length) | 0],
+    vs = Object.keys(VARS),
+    vr = [toma(vs)];
+  if (r() < 0.4) vr.push(toma(vs.filter(v => v !== vr[0])));
+  return { dia, m: lugarDia(dia), p: toma(Object.keys(PERS)), vr, dif: DES_DIF };
+}
+function varDes(o) {
+  const v = { ...VR0 };
+  for (const x of o.vr) for (const k in VARS[x]) if (k in v) v[k] *= VARS[x][k];
+  return v;
+}
+const dsf = () => D.dsf;
+const mejorHoy = () => (dsf().d === hoyPY() ? dsf().b | 0 : 0);
+const jugoHoy = () => dsf().u === hoyPY();
+// el personaje del desafío se presta: el elegido vuelve al salir
+function restauraPers() {
+  if (D.pd && PERS[D.pd]) D.p = D.pd;
+  D.pd = '';
+}
+function irDesafio() {
+  const o = reto(hoyPY());
+  restauraPers();
+  D.pd = D.p;
+  D.p = o.p;
+  desAct = o;
+  rutaAct = null;
+  guardar();
+  empezar();
+}
+/* al terminar la partida: anota el mejor del día y da el premio la primera vez */
+function cuentaDesafio() {
+  const s = dsf(),
+    dia = G.dsf,
+    t = G.t | 0;
+  if (s.d !== dia) Object.assign(s, { d: dia, b: 0, k: 0 });
+  G.dsRec = t > (G.dsB0 | 0) && G.dsB0 > 0; // G.dsB0: el mejor del día cuando empezó esta partida
+  if (t > s.b) Object.assign(s, { b: t, k: G.kills });
+  if (s.u !== dia) {
+    s.r = s.u === otroDia(dia, -1) ? (s.r | 0) + 1 : 1;
+    s.rm = Math.max(s.rm | 0, s.r);
+    s.u = dia;
+    const m = DES_PREMIO(s.r);
+    D.mon += m;
+    D.gan += m;
+    G.dsPremio = m;
+  }
+}
+const textoVars = o => o.vr.map(v => VARS[v].n).join(' y ');
+/* lo que se ve al final de una partida del desafío */
+function bloqueDes() {
+  const s = dsf();
+  return h(
+    'div',
+    { cl: 'premio' },
+    h(
+      'p',
+      { cl: 'mon' },
+      G.dsRec ? `¡Nuevo récord del día! ${fmt(s.b)}` : `Tu mejor de hoy: ${fmt(s.d === G.dsf ? s.b : G.t)}`
+    ),
+    G.dsPremio
+      ? h('p', { cl: 'mon' }, `Premio del día: +${G.dsPremio} monedas` + (s.r > 1 ? ` (${s.r} días seguidos)` : ''))
+      : null,
+    miApodo() ? null : h('p', { cl: 'nota' }, 'Elegí un apodo en el Top para aparecer en el top del día.')
+  );
+}
+const botonesDes = () => h('div', { cl: 'dos' }, bt('Top de hoy', () => top10('hoy')), bt('Menú', menu));
+/* pantalla del desafío, desde Jugar o el menú */
+function desafio() {
+  restauraPers();
+  const o = reto(hoyPY()),
+    p = PERS[o.p],
+    m = MAPAS[o.m],
+    b = mejorHoy(),
+    s = dsf(),
+    sigue = s.u === otroDia(hoyPY(), -1) ? (s.r | 0) + 1 : 1;
+  pant([
+    cab('Desafío del día'),
+    h('div', { cl: 'des-cab' }, vistaMapa(o.m), h('div', {}, h('h3', {}, m.n), h('p', {}, 'Con ' + p.n + ', ' + p.o.toLowerCase())), cara(o.p)),
+    h(
+      'ul',
+      { cl: 'des-reglas' },
+      o.vr.map(v => h('li', {}, h('b', {}, VARS[v].n + ': '), VARS[v].d)),
+      h('li', {}, h('b', {}, 'Todos iguales: '), 'sin mejoras, sin herrería y sin provista. En el almacén pagás solo con lo que juntes esa noche.'),
+      h('li', {}, h('b', {}, 'Puntaje: '), 'lo que aguantes. Podés intentar todas las veces que quieras: vale el mejor.')
+    ),
+    h(
+      'p',
+      { cl: 'des-estado' },
+      jugoHoy()
+        ? `Tu mejor de hoy: ${fmt(b)}` + (s.r > 1 ? ` · ${s.r} días seguidos` : '')
+        : `Premio por jugarlo hoy: +${DES_PREMIO(sigue)} monedas` + (sigue > 1 ? ` (${sigue} días seguidos)` : '')
+    ),
+    h('p', { cl: 'nota' }, 'Mañana hay otro. Cambia a la medianoche de Paraguay.'),
+    h('div', { cl: 'pie' }, bt('Jugar el desafío', irDesafio, 'pr'), NUBE.url ? bt('Top de hoy', () => top10('hoy')) : null)
+  ]);
+}
+/* carta en Jugar */
+function cartaDesafio() {
+  const o = reto(hoyPY());
+  return h(
+    'button',
+    { cl: 'carta modo', on: desafio },
+    vistaMapa(o.m),
+    h(
+      'div',
+      {},
+      h('h3', {}, 'Desafío del día'),
+      h('p', {}, `${MAPAS[o.m].n} con ${PERS[o.p].n}. ${textoVars(o)}.`),
+      h('b', {}, jugoHoy() ? 'Tu mejor de hoy: ' + fmt(mejorHoy()) : 'Todavía no lo jugaste hoy')
+    )
+  );
+}
+
+// Logros: medallas con premio en monedas. Lo que ya estaba guardado cuenta desde el primer día.
+/* ───────── logros ─────────
+   D.lg: logros ganados. D.lc: lo que el juego no anotaba antes y hace falta para algunos
+   (n5 noche 5 ganada, sf segundos sin fin, ev armas evolucionadas, pw personajes que ganaron,
+    tab tabaco dado, gordo premio mayor, alm gastado en el almacén, limpio, una, pod).
+   Cada logro: id, grupo, nombre, qué pide, premio, valor actual y meta. */
+const GRUPOS = { noches: 'Noches', ruta: 'Ruta del alba', cri: 'Criaturas', armas: 'Armas y personajes', enc: 'Encuentros', haz: 'Hazañas', des: 'Desafío del día' };
+const lc = k => D.lc[k] | 0;
+const cuenta = k => Object.keys(D.lc[k] || {}).length;
+const nEvo = () => Object.keys(ARMAS).filter(k => ARMAS[k].lv.length > 5).length;
+const LOGROS = [
+  ['alba1', 'noches', 'Primer amanecer', 'Ganá una noche.', 25, () => D.vict, 1],
+  ['noche3', 'noches', 'Noche honda', 'Ganá la noche 3 de Noche libre.', 75, () => D.max, 3],
+  ['noche5', 'noches', 'Noche cerrada', 'Ganá la noche 5 de Noche libre.', 200, () => lc('n5'), 1],
+  ['vict25', 'noches', 'Madrugador', 'Mirá 25 amaneceres.', 150, () => D.vict, 25],
+  ['durar', 'noches', 'Hasta el otro día', 'Aguantá 15 minutos en una partida.', 100, () => Math.floor(D.best / 60), 15],
+  ['sinfin', 'noches', 'Sin fin', 'Aguantá 10 minutos después del amanecer.', 150, () => Math.floor(lc('sf') / 60), 10],
+  ['est10', 'ruta', 'Primeros pasos', 'Juntá 10 estrellas en la ruta.', 50, () => totalEst(), 10],
+  ['tres', 'ruta', 'Tres estrellas', 'Sacá las tres estrellas en un departamento.', 50, () => Math.max(0, ...Object.keys(DEPTOS).map(estrellas)), 3],
+  ['est27', 'ruta', 'Medio Paraguay', 'Juntá 27 estrellas.', 125, () => totalEst(), 27],
+  ['asu', 'ruta', 'Amaneció en Asunción', 'Ganá en Asunción.', 150, () => (D.ruta.asuncion | 0) & 1, 1],
+  ['est54', 'ruta', 'Todo el Paraguay', 'Juntá todas las estrellas de la ruta.', 250, () => totalEst(), () => NDEP * 3],
+  ['jefe1', 'cri', 'Primer jefe', 'Vencé a un jefe.', 25, () => +Object.values(D.prog).some(v => v > 0), 1],
+  ['k1k', 'cri', 'Cazador', 'Vencé 1.000 criaturas.', 25, () => D.kills, 1000],
+  ['k10k', 'cri', 'Cazador de leyendas', 'Vencé 10.000 criaturas.', 100, () => D.kills, 10000],
+  ['k100k', 'cri', 'Pesadilla del monte', 'Vencé 100.000 criaturas.', 200, () => D.kills, 100000],
+  ['bes', 'cri', 'Bestiario completo', 'Encontrá todas las criaturas del bestiario.', 150, () => besLugares()[0].filter(t => D.bes[t]).length, () => besLugares()[0].length],
+  ['jefes', 'cri', 'Ningún jefe se salva', 'Vencé al último jefe de cada lugar.', 200, () => ORDEN.filter(id => (D.prog[id] | 0) >= 3).length, () => ORDEN.length],
+  ['evo1', 'armas', 'Evolución', 'Evolucioná un arma.', 50, () => cuenta('ev'), 1],
+  ['evoT', 'armas', 'Todo evolucionado', 'Evolucioná cada arma al menos una vez.', 200, () => cuenta('ev'), nEvo],
+  ['her', 'armas', 'Bien afilada', 'Llevá un arma al nivel 15 de la Herrería.', 100, () => Math.max(0, ...Object.values(D.her).map(v => v | 0)), () => HERR.m],
+  ['mej', 'armas', 'Todo comprado', 'Llevá todas las mejoras al máximo.', 150, () => Object.keys(MEJ).filter(k => (D.mej[k] | 0) >= MEJ[k].m).length, () => Object.keys(MEJ).length],
+  ['cuadrilla', 'armas', 'La cuadrilla completa', 'Desbloqueá a todos los personajes.', 100, () => D.pers.length, () => Object.keys(PERS).length],
+  ['todos', 'armas', 'Todos amanecieron', 'Ganá una noche con cada personaje.', 150, () => cuenta('pw'), () => Object.keys(PERS).length],
+  ['tabaco', 'enc', "Tabaco pa'l Pombero", 'Dale tabaco al Pombero.', 50, () => lc('tab'), 1],
+  ['gordo', 'enc', 'Premio gordo', 'Sacá el premio mayor del tragamonedas.', 100, () => lc('gordo'), 1],
+  ['cliente', 'enc', 'Cliente fiel', 'Gastá 1.000 monedas en el almacén.', 75, () => lc('alm'), 1000],
+  ['limpio', 'haz', 'Sin un rasguño', 'Ganá una noche sin revivir y sin bajar de la mitad de la vida.', 150, () => lc('limpio'), 1],
+  ['una', 'haz', 'Con lo puesto', 'Ganá una noche con una sola arma.', 200, () => lc('una'), 1],
+  ['d1', 'des', 'Desafiante', 'Jugá un desafío del día.', 25, () => +!!D.dsf.u, 1],
+  ['d7', 'des', 'Siete días seguidos', 'Jugá el desafío 7 días seguidos.', 200, () => D.dsf.rm | 0, 7],
+  ['podio', 'des', 'Podio del día', 'Quedá entre los 3 primeros del top de un desafío.', 100, () => lc('pod'), 1]
+].map(([id, g, n, d, m, v, meta]) => ({ id, g, n, d, m, v, meta: typeof meta === 'function' ? meta : () => meta }));
+const LG = Object.fromEntries(LOGROS.map(l => [l.id, l]));
+const ganado = l => !!D.lg[l.id];
+const totalLogros = () => LOGROS.reduce((s, l) => s + l.m, 0);
+/* revisa todos y paga los nuevos; en la partida avisa arriba, uno por vez */
+function revisaLogros() {
+  const nuevos = LOGROS.filter(l => !ganado(l) && l.v() >= l.meta());
+  if (!nuevos.length) return nuevos;
+  for (const l of nuevos) {
+    D.lg[l.id] = 1;
+    D.mon += l.m;
+    D.gan += l.m;
+  }
+  if (G && !G.demo && ['juego', 'pausa', 'nivel', 'cofre', 'visita'].includes(modo)) {
+    let t = Math.max(G.t + 0.3, ...G.cola.map(c => c.t + 2.2));
+    for (const l of nuevos) {
+      G.cola.push({ t, s: `Logro: ${l.n} · +${l.m} monedas` });
+      t += 2.2;
+    }
+    son('evo');
+  } else nuevosLogros = nuevosLogros.concat(nuevos);
+  guardar();
+  return nuevos;
+}
+/* anota algo que el juego no guardaba (con suma, va acumulando) y revisa */
+function anotaLogro(k, suma) {
+  D.lc[k] = suma ? lc(k) + suma : 1;
+  revisaLogros();
+}
+/* en la partida: lo que se mide sobre la marcha, una vez por segundo */
+function logrosVivo(dt) {
+  if ((G.lgT = (G.lgT || 0) + dt) < 1) return;
+  G.lgT = 0;
+  if (G.ta) D.lc.sf = Math.max(lc('sf'), (G.t - G.ta) | 0);
+  const ev = (D.lc.ev = D.lc.ev || {});
+  for (const k in G.w) if (G.w[k] > 5) ev[k] = 1;
+  revisaLogros();
+}
+/* al amanecer */
+function logrosVictoria() {
+  if (G.n >= 4 && !G.ruta && !G.dsf) D.lc.n5 = 1;
+  (D.lc.pw = D.lc.pw || {})[D.p] = 1;
+  if (!G.rv && G.mh >= 0.5) D.lc.limpio = 1;
+  if (Object.keys(G.w).length === 1) D.lc.una = 1;
+}
+/* los ganados fuera de una partida (o al abrir la versión nueva) se muestran en el menú */
+let nuevosLogros = [];
+function avisaLogros() {
+  const l = nuevosLogros;
+  nuevosLogros = [];
+  const m = l.reduce((s, x) => s + x.m, 0),
+    cierra = () => fondo.remove();
+  const fondo = h(
+    'div',
+    { cl: 'hoja-fondo', on: e => e.target === fondo && cierra() },
+    h(
+      'div',
+      { cl: 'hoja', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Logros nuevos' },
+      h('h3', {}, l.length === 1 ? 'Ganaste un logro' : `Ganaste ${l.length} logros`),
+      h('ul', { cl: 'logros-nuevos' }, l.map(x => h('li', {}, dibujo('medalla', 40), h('span', {}, x.n), h('b', {}, '+' + x.m)))),
+      h('p', { cl: 'mon' }, `+${m} monedas`),
+      h('div', { cl: 'dos' }, bt('Ver logros', logros), bt('Listo', cierra, 'pr'))
+    )
+  );
+  $('.pant').append(fondo);
+}
+const milesC = n => miles(Math.floor(n));
+function fichaLogro(l) {
+  const ok = ganado(l),
+    v = l.v(),
+    meta = l.meta(),
+    pr = Math.min(1, v / meta);
+  return h(
+    'div',
+    { cl: 'logro' + (ok ? ' si' : '') },
+    dibujo('medalla', 56),
+    h(
+      'div',
+      {},
+      h('h3', {}, l.n),
+      h('p', {}, l.d),
+      ok
+        ? h('small', { cl: 'ok' }, 'Ganado · +' + l.m)
+        : meta > 1
+          ? h(
+              'div',
+              { cl: 'barrita', role: 'img', 'aria-label': `${milesC(Math.min(v, meta))} de ${milesC(meta)}` },
+              h('i', { style: `width:${(pr * 100).toFixed(1)}%` }),
+              h('span', {}, `${milesC(Math.min(v, meta))} / ${milesC(meta)}`)
+            )
+          : h('small', {}, 'Premio: +' + l.m)
+    )
+  );
+}
+function logros() {
+  restauraPers();
+  revisaLogros();
+  nuevosLogros = [];
+  const n = LOGROS.filter(ganado).length,
+    m = LOGROS.filter(ganado).reduce((s, l) => s + l.m, 0);
+  pant([
+    cab('Logros'),
+    h('p', { cl: 'logros-total' }, h('b', {}, `${n} de ${LOGROS.length}`), ` · ${m} de ${totalLogros()} monedas`),
+    ...Object.keys(GRUPOS).flatMap(g => [
+      h('h3', { cl: 'logros-grupo' }, GRUPOS[g]),
+      h('div', { cl: 'logros' }, LOGROS.filter(l => l.g === g).map(fichaLogro))
+    ])
+  ]);
+}
+/* en la pantalla final: los logros que se ganaron en esta partida */
+function bloqueLogros() {
+  const l = nuevosLogros;
+  if (!l.length) return null;
+  nuevosLogros = [];
+  return h(
+    'div',
+    { cl: 'premio' },
+    l.map(x => h('p', { cl: 'mon' }, `Logro: ${x.n} · +${x.m} monedas`))
+  );
 }
 
 // Escena: dibujo de la escena en cada cuadro.

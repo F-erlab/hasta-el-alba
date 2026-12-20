@@ -60,7 +60,7 @@ function paso1(dt) {
     }
   }
   cura(G.S.reg * dt);
-  if (G.ruta && G.p.hp < G.S.vida * G.mh) G.mh = Math.max(0, G.p.hp / G.S.vida);
+  if (G.p.hp < G.S.vida * G.mh) G.mh = Math.max(0, G.p.hp / G.S.vida);
   rejilla();
   if (G.fin <= 0) director(dt);
   armas(dt);
@@ -242,7 +242,10 @@ function paso1(dt) {
       G.lv++;
       subeNivel();
     }
-    if (modo === 'juego' && !G.demo) encuentros(dt);
+    if (modo === 'juego' && !G.demo) {
+      encuentros(dt);
+      logrosVivo(dt);
+    }
   }
 }
 function toma(o) {

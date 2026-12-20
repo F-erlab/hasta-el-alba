@@ -43,12 +43,13 @@ const vienePombero = () => !G.po && !G.m.jefes.some(j => j[1] === 'pombero');
 /* Se paga primero con lo juntado esta noche y después con lo guardado.
    G.gas es lo gastado de esta noche que cuentas() todavía no descontó. */
 const deNoche = () => Math.max(0, Math.floor(G.mon - (G.cob || 0) - G.gas));
-const plata = () => D.mon + deNoche();
+const plata = () => (desAct ? 0 : D.mon) + deNoche(); // en el desafío, solo lo de esta noche
 function paga(c) {
   if (plata() < c) return false;
   const n = Math.min(c, deNoche());
   G.gas += n;
   G.gst += c;
+  anotaLogro('alm', c);
   D.mon -= c - n;
   guardaPartida();
   return true;
@@ -196,6 +197,7 @@ function abrePombero() {
             on: elige(() => {
               G.tab--;
               G.paz = T_PAZ;
+              anotaLogro('tab');
               aviso('El Pombero te cuida');
               son('evo');
             })
@@ -353,6 +355,7 @@ function tragamonedas(e) {
       gira = false;
       if (g) {
         if (!g.m) llevate(g.i);
+        if (g.i === 'trofeo') anotaLogro('gordo');
         son('evo');
         vib([30, 40, 60]);
         dice.classList.add('gana');

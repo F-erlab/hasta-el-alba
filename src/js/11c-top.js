@@ -8,7 +8,13 @@ const NUBE = { url: 'https://yjkmsbolyhhmtlutxdth.supabase.co', clave: 'sb_publi
 const TOPS = {
   tiempo: { n: 'Más duró', d: 'Mejor tiempo en una partida', f: fmt },
   bajas: { n: 'Más mató', d: 'Criaturas vencidas en total', f: v => miles(v) },
-  plata: { n: 'Más plata', d: 'Monedas ganadas en total', f: v => miles(v) }
+  plata: { n: 'Más plata', d: 'Monedas ganadas en total', f: v => miles(v) },
+  hoy: { n: 'Hoy', d: '', f: fmt } // desafío del día (11e-desafio.js)
+};
+const descTop = k => {
+  if (k !== 'hoy') return TOPS[k].d;
+  const o = reto(hoyPY());
+  return `Desafío del día: ${MAPAS[o.m].n} con ${PERS[o.p].n}. Cuenta lo que aguantaste.`;
 };
 const miles = v => String(v).replace(/\B(?=(\d{3})+$)/g, '.');
 const APODO = /^[A-Za-z0-9ÁÉÍÓÚÜÑÃẼĨÕŨỸáéíóúüñãẽĩõũỹ _-]{3,14}$/;
@@ -51,11 +57,28 @@ const anota = (t, apodo) =>
 // manda los puntajes si cambiaron; si falla, se reintenta en la próxima ocasión
 async function enviarTop() {
   if (TEST || !NUBE.url || !miApodo()) return;
+  enviarDes();
   const t = D.top,
     marca = [t.i, t.a, D.best, D.kills, D.gan].join();
   if (marca === topEnviado) return;
   try {
     if ((await anota(t, miApodo())) === 'ok') topEnviado = marca;
+  } catch (e) {}
+}
+/* el mejor tiempo del desafío: se manda el de hoy o el de ayer (si se jugó cerca de la medianoche) */
+async function enviarDes() {
+  const s = D.dsf,
+    t = D.top;
+  if (!s.d || !s.b || s.d < otroDia(hoyPY(), -1)) return;
+  const marca = [t.i, s.d, s.b].join();
+  if (marca === s.s) return;
+  try {
+    const r = await nube('anotar_desafio', { p_id: t.i, p_clave: t.c, p_dia: s.d, p_tiempo: clamp(s.b, 0, 14400), p_bajas: clamp(s.k | 0, 0, 1e6) });
+    if (r && r.r === 'ok') {
+      s.s = marca;
+      if (r.puesto <= 3) anotaLogro('pod');
+      guardar();
+    }
   } catch (e) {}
 }
 addEventListener('online', enviarTop);
@@ -75,7 +98,7 @@ function top10(sel) {
         )
       )
     ),
-    h('p', { cl: 'nota' }, TOPS[topSel].d),
+    h('p', { cl: 'nota' }, descTop(topSel)),
     h('div', { cl: 'top-cuerpo', role: 'status' }),
     miApodo()
       ? h('button', { cl: 'top-yo', on: topApodo }, 'Jugás como ', h('b', {}, miApodo()), ' · Cambiar')
@@ -90,9 +113,14 @@ async function pideTop() {
   caja().replaceChildren(h('p', { cl: 'top-aviso' }, 'Buscando los puntajes…'));
   try {
     await enviarTop();
-    const d = await nube('ver_top', { p_id: miApodo() ? D.top.i : null });
+    const yo = miApodo() ? D.top.i : null,
+      [d, hoy] = await Promise.all([
+        nube('ver_top', { p_id: yo }),
+        // si todavía no existe en la base, el resto del top anda igual
+        nube('ver_desafio', { p_dia: hoyPY(), p_id: yo }).catch(() => null)
+      ]);
     if (vez !== topVez) return;
-    topDatos = d;
+    topDatos = { ...d, hoy };
     if (caja()) pintaTop();
     // al salir y volver a entrar se piden de nuevo
     setTimeout(() => vez === topVez && (topDatos = null), 30000);
@@ -108,8 +136,15 @@ function pintaTop() {
   const l = topDatos[topSel] || [],
     f = TOPS[topSel].f,
     caja = $('.top-cuerpo');
+  if (topSel === 'hoy' && !topDatos.hoy) {
+    caja.replaceChildren(h('p', { cl: 'top-aviso' }, 'El top del desafío todavía no está listo. Probá más tarde.'));
+    return;
+  }
   if (!l.length) {
-    caja.replaceChildren(h('p', { cl: 'top-aviso' }, 'Todavía no hay nadie. Podés ser el primer puesto.'));
+    caja.replaceChildren(
+      h('p', { cl: 'top-aviso' }, 'Todavía no hay nadie. Podés ser el primer puesto.'),
+      topSel === 'hoy' ? bt('Jugar el desafío', desafio, 'pr') : null
+    );
     return;
   }
   const podio = l.filter(x => x.puesto <= 3),
