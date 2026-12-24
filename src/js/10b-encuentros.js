@@ -219,8 +219,10 @@ const hayMejora = () =>
   Object.keys(G.w).some(k => G.w[k] < 5 || puedeEvo(k)) || Object.values(G.ps).some(l => l < 5);
 function abreAlmacen() {
   entraVis();
-  pasaVisita();
   son('toma');
+  // si se cerró el juego acá adentro, vuelve a la misma visita
+  if (G.vis && G.vis.e) return pintaAlmacen(Object.assign(G.vis.e, { listo: performance.now() + 450 }));
+  pasaVisita();
   // no ofrece lo de la visita anterior ni lo que ahora no serviría
   const sirve = k =>
       k !== 'tabaco' &&
@@ -232,14 +234,16 @@ function abreAlmacen() {
     surtido = vienePombero() && !G.tab ? ['tabaco'] : [];
   while (surtido.length < SURTIDO && libres.length) surtido.push(libres.splice((R() * libres.length) | 0, 1)[0]);
   G.ult = surtido;
-  pintaAlmacen({ surtido, vendido: {}, tiros: TIROS, listo: performance.now() + 450 });
+  const e = { surtido, vendido: {}, tiros: TIROS, listo: performance.now() + 450 };
+  if (G.vis) G.vis.e = e;
+  pintaAlmacen(e);
 }
 const bolsa = () => h('span', { cl: 'mon', 'aria-label': plata() + ' monedas' }, moneda(), String(plata()));
 function llevate(k) {
   if (k === 'mango') cura(50);
   else if (k === 'tabaco') G.tab++;
   else if (k === 'cartas') G.cam++;
-  else if (k === 'cofre') G.cofre = 1; // se abre al salir
+  else if (k === 'cofre') G.cofre = (G.cofre || 0) + 1; // se abre al salir
   else if (k === 'semillas') G.xp += falta(); // sube al salir
   else if (k === 'rosario') G.rev = G.ros = 1;
   else if (k === 'chipa') {
@@ -318,9 +322,10 @@ function tragamonedas(e) {
   };
   const quedan = h('p', { cl: 'nota' });
   function tira() {
-    if (gira || !e.tiros || !paga(c)) return;
+    if (gira || !e.tiros || plata() < c) return;
     gira = true;
     e.tiros--;
+    paga(c);
     let r = R() * 100,
       g = null,
       fin;

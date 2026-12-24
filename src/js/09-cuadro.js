@@ -2,6 +2,13 @@
 /* avance de cada cuadro */
 const IN = { x: 0, y: 0, kx: 0, ky: 0, j: null },
   TE = {};
+const vivo = a => a.l > 0;
+/* saca lo que ya no va sin crear otra lista: son nueve por paso y juntaban basura */
+function deja(l, f) {
+  let n = 0;
+  for (let i = 0; i < l.length; i++) if (f(l[i])) l[n++] = l[i];
+  l.length = n;
+}
 function paso1(dt) {
   const p = G.p;
   G.t += dt;
@@ -62,7 +69,7 @@ function paso1(dt) {
   cura(G.S.reg * dt);
   if (G.p.hp < G.S.vida * G.mh) G.mh = Math.max(0, G.p.hp / G.S.vida);
   rejilla();
-  if (G.fin <= 0) director(dt);
+  if (G.fin <= 0 && !G.intro) director(dt);
   armas(dt);
   for (const q of G.pr) {
     q.l -= dt;
@@ -174,7 +181,7 @@ function paso1(dt) {
       if (hyp(h.x - p.x, h.y - p.y) < h.r + 6) dana(h.dm);
     }
   }
-  G.hz = G.hz.filter(h => h.w > 0 || h.l > 0);
+  deja(G.hz, h => h.w > 0 || h.l > 0);
   if (G.rt > 0 && (G.rt -= dt) <= 0) G.racha = 0;
   for (const g of G.ge) {
     const dx = p.x - g.x,
@@ -219,30 +226,30 @@ function paso1(dt) {
     t.y -= 34 * dt;
   }
   for (const e of G.ef) e.l -= dt;
-  const vivo = a => a.l > 0;
-  G.pr = G.pr.filter(vivo);
-  G.fu = G.fu.filter(vivo);
-  G.eb = G.eb.filter(vivo);
-  G.fx = G.fx.filter(vivo);
-  G.tx = G.tx.filter(vivo);
-  G.ef = G.ef.filter(vivo);
-  G.en = G.en.filter(e => !e.dead);
-  G.ge = G.ge.filter(g => !g.v0);
-  G.ob = G.ob.filter(o => !o.z);
+  deja(G.pr, vivo);
+  deja(G.fu, vivo);
+  deja(G.eb, vivo);
+  deja(G.fx, vivo);
+  deja(G.tx, vivo);
+  deja(G.ef, vivo);
+  deja(G.en, e => !e.dead);
+  deja(G.ge, g => !g.v0);
+  deja(G.ob, o => !o.z);
   if (G.tem > 0) G.tem -= dt;
   if (G.rojo > 0) G.rojo -= dt;
   if (G.flash > 0) G.flash -= dt;
   if (G.fin <= 0 && modo === 'juego') {
     if (G.cofre) {
-      const n = G.cofre;
-      G.cofre = 0;
+      const n = Math.min(3, G.cofre); // de a tres cartas; lo que sobra se abre después
+      G.cofre -= n;
       abreCofre(n);
     } else if (G.xp >= falta()) {
       G.xp -= falta();
       G.lv++;
       subeNivel();
     }
-    if (modo === 'juego' && !G.demo) {
+    if (modo === 'juego' && G.intro) introPaso(dt);
+    else if (modo === 'juego' && !G.demo) {
       encuentros(dt);
       logrosVivo(dt);
     }
@@ -275,5 +282,5 @@ function toma(o) {
   } else if (o.t === 'tabaco') {
     G.tab++;
     texto(G.p.x, G.p.y - 30, 'Tabaco', '#e0b070', 1);
-  } else G.cofre = o.v;
+  } else G.cofre = (G.cofre || 0) + o.v; // si se juntan dos a la vez, se suman
 }

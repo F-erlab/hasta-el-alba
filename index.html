@@ -2,7 +2,7 @@
 <html lang="es-PY">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1518">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Hasta el alba</title>
@@ -60,7 +60,8 @@ button {
   touch-action: manipulation;
 }
 button:focus-visible,
-textarea:focus-visible {
+textarea:focus-visible,
+input:focus-visible {
   outline: 3px solid var(--farol);
   outline-offset: 2px;
 }
@@ -221,6 +222,34 @@ textarea:focus-visible {
   background: var(--tierra);
   transform-origin: 0 50%;
 }
+#intro {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  top: 21%;
+  max-width: 400px;
+  margin: auto;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #081013e0;
+  border: 2px solid var(--linea);
+  border-radius: 14px;
+  zoom: var(--zt, 1);
+}
+#intro p {
+  flex: 1;
+  color: var(--hueso);
+}
+#intro button {
+  pointer-events: auto;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--panel2);
+  font: 700 16px var(--ti);
+}
 #aviso {
   pointer-events: none;
   position: absolute;
@@ -244,6 +273,17 @@ textarea:focus-visible {
   padding: calc(env(safe-area-inset-top) + 20px) 18px calc(env(safe-area-inset-bottom) + 20px);
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
+}
+.pant:focus {
+  outline: none;
+}
+/* tamaño de texto elegido en Ajustes */
+.pant,
+#aviso {
+  zoom: var(--zt, 1);
+}
+.quieto .cofre-luz {
+  display: none;
 }
 .velo {
   background: #081013e0;
@@ -703,7 +743,7 @@ textarea {
 .ruta-mapa {
   display: block;
   /* más ancho que la columna del menú: se sale a los costados y queda centrado */
-  width: min(calc(100vw - 12px), 640px);
+  width: min(calc((100vw - 12px) / var(--zt, 1)), 640px);
   align-self: center;
   max-width: none;
   aspect-ratio: 560 / 598;
@@ -959,6 +999,9 @@ textarea {
   max-width: 84px;
   aspect-ratio: 1;
 }
+.grande .bicho span {
+  white-space: normal;
+}
 .bicho span {
   max-width: 100%;
   overflow: hidden;
@@ -988,7 +1031,7 @@ textarea {
   position: relative;
   width: 100%;
   max-width: 480px;
-  max-height: 75vh;
+  max-height: calc(75vh / var(--zt, 1));
   overflow-y: auto;
   padding: 18px 18px calc(22px + env(safe-area-inset-bottom));
   border-radius: 20px 20px 0 0;
@@ -1144,6 +1187,9 @@ textarea {
 .herr {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
+}
+.grande .herr {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .herr .mej {
   gap: 4px;
@@ -1391,8 +1437,17 @@ h3 .niv {
 .iconos.seis {
   grid-template-columns: repeat(6, minmax(0, 1fr));
 }
+/* con texto grande o pantalla angosta, dos filas para que los nombres no se toquen */
+.grande .iconos.seis {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 359px) {
+  .iconos.seis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
 .seis .ico {
-  font-size: clamp(9.5px, 2.75vw, 13px);
+  font-size: clamp(10.5px, 2.75vw, 13px);
 }
 .seis .ico canvas {
   width: 34px;
@@ -1855,7 +1910,7 @@ h3 .niv {
   padding: 0;
   display: grid;
   gap: 6px;
-  max-height: 46vh;
+  max-height: calc(46vh / var(--zt, 1));
   overflow: auto;
 }
 .logros-nuevos li {
@@ -1946,6 +2001,7 @@ h3 .niv {
   </div>
   <div id="items" class="marcas"></div>
   <div id="activos" class="marcas"></div>
+  <div id="intro" hidden><p role="status"></p><button>Saltar</button></div>
   <div id="jefe" hidden><span></span><div><i></i></div></div>
 </div>
 <div id="ui"></div>
@@ -2627,7 +2683,8 @@ const LORE = {
 
 // Guardado: progreso permanente, código de respaldo y partida en curso.
 /* ───────── guardado ───────── */
-let guardaOk = true;
+let guardaOk = true,
+  partidaOk = true; // si la última escritura de la noche salió bien
 const BASE = () => ({
   bes: {},
   prog: {},
@@ -2652,12 +2709,14 @@ const BASE = () => ({
   max: 0,
   best: 0,
   part: 0,
+  intro: 0, // 1 si ya hizo o salteó la introducción
   vict: 0,
   kills: 0,
   son: 1,
   mus: 1,
   vib: 1,
-  des: 0,
+  txt: 0, // tamaño de texto: 0 normal, 1 grande, 2 muy grande
+  des: matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : 0,
   tem: matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 1
 });
 let D = BASE();
@@ -2702,6 +2761,7 @@ function cargarCodigo(s) {
   if (b.pd && !b.pers.includes(b.pd)) b.pd = 'jacinta';
   if (!b.pd && !b.pers.includes(b.p)) b.p = 'jacinta';
   for (const k of ['lg', 'lc', 'dsf']) if (!b[k] || Array.isArray(b[k])) b[k] = {};
+  b.txt = clamp(b.txt | 0, 0, 2);
   b.max = clamp(b.max | 0, 0, 4);
   if (!MAPAS[b.mapa]) b.mapa = 'monte';
   b.noche = clamp(b.noche | 0, 0, b.max);
@@ -2755,24 +2815,98 @@ const CAMPOS = [
   'bu',
   'ult',
   'cofre',
-  'dsf'
+  'dsf',
+  'ra',
+  'rj',
+  'kai',
+  'cd',
+  'can',
+  'spawn',
+  'manS',
+  'gcd',
+  'cola',
+  'abrio'
 ];
-function guardaPartida() {
-  if (!G || G.demo || G.fin > 0 || !['juego', 'pausa', 'nivel', 'cofre'].includes(modo)) return;
-  const o = { q: D.p, m: G.m.id, hp: G.p.hp };
-  for (const k of CAMPOS) if (G[k] !== undefined) o[k] = G[k];
-  if (G.jefe) {
-    if (G.gano) o.pj = G.t + 3;
-    else o.ij = Math.max(0, G.ij - 1);
+/* Foto de la escena: criaturas, jefe, semillas, objetos, balas y zonas, para seguir donde se dejó.
+   Solo datos simples: lo que apunta a otra criatura se guarda por su lugar en la lista.
+   Los tiros del jugador no se guardan: duran un instante. */
+const NEUTRO = { kx: 0, ky: 0, fl: 0, es: 0, lc: 0, sl: 0, slk: 1, k: 1, f: 0, cd: 0 },
+  NOVA = ['nm', 'tn', 'd2', 'fl', 'cab', 'lz'],
+  corto = v => (typeof v === 'number' ? Math.round(v * 100) / 100 : v);
+function plano(e) {
+  const o = {};
+  for (const k in e) {
+    const v = e[k];
+    if (v == null || NOVA.includes(k) || v === NEUTRO[k]) continue;
+    if (k === 'tr') o.tr = v.map(q => q.map(Math.round));
+    else if (typeof v !== 'object') o[k] = corto(v);
+    else if (k === 'em') o.em = { ...v };
   }
+  return o;
+}
+function fotoEscena() {
+  const en = G.en.filter(e => !e.dead),
+    lugar = new Map(en.map((e, i) => [e, i]));
+  return {
+    p: { x: corto(G.p.x), y: corto(G.p.y), fx: G.p.fx, dx: G.p.dx, dy: G.p.dy, inv: corto(Math.max(0, G.p.inv)), des: corto(G.p.des || 0) },
+    en: en.map(e => (e.cab ? { ...plano(e), c: lugar.get(e.cab) } : plano(e))),
+    j: G.jefe ? lugar.get(G.jefe) : -1,
+    ge: G.ge.filter(g => !g.v0).map(plano),
+    ob: G.ob.filter(o => !o.z).map(plano),
+    fu: G.fu.map(plano),
+    hz: G.hz.map(plano),
+    eb: G.eb.map(b => (b.lz ? { ...plano(b), c: lugar.get(b.lz) } : plano(b))),
+    vis: G.vis ? { ...G.vis } : null
+  };
+}
+function ponEscena(o) {
+  const esta = q => q && Number.isFinite(q.x) && Number.isFinite(q.y),
+    lista = l => (Array.isArray(l) ? l.filter(esta).map(q => ({ ...q })) : []);
+  if (!esta(o.p)) return;
+  Object.assign(G.p, o.p);
+  const en = (Array.isArray(o.en) ? o.en : []).map(e => (esta(e) && EN[e.t] ? { ...NEUTRO, ...e, nm: EN[e.t].jefe } : null));
+  for (const e of en)
+    if (e && e.c != null) {
+      e.cab = en[e.c];
+      delete e.c;
+      if (!e.cab) e.dead = 1; // un tramo de víbora sin cabeza no se queda
+    }
+  G.jefe = en[o.j] || null;
+  G.en = en.filter(e => e && !e.dead);
+  for (const e of G.en) if (EN[e.t].segs && !e.tr) e.tr = [];
+  G.ge = lista(o.ge);
+  G.ob = lista(o.ob).filter(q => IS[q.t]);
+  G.fu = lista(o.fu);
+  G.hz = lista(o.hz);
+  G.eb = lista(o.eb).filter(b => b.c == null || en[b.c]);
+  for (const b of G.eb)
+    if (b.c != null) {
+      b.lz = en[b.c];
+      delete b.c;
+    }
+  G.vis = esta(o.vis) && SP[o.vis.t] ? o.vis : null;
+}
+// devuelve true solo si la noche quedó escrita; si falla, la guardada anterior no se toca
+function guardaPartida() {
+  if (!G || G.demo || G.intro || G.fin > 0 || !['juego', 'pausa', 'nivel', 'cofre'].includes(modo)) return false;
+  const o = { q: D.p, m: G.m.id, hp: G.p.hp, esc: fotoEscena() };
+  for (const k of CAMPOS) if (G[k] !== undefined) o[k] = G[k];
   if (modo === 'nivel') {
+    // vuelve a la misma elección, con las mismas cartas
     o.lv--;
     o.xp += Math.round(1 + o.lv * 3.2 + Math.pow(o.lv, 1.8) * 0.9);
+    o.ops = G.ops;
   }
   try {
     localStorage.setItem('hasta_el_alba_partida', JSON.stringify(o));
-  } catch (e) {}
+    partidaOk = true;
+  } catch (e) {
+    // se avisa una vez, no cada 4 segundos
+    if (partidaOk) aviso('No se pudo guardar la noche');
+    partidaOk = false;
+  }
   guardar();
+  return partidaOk;
 }
 function borraPartida() {
   try {
@@ -2787,10 +2921,8 @@ function leePartida() {
     return null;
   }
 }
-function retomar() {
-  const o = leePartida();
-  if (!o) return menu();
-  guarda();
+/* arma en G la partida guardada, sin empezar a jugarla */
+function carga(o) {
   restauraPers();
   desAct = o.dsf ? reto(o.dsf) : null;
   if (desAct) D.pd = D.p;
@@ -2801,8 +2933,18 @@ function retomar() {
   for (const k of CAMPOS) if (o[k] !== undefined) G[k] = o[k];
   calc();
   G.p.hp = clamp(o.hp, 1, G.S.vida);
-  G.p.inv = 3;
-  G.can = G.t + 6;
+  if (o.esc) ponEscena(o.esc);
+  else G.can = G.t + 6; // guardada antes de la versión 49: sin escena
+  if (Array.isArray(o.ops) && o.ops.length && o.ops.every(q => q && (q.x || (q.a ? ARMAS[q.k] : PASIVOS[q.k])))) G.opsG = o.ops;
+}
+function retomar() {
+  const o = leePartida();
+  if (!o) return menu();
+  guarda();
+  carga(o);
+  G.p.inv = Math.max(G.p.inv, o.esc ? 2 : 3);
+  fijaZoom(1);
+  diceIntro('');
   modo = 'juego';
   ui.replaceChildren();
   $('#hud').hidden = false;
@@ -2810,6 +2952,38 @@ function retomar() {
   HU = {};
   ac2 = 0;
   aviso('Seguís donde estabas');
+}
+/* cierra la guardada como si se abandonara: se cobra lo juntado. Lo elegido en el menú no cambia. */
+function cierraGuardada() {
+  const o = leePartida();
+  if (!o) return;
+  restauraPers();
+  const p = D.p,
+    m = D.mapa;
+  carga(o);
+  cuentas();
+  restauraPers();
+  D.p = p;
+  D.mapa = m;
+  rutaAct = desAct = null;
+  guardar();
+}
+/* antes de empezar otra noche: si hay una guardada, se pregunta */
+function alEmpezar(f) {
+  const o = leePartida();
+  if (!o) return f();
+  const donde = o.dsf ? 'Desafío del día' : o.ruta && DEPTOS[o.ruta] ? DEPTOS[o.ruta].n : (MAPAS[o.m] || MAPAS.monte).n;
+  pant([
+    h('h2', {}, 'Tenés una noche guardada'),
+    h('p', {}, `${donde} con ${PERS[o.q].n}: ${fmt(o.t)}, nivel ${o.lv}.`),
+    h('p', { cl: 'nota' }, 'Si empezás otra, esa se termina y cobrás las monedas que juntaste.'),
+    bt('Continuar la guardada', retomar, 'pr'),
+    bt('Terminarla y empezar otra', () => {
+      cierraGuardada();
+      f();
+    }),
+    bt('Volver al menú', menu)
+  ]);
 }
 
 // Sonido: efectos de sonido y música generada para cada lugar.
@@ -4697,6 +4871,7 @@ function red(s, sc) {
     m = s._m || (s._m = new Map());
   let c = m.get(q);
   if (!c) {
+    if (m.size > 7) m.clear(); // si la ventana cambia mucho de tamaño, no se acumulan copias
     c = document.createElement('canvas');
     c.width = Math.max(1, Math.ceil(s.w * q));
     c.height = Math.max(1, Math.ceil(s.h * q));
@@ -4733,7 +4908,10 @@ function medir() {
     g.fillRect(0, 0, w + 1, h + 1);
   });
 }
-addEventListener('resize', medir);
+addEventListener('resize', () => {
+  medir();
+  ultDib = 0; // cambiar el tamaño borra el lienzo: se redibuja enseguida
+});
 medir();
 
 // Partida: estado de la partida, aparición de criaturas y jefes, daño y muertes.
@@ -4947,15 +5125,19 @@ function elite() {
     [x, y] = borde(),
     b = EN[t];
   crea(t, x, y, {
-    hp: (b.hp * 7 + 90) * dur(),
+    // misma escala que las comunes: dificultad, tiempo y variantes; pegan 20 % más que ellas
+    hp: (b.hp * 7 + 90) * dur() * G.vr.hp,
     r: b.r * 1.7,
     k: 1.7,
     el: 1,
-    sp: b.sp * 0.8,
-    dm: b.dm * 1.4,
+    sp: b.sp * 0.8 * G.vr.sp,
+    dm: b.dm * 1.2 * (1 + G.n * 0.2) * (1 + G.t / 900),
     xp: b.xp * 8
   });
 }
+/* Jefes: su vida sale de HPJ y la dificultad. Las variantes de vida y velocidad no los tocan,
+   para que cada pelea dure parecido; la manada y las curaciones sí se sienten durante la pelea.
+   Vienen de a uno: si el anterior sigue vivo a la hora del siguiente, este espera. */
 /* Luisón está pensado como jefe final: donde sale segundo corre y pega menos */
 const MANSO = { v: 0.85, dm: 0.7 };
 function jefe(t, s) {
@@ -5022,7 +5204,7 @@ function director(dt) {
     crea(k || 'anima', x, y);
   }
   const JF = G.m.jefes;
-  if (G.ij < 3 && t >= JF[G.ij][0] && !G.jefe) {
+  if (G.ij < 3 && t >= JF[G.ij][0] && !G.jefe && t >= (G.rj || 0)) {
     jefe(JF[G.ij][1], G.ij);
     G.ij++;
   }
@@ -5113,7 +5295,12 @@ const COLM = {
   kurupi: '#6b7a4a',
   mboitui: '#3e9a4a',
   segm: '#3e9a4a',
-  pombero: '#56463c'
+  pombero: '#56463c',
+  pirai: '#b5523c',
+  jaguarete: '#d9a23f',
+  tejui: '#6f9a4a',
+  mono: '#7a5a40',
+  jagua: '#9a8468'
 };
 function pega(e, dm, kx = 0, ky = 0) {
   if (e.dead || e.int) return;
@@ -5175,7 +5362,7 @@ function mata(e) {
   }
   G.kills++;
   son('muere', 0.05);
-  if (!G.demo) {
+  if (!G.demo && !G.intro) {
     const c = D.bes[e.t] || 0;
     D.bes[e.t] = c + 1;
     if (!c && NOM[e.t]) {
@@ -5199,6 +5386,7 @@ function mata(e) {
   if (e.el) objeto('cofre', e.x, e.y, 1);
   if (e.jf) {
     G.jefe = null;
+    G.rj = G.t + 5; // un respiro si el siguiente ya estaba esperando
     G.tem = 0.7;
     son('bomba');
     vib(200);
@@ -5241,6 +5429,8 @@ function mata(e) {
     } else objeto('cofre', e.x, e.y, 3);
   }
 }
+// revivió esta noche, sea con monedas, con la Promesa o con un rosario
+const revivio = () => !!(G.rv || G.ra);
 function dana(d) {
   const p = G.p;
   if (p.inv > 0 || G.fin > 0) return;
@@ -5257,6 +5447,7 @@ function dana(d) {
   if (p.hp <= 0) {
     if (G.rev > 0) {
       G.rev--;
+      G.ra = 1; // también cuenta como revivir para estrellas y logros
       p.hp = G.S.vida * 0.6;
       p.inv = 3;
       aviso(G.ros ? 'Tu rosario te levanta' : 'Tu promesa te levanta');
@@ -6116,6 +6307,13 @@ function enemigos(dt) {
 /* avance de cada cuadro */
 const IN = { x: 0, y: 0, kx: 0, ky: 0, j: null },
   TE = {};
+const vivo = a => a.l > 0;
+/* saca lo que ya no va sin crear otra lista: son nueve por paso y juntaban basura */
+function deja(l, f) {
+  let n = 0;
+  for (let i = 0; i < l.length; i++) if (f(l[i])) l[n++] = l[i];
+  l.length = n;
+}
 function paso1(dt) {
   const p = G.p;
   G.t += dt;
@@ -6176,7 +6374,7 @@ function paso1(dt) {
   cura(G.S.reg * dt);
   if (G.p.hp < G.S.vida * G.mh) G.mh = Math.max(0, G.p.hp / G.S.vida);
   rejilla();
-  if (G.fin <= 0) director(dt);
+  if (G.fin <= 0 && !G.intro) director(dt);
   armas(dt);
   for (const q of G.pr) {
     q.l -= dt;
@@ -6288,7 +6486,7 @@ function paso1(dt) {
       if (hyp(h.x - p.x, h.y - p.y) < h.r + 6) dana(h.dm);
     }
   }
-  G.hz = G.hz.filter(h => h.w > 0 || h.l > 0);
+  deja(G.hz, h => h.w > 0 || h.l > 0);
   if (G.rt > 0 && (G.rt -= dt) <= 0) G.racha = 0;
   for (const g of G.ge) {
     const dx = p.x - g.x,
@@ -6333,30 +6531,30 @@ function paso1(dt) {
     t.y -= 34 * dt;
   }
   for (const e of G.ef) e.l -= dt;
-  const vivo = a => a.l > 0;
-  G.pr = G.pr.filter(vivo);
-  G.fu = G.fu.filter(vivo);
-  G.eb = G.eb.filter(vivo);
-  G.fx = G.fx.filter(vivo);
-  G.tx = G.tx.filter(vivo);
-  G.ef = G.ef.filter(vivo);
-  G.en = G.en.filter(e => !e.dead);
-  G.ge = G.ge.filter(g => !g.v0);
-  G.ob = G.ob.filter(o => !o.z);
+  deja(G.pr, vivo);
+  deja(G.fu, vivo);
+  deja(G.eb, vivo);
+  deja(G.fx, vivo);
+  deja(G.tx, vivo);
+  deja(G.ef, vivo);
+  deja(G.en, e => !e.dead);
+  deja(G.ge, g => !g.v0);
+  deja(G.ob, o => !o.z);
   if (G.tem > 0) G.tem -= dt;
   if (G.rojo > 0) G.rojo -= dt;
   if (G.flash > 0) G.flash -= dt;
   if (G.fin <= 0 && modo === 'juego') {
     if (G.cofre) {
-      const n = G.cofre;
-      G.cofre = 0;
+      const n = Math.min(3, G.cofre); // de a tres cartas; lo que sobra se abre después
+      G.cofre -= n;
       abreCofre(n);
     } else if (G.xp >= falta()) {
       G.xp -= falta();
       G.lv++;
       subeNivel();
     }
-    if (modo === 'juego' && !G.demo) {
+    if (modo === 'juego' && G.intro) introPaso(dt);
+    else if (modo === 'juego' && !G.demo) {
       encuentros(dt);
       logrosVivo(dt);
     }
@@ -6389,7 +6587,7 @@ function toma(o) {
   } else if (o.t === 'tabaco') {
     G.tab++;
     texto(G.p.x, G.p.y - 30, 'Tabaco', '#e0b070', 1);
-  } else G.cofre = o.v;
+  } else G.cofre = (G.cofre || 0) + o.v; // si se juntan dos a la vez, se suman
 }
 
 // Mejoras: cartas de subida de nivel y evoluciones.
@@ -6704,8 +6902,10 @@ const hayMejora = () =>
   Object.keys(G.w).some(k => G.w[k] < 5 || puedeEvo(k)) || Object.values(G.ps).some(l => l < 5);
 function abreAlmacen() {
   entraVis();
-  pasaVisita();
   son('toma');
+  // si se cerró el juego acá adentro, vuelve a la misma visita
+  if (G.vis && G.vis.e) return pintaAlmacen(Object.assign(G.vis.e, { listo: performance.now() + 450 }));
+  pasaVisita();
   // no ofrece lo de la visita anterior ni lo que ahora no serviría
   const sirve = k =>
       k !== 'tabaco' &&
@@ -6717,14 +6917,16 @@ function abreAlmacen() {
     surtido = vienePombero() && !G.tab ? ['tabaco'] : [];
   while (surtido.length < SURTIDO && libres.length) surtido.push(libres.splice((R() * libres.length) | 0, 1)[0]);
   G.ult = surtido;
-  pintaAlmacen({ surtido, vendido: {}, tiros: TIROS, listo: performance.now() + 450 });
+  const e = { surtido, vendido: {}, tiros: TIROS, listo: performance.now() + 450 };
+  if (G.vis) G.vis.e = e;
+  pintaAlmacen(e);
 }
 const bolsa = () => h('span', { cl: 'mon', 'aria-label': plata() + ' monedas' }, moneda(), String(plata()));
 function llevate(k) {
   if (k === 'mango') cura(50);
   else if (k === 'tabaco') G.tab++;
   else if (k === 'cartas') G.cam++;
-  else if (k === 'cofre') G.cofre = 1; // se abre al salir
+  else if (k === 'cofre') G.cofre = (G.cofre || 0) + 1; // se abre al salir
   else if (k === 'semillas') G.xp += falta(); // sube al salir
   else if (k === 'rosario') G.rev = G.ros = 1;
   else if (k === 'chipa') {
@@ -6803,9 +7005,10 @@ function tragamonedas(e) {
   };
   const quedan = h('p', { cl: 'nota' });
   function tira() {
-    if (gira || !e.tiros || !paga(c)) return;
+    if (gira || !e.tiros || plata() < c) return;
     gira = true;
     e.tiros--;
+    paga(c);
     let r = R() * 100,
       g = null,
       fin;
@@ -6921,13 +7124,79 @@ const guarda = () => {
 };
 function pant(hijos, o = {}) {
   if (!o.raiz) guarda();
-  ui.replaceChildren(
-    h(
+  const vieja = $('.pant'),
+    lugar = vieja ? tocables(vieja).indexOf(document.activeElement) : -1,
+    p = h(
       'div',
       { cl: 'pant ' + (o.cl ?? 'velo'), id: o.id || '' },
       o.crudo ? hijos : h('div', { cl: 'caja' }, hijos)
-    )
-  );
+    ),
+    tit = (p.querySelector('h1,h2') || {}).textContent || '';
+  p.tabIndex = -1;
+  p.setAttribute('role', 'group');
+  p.setAttribute('aria-label', tit);
+  ui.replaceChildren(p);
+  enMenu = !!o.raiz;
+  // con teclado, el foco va a la opción principal, o queda donde estaba si es la misma pantalla
+  const l = tocables(p);
+  if (teclado && l.length) {
+    const misma = vieja && vieja.getAttribute('aria-label') === tit && lugar >= 0;
+    (misma ? l[Math.min(lugar, l.length - 1)] : p.querySelector('button.carta:not(:disabled),.bt.pr:not(:disabled)') || l.find(b => !b.matches('.atras')) || l[0]).focus();
+  } else p.focus({ preventScroll: true });
+}
+/* ───── foco y teclado ───── */
+let teclado = 0, // 1 si lo último que se usó fue el teclado
+  enMenu = 0; // 1 en la pantalla principal
+const tocables = e => [...e.querySelectorAll('button:not(:disabled),input,textarea')].filter(b => b.getClientRects().length);
+/* fichas que suben desde abajo: al cerrarse, el foco vuelve a lo que las abrió */
+function ponHoja(f) {
+  const antes = document.activeElement;
+  f.vuelve = () => antes && antes.isConnected && antes.focus({ preventScroll: true });
+  $('.pant').append(f);
+  const b = f.querySelector('.cerrar,.bt.pr');
+  if (b) b.focus();
+}
+function quitaHoja(f) {
+  f.remove();
+  f.vuelve();
+}
+/* Tab da la vuelta dentro de la pantalla (o de la ficha abierta) y las flechas pasan de un botón a otro */
+function tecladoMenu(e) {
+  const p = $('.pant');
+  if (!p || modo === 'juego') return false;
+  const hoja = [...p.querySelectorAll('.hoja')].pop(),
+    k = e.key;
+  if (k === 'Escape' && hoja) {
+    (hoja.querySelector('.cerrar') || tocables(hoja).pop()).click();
+    return true;
+  }
+  const act = document.activeElement,
+    escribe = act && /^(INPUT|TEXTAREA)$/.test(act.tagName),
+    paso = k === 'Tab' ? (e.shiftKey ? -1 : 1) : escribe ? 0 : { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[k];
+  if (!paso) return false;
+  e.preventDefault();
+  // la flecha que venía apretada para caminar no mueve la elección
+  if (e.repeat && (modo === 'nivel' || modo === 'cofre')) return true;
+  const l = tocables(hoja || p),
+    i = l.indexOf(act);
+  if (l.length) l[i < 0 ? (paso > 0 ? 0 : l.length - 1) : (i + paso + l.length) % l.length].focus();
+  return true;
+}
+/* tamaño de texto, destellos y zoom con los dedos */
+const TXT = [1, 1.15, 1.3],
+  NTXT = ['Normal', 'Grande', 'Muy grande'];
+function aplicaAjustes() {
+  const r = document.documentElement;
+  r.style.setProperty('--zt', TXT[D.txt] || 1);
+  r.classList.toggle('grande', !!D.txt);
+  r.classList.toggle('quieto', !!D.des);
+}
+// en los menús se puede ampliar con dos dedos; durante la noche no, para no perder el control
+let zoomFijo = 0;
+function fijaZoom(si) {
+  if (zoomFijo === si) return;
+  zoomFijo = si;
+  $('meta[name=viewport]').content = 'width=device-width,initial-scale=1,viewport-fit=cover' + (si ? ',maximum-scale=1,user-scalable=no' : '');
 }
 /* nivel en números: «Nivel 1 → 2» si se puede subir, «Nivel 5» si es el que se tiene */
 const niv = (l, sig) => h('b', { cl: 'niv' }, sig ? `Nivel ${l} → ${sig}` : `Nivel ${l}`);
@@ -6943,6 +7212,8 @@ function menu() {
     return;
   }
   modo = 'menu';
+  fijaZoom(0);
+  aplicaAjustes();
   $('#aviso').style.opacity = 0;
   $('#hud').hidden = true;
   desAct = null;
@@ -7325,11 +7596,12 @@ function prepara(keep) {
       { cl: 'pie' },
       bt(
         (MAPAS[D.mapa] || MAPAS.monte).go,
-        () => {
-          rutaAct = null;
-          desAct = null;
-          empezar();
-        },
+        () =>
+          alEmpezar(() => {
+            rutaAct = null;
+            desAct = null;
+            empezar();
+          }),
         'pr'
       )
     )
@@ -7358,13 +7630,13 @@ const TEMAS = [
   ['Tragamonedas', 'tragamonedas', `Está dentro del almacén. Con tres dibujos iguales ganás un mango, un petardo, un imán o monedas. Tenés ${TIROS} tiros por visita, y ahí mismo ves la chance de cada premio.`],
   ['El Pombero', 'tabaco', 'Una vez por noche puede venir a pedirte tabaco. Lo comprás en el almacén o sale de los cántaros. Si le das, las criaturas se alejan de vos por 20 segundos. Si no, te manda una manada por 10 segundos. Donde él es el último jefe, no viene a pedir.'],
   ["Ka'i ladrillo", 'kai', 'Muy de vez en cuando una criatura suelta un ka\'i ladrillo: por 3 segundos todas tus armas y objetos quedan al máximo. A veces también lo vende el almacén.'],
-  ['Lugares', 'farol', 'Cada lugar tiene sus criaturas y tres jefes. Vencé al segundo jefe para abrir el siguiente. Al vencer al tercero amanece: podés seguir sin fin, pero las monedas rinden la tercera parte.'],
-  ['Ruta del alba', 'ruta', 'Una noche por departamento de Paraguay. Arrancás en Central y cada vez que amanece se abren los vecinos. Cada departamento da hasta tres estrellas: llegar al amanecer, no revivir y cumplir su reto. Asunción pide 30 estrellas.'],
+  ['Lugares', 'farol', 'Cada lugar tiene sus criaturas y tres jefes, que vienen de a uno: el siguiente no sale hasta que venzas al que está. Vencé al segundo jefe para abrir el siguiente. Al vencer al tercero amanece: podés seguir sin fin, pero las monedas rinden la tercera parte.'],
+  ['Ruta del alba', 'ruta', 'Una noche por departamento de Paraguay. Arrancás en Central y cada vez que amanece se abren los vecinos. Cada departamento da hasta tres estrellas: llegar al amanecer, no revivir (tampoco con la Promesa ni con un rosario) y cumplir su reto. Asunción pide 30 estrellas.'],
   ['Zonas rojas', 'petardo', 'Si el suelo se marca en rojo, salí de ahí: en un instante cae un ataque fuerte. Una línea roja avisa que algo va a embestir.'],
   ['Desorientación', 'ojo', 'El grito de Mala Visión tuerce tu movimiento por un momento. Lo notás por los puntitos que giran sobre tu cabeza.'],
   ['El Top', 'trofeo', 'Compará con otros jugadores quién aguantó más, quién venció más criaturas y quién ganó más plata. En Hoy está el top del desafío del día. Entrá en Top desde el menú y elegí un apodo para aparecer. Gastar monedas no te baja de puesto.'],
   ['Logros', 'medalla', 'Medallas por lo que vas haciendo: ganar noches, juntar estrellas, vencer criaturas, evolucionar armas y más. Cada una da monedas una sola vez. Lo que ya habías hecho antes también cuenta. Están en Logros, en el menú, con lo que te falta para cada una.'],
-  ['Desafío del día', 'calendario', 'Todos los días hay una noche nueva, igual para todos: el mismo lugar, el mismo personaje y las mismas variantes. Se juega sin mejoras, sin herrería y sin provista, así gana el que mejor juega. Vale lo que aguantes y podés intentarlo todas las veces que quieras. La primera vez de cada día da monedas. Si lo jugás días seguidos sumás racha (la llama de arriba en el menú): cada 3 días te da un premio extra que crece, de 100 hasta 300 monedas. Si un día no lo jugás, la racha vuelve a cero. Cambia a la medianoche de Paraguay.'],
+  ['Desafío del día', 'calendario', 'Todos los días hay una noche nueva, igual para todos: el mismo lugar, el mismo personaje y las mismas variantes. Se juega sin mejoras, sin herrería y sin provista, así gana el que mejor juega. Vale lo que aguantes y podés intentarlo todas las veces que quieras. La primera vez de cada día que aguantás 1 minuto da monedas. Si lo jugás días seguidos sumás racha (la llama de arriba en el menú): cada 3 días te da un premio extra que crece, de 100 hasta 300 monedas. Si un día no lo jugás, la racha vuelve a cero. Cambia a la medianoche de Paraguay.'],
   ['Pausa', 'terere', 'Con el botón de arriba a la derecha, o Esc en computadora.']
 ];
 function guia() {
@@ -7396,7 +7668,7 @@ function guia() {
     cajas.push([b, tx]);
     return h('div', { cl: 'tema-caja' }, b, tx);
   });
-  pant([barra('Guía'), h('div', { cl: 'temas' }, filas)]);
+  pant([barra('Guía'), bt('Practicar los controles', practicar), h('div', { cl: 'temas' }, filas)]);
 }
 /* Habilidades como recetas: arma + su objeto = evolución. Al tocar una fila sube el detalle. */
 function habilidades() {
@@ -7423,7 +7695,7 @@ function habilidades() {
 function habFicha(k) {
   const w = ARMAS[k],
     p = PASIVOS[w.pas],
-    cierra = () => fondo.remove();
+    cierra = () => quitaHoja(fondo);
   const parte = (ic, t, d, cl) => h('div', { cl: 'parte' + (cl ? ' ' + cl : '') }, ic, h('div', {}, h('h3', {}, t), h('p', {}, d)));
   const hoja = h(
     'div',
@@ -7435,8 +7707,7 @@ function habFicha(k) {
     parte(icono(k, 1), w.evo, w.ed, 'evo')
   );
   const fondo = h('div', { cl: 'hoja-fondo', on: e => e.target === fondo && cierra() }, hoja);
-  $('.pant').append(fondo);
-  hoja.querySelector('.cerrar').focus();
+  ponHoja(fondo);
 }
 function vistaMapa(id) {
   const m = visual(MAPAS[id]),
@@ -7575,7 +7846,7 @@ function besFicha(t) {
   const n = D.bes[t] || 0,
     sec = besLugares()[1],
     donde = sec.find(([k, l]) => k === besSel && l.includes(t)) || sec.find(([, l]) => l.includes(t));
-  const cierra = () => fondo.remove();
+  const cierra = () => quitaHoja(fondo);
   const hoja = h(
     'div',
     { cl: 'hoja', role: 'dialog', 'aria-modal': 'true', 'aria-label': n ? NOM[t] : 'Criatura sin descubrir' },
@@ -7594,17 +7865,16 @@ function besFicha(t) {
     h('p', {}, n ? LORE[t] : 'Todavía no la venciste. Vencela una vez para conocer su historia.')
   );
   const fondo = h('div', { cl: 'hoja-fondo', on: e => e.target === fondo && cierra() }, hoja);
-  $('.pant').append(fondo);
-  hoja.querySelector('.cerrar').focus();
+  ponHoja(fondo);
 }
 function ajustes() {
   const ta = h('textarea', { value: codigo(), 'aria-label': 'Código de respaldo', spellcheck: false }),
     av = h(
       'p',
       { role: 'status' },
-      guardaOk
+      guardaOk && partidaOk
         ? 'El progreso se guarda en este navegador. Copiá el código si vas a cambiar de teléfono o borrar datos.'
-        : 'Abierto de esta forma, el navegador puede no guardar tu progreso. Copiá este código antes de cerrar y pegalo la próxima vez.'
+        : 'El navegador puede no guardar tu progreso. Copiá este código antes de cerrar y pegalo la próxima vez.'
     );
   const it = (k, t) =>
     h(
@@ -7615,6 +7885,7 @@ function ajustes() {
         on() {
           D[k] = D[k] ? 0 : 1;
           guardar();
+          aplicaAjustes();
           const y = $('.pant').scrollTop;
           ajustes();
           $('.pant').scrollTop = y;
@@ -7630,6 +7901,20 @@ function ajustes() {
     it('vib', 'Vibración'),
     it('tem', 'Temblor de pantalla'),
     it('des', 'Reducir destellos'),
+    h(
+      'button',
+      {
+        cl: 'aj',
+        on() {
+          D.txt = ((D.txt | 0) + 1) % TXT.length;
+          guardar();
+          aplicaAjustes();
+          ajustes();
+        }
+      },
+      'Tamaño de texto',
+      h('b', {}, NTXT[D.txt | 0])
+    ),
     h('h3', {}, 'Respaldo'),
     av,
     ta,
@@ -7661,6 +7946,7 @@ function ajustes() {
     bt('Cargar el código pegado', () => {
       try {
         cargarCodigo(ta.value);
+        aplicaAjustes();
         ajustes();
         $('.pant p').textContent = 'Progreso cargado.';
       } catch (e) {
@@ -7695,7 +7981,7 @@ function borrar2() {
       cl: 'bt peligro',
       disabled: true,
       on() {
-        const aj = { son: D.son, mus: D.mus, vib: D.vib, tem: D.tem, des: D.des, top: D.top };
+        const aj = { son: D.son, mus: D.mus, vib: D.vib, tem: D.tem, des: D.des, txt: D.txt, top: D.top };
         borraPartida();
         D = Object.assign(BASE(), aj);
         guardar();
@@ -7716,12 +8002,16 @@ function borrar2() {
 function empezar() {
   guarda();
   nueva();
+  fijaZoom(1);
   modo = 'juego';
   ui.replaceChildren();
   $('#hud').hidden = false;
-  usaProvista();
+  diceIntro('');
+  if (tocaIntro()) empiezaIntro();
+  if (!G.intro) usaProvista();
   pintaItems();
   HU = {};
+  if (G.intro) return;
   aviso(
     G.dsf
       ? 'Desafío del día'
@@ -7786,10 +8076,12 @@ function subeNivel(re) {
     chispas(G.p.x, G.p.y, '#ffd37a', 26, 200);
   }
   const listo = performance.now() + (re ? 150 : 380),
-    ops = opciones();
+    ops = (!re && G.opsG) || opciones(); // opsG: las que se estaban eligiendo al guardar
+  G.opsG = null;
   G.ops = ops;
   pant([
     h('h2', {}, 'Nivel ' + G.lv),
+    G.intro ? h('p', {}, 'Elegí una carta. En cada nivel sumás un arma o un objeto, o mejorás lo que llevás.') : null,
     ...ops.map(o =>
       cartaO(o, () => {
         if (performance.now() < listo) return;
@@ -7880,15 +8172,13 @@ function pausa() {
   if (modo !== 'juego' || G.fin > 0) return;
   modo = 'pausa';
   sueltaJ();
+  if (G.intro) return pausaIntro();
   pant([
     h('h2', {}, 'En pausa'),
     bt('Seguir', sigue, 'pr'),
     ...Object.keys(G.w).map(k => cartaO2(k)),
     llevas(),
-    bt('Guardar y salir al menú', () => {
-      guardaPartida();
-      menu();
-    }),
+    bt('Guardar y salir al menú', guardaYSale),
     bt('Abandonar la noche', confirma)
   ]);
 }
@@ -7945,9 +8235,21 @@ const tabla = () =>
   );
 const abrio = () => (G.abrio ? h('p', { cl: 'mon' }, 'Se abrió un lugar nuevo: ' + G.abrio) : null);
 const avG = () =>
-  guardaOk
+  guardaOk && partidaOk
     ? null
     : h('p', { cl: 'nota' }, 'Este navegador puede no guardar el progreso. Copiá tu código en Ajustes.');
+function guardaYSale() {
+  if (guardaPartida()) return menu();
+  const o = leePartida();
+  pant([
+    h('h2', {}, 'No se pudo guardar'),
+    h('p', {}, 'El navegador no dejó guardar esta noche. Puede faltar espacio en el teléfono.'),
+    h('p', { cl: 'nota' }, o ? `Si salís ahora, queda la última que se guardó bien: ${fmt(o.t)}, nivel ${o.lv}.` : 'Si salís ahora, esta noche se pierde.'),
+    bt('Reintentar', guardaYSale, 'pr'),
+    bt('Seguir jugando', sigue),
+    bt('Salir sin guardar', menu)
+  ]);
+}
 function confirma() {
   pant([
     h('h2', {}, '¿Abandonar la noche?'),
@@ -7985,6 +8287,7 @@ const botonRev = () => {
 };
 function perder() {
   if (modo === 'fin') return;
+  if (G.intro) return menu(); // la introducción y la práctica no cuentan como noche
   modo = 'fin';
   $('#aviso').style.opacity = 0;
   sueltaJ();
@@ -8083,7 +8386,7 @@ function hud() {
   );
   set('b', Object.keys(G.bu).map(k => k + Math.ceil(G.bu[k])).join(), pintaActivos);
   set('l', G.lv, v => ($('#nivel').textContent = 'Nivel ' + v));
-  set('r', G.gano ? fmt(G.t) : G.t < FIN ? fmt(Math.ceil(FIN - G.t)) : '¡Aguantá!', v => {
+  set('r', G.intro ? fmt(FIN) : G.gano ? fmt(G.t) : G.t < FIN ? fmt(Math.ceil(FIN - G.t)) : '¡Aguantá!', v => {
     $('#reloj').textContent = v;
     $('#reloj').style.fontSize = v[0] === '¡' ? '22px' : '';
   });
@@ -8119,8 +8422,8 @@ function hud() {
 const VR0 = { hp: 1, sp: 1, rit: 1, mon: 1, xp: 1, cur: 1 };
 const VARS = {
   horda: { n: 'En manada', d: 'Aparecen 40 % más criaturas y sueltan 30 % más monedas.', rit: 1.4, mon: 1.3 },
-  duras: { n: 'Cuero duro', d: 'Las criaturas tienen 35 % más vida y dan 30 % más experiencia.', hp: 1.35, xp: 1.3 },
-  rapidas: { n: 'Patas ligeras', d: 'Las criaturas corren 18 % más rápido.', sp: 1.18 },
+  duras: { n: 'Cuero duro', d: 'Las criaturas, también las que brillan, tienen 35 % más vida y dan 30 % más experiencia. A los jefes no les cambia.', hp: 1.35, xp: 1.3 },
+  rapidas: { n: 'Patas ligeras', d: 'Las criaturas corren 18 % más rápido. Los jefes, igual que siempre.', sp: 1.18 },
   seca: { n: 'Sin descanso', d: 'Toda curación rinde la mitad: mangos, chipa y rosario.', cur: 0.5 },
   rica: { n: 'Tierra rica', d: 'El doble de monedas, pero aparecen 25 % más criaturas.', mon: 2, rit: 1.25 }
 };
@@ -8177,7 +8480,8 @@ function cumpleReto(d) {
   return false;
 }
 const pelRuta = d => clamp(Math.round(d.dif) + 1, 1, 5);
-function irRuta(id) {
+const irRuta = id => alEmpezar(() => saleRuta(id));
+function saleRuta(id) {
   rutaAct = id;
   desAct = null;
   D.rutaSel = id;
@@ -8190,7 +8494,7 @@ function premioRuta() {
     d = DEPTOS[id],
     antes = Object.keys(DEPTOS).filter(rutaAbierta),
     viejo = D.ruta[id] || 0,
-    b = 1 | (G.rv ? 0 : 2) | (cumpleReto(d) ? 4 : 0),
+    b = 1 | (revivio() ? 0 : 2) | (cumpleReto(d) ? 4 : 0),
     nuevas = b & ~viejo,
     n = (nuevas & 1) + ((nuevas >> 1) & 1) + ((nuevas >> 2) & 1),
     m = Math.round(n * 60 * (1 + G.n * 0.3));
@@ -8645,7 +8949,7 @@ function pintaTop() {
 }
 function topApodo() {
   const antes = miApodo(),
-    cierra = () => fondo.remove();
+    cierra = () => quitaHoja(fondo);
   const campo = h('input', {
       cl: 'campo',
       type: 'text',
@@ -8731,7 +9035,7 @@ function topApodo() {
       salir
     )
   );
-  $('.pant').append(fondo);
+  ponHoja(fondo);
   campo.focus();
 }
 
@@ -8806,7 +9110,7 @@ function avisaAjuste() {
       guardar();
       menu();
     };
-  $('.pant').append(
+  ponHoja(
     h(
       'div',
       { cl: 'hoja-fondo' },
@@ -9005,7 +9309,7 @@ function pestProvista() {
 }
 function eligeArma() {
   const propia = PERS[D.p].arma,
-    cierra = () => fondo.remove();
+    cierra = () => quitaHoja(fondo);
   const hoja = h(
     'div',
     { cl: 'hoja', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Elegí tu arma de repuesto' },
@@ -9035,8 +9339,7 @@ function eligeArma() {
     )
   );
   const fondo = h('div', { cl: 'hoja-fondo', on: e => e.target === fondo && cierra() }, hoja);
-  $('.pant').append(fondo);
-  hoja.querySelector('.cerrar').focus();
+  ponHoja(fondo);
 }
 
 // Desafío del día: la misma noche para todos, sin mejoras ni herrería, con su propio top.
@@ -9046,14 +9349,41 @@ function eligeArma() {
    D.dsf = { d: día del mejor, b: mejor tiempo, k: bajas de ese, u: último día premiado,
              r: racha de días seguidos, rm: racha más larga, s: lo último que se mandó al top } */
 const DES_DIF = 1, // dificultad, como la noche 2
-  DES_PREMIO = 60, // monedas del primer intento del día
+  DES_PREMIO = 60, // monedas del día
+  DES_MIN = 60, // segundos que hay que aguantar para cobrar y sumar racha
   // cada 3 días seguidos, un premio de racha que crece: 100, 150, 200, 250 y después 300 siempre
   bonoRacha = r => (r > 0 && r % 3 === 0 ? Math.min(50 + (50 * r) / 3, 300) : 0),
   proxBono = r => (Math.floor(r / 3) + 1) * 3; // el próximo día de racha con premio
 let desAct = null; // desafío de la partida actual (null: no es desafío)
 const DIA = 864e5;
-const hoyPY = () => new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10);
+let desfase = 0; // diferencia entre la hora de la página publicada y la del teléfono
+const hoyPY = () => new Date(Date.now() + desfase - 3 * 36e5).toISOString().slice(0, 10);
 const otroDia = (dia, n) => new Date(Date.parse(dia) + n * DIA).toISOString().slice(0, 10);
+/* Con internet, la hora sale de la respuesta de la propia página: cambiar el reloj del teléfono no
+   adelanta el desafío. Sin internet vale el reloj, y un día ya cobrado o anterior no paga de nuevo. */
+async function verHora() {
+  if (!/^http/.test(location.protocol) || navigator.onLine === false) return;
+  try {
+    const antes = hoyPY(),
+      r = await fetch('manifest.webmanifest?h=' + Date.now(), { method: 'HEAD', cache: 'no-store' }),
+      d = Date.parse(r.headers.get('date'));
+    if (!r.ok || !(d > 0)) return;
+    const x = d - Date.now();
+    desfase = Math.abs(x) < 12e4 ? 0 : x;
+    corrigeDias();
+    if (hoyPY() !== antes && modo === 'menu' && $('#menu') && !$('.hoja-fondo')) menu();
+  } catch (e) {}
+}
+// días cobrados "en el futuro": la racha vuelve a empezar y hoy cuenta como cobrado
+function corrigeDias() {
+  const s = D.dsf,
+    hoy = hoyPY();
+  if (s.d > hoy) Object.assign(s, { d: hoy, b: 0, k: 0 });
+  if (!(s.u > hoy)) return;
+  s.u = hoy;
+  s.r = 0;
+  guardar();
+}
 function semilla(s) {
   let a = 1779033703 ^ s.length;
   for (let i = 0; i < s.length; i++) a = Math.imul(a ^ s.charCodeAt(i), 3432918353);
@@ -9115,7 +9445,8 @@ function restauraPers() {
   if (D.pd && PERS[D.pd]) D.p = D.pd;
   D.pd = '';
 }
-function irDesafio() {
+const irDesafio = () => alEmpezar(saleDesafio);
+function saleDesafio() {
   const o = reto(hoyPY());
   restauraPers();
   D.pd = D.p;
@@ -9130,10 +9461,11 @@ function cuentaDesafio() {
   const s = dsf(),
     dia = G.dsf,
     t = G.t | 0;
-  if (s.d !== dia) Object.assign(s, { d: dia, b: 0, k: 0 });
+  if (!s.d || dia > s.d) Object.assign(s, { d: dia, b: 0, k: 0 });
   G.dsRec = t > (G.dsB0 | 0) && G.dsB0 > 0; // G.dsB0: el mejor del día cuando empezó esta partida
-  if (t > s.b) Object.assign(s, { b: t, k: G.kills });
-  if (s.u !== dia) {
+  if (dia === s.d && t > s.b) Object.assign(s, { b: t, k: G.kills });
+  G.dsCorto = t < DES_MIN && !(s.u >= dia);
+  if (t >= DES_MIN && !(s.u >= dia)) {
     s.r = s.u === otroDia(dia, -1) ? (s.r | 0) + 1 : 1;
     s.rm = Math.max(s.rm | 0, s.r);
     s.u = dia;
@@ -9161,6 +9493,7 @@ function bloqueDes() {
       ? h('p', { cl: 'mon' }, `Premio del día: +${G.dsPremio} monedas`)
       : null,
     G.dsBono ? h('p', { cl: 'mon' }, `¡Racha de ${s.r} días! +${G.dsBono} monedas`) : null,
+    G.dsCorto ? h('p', { cl: 'nota' }, 'Aguantá al menos 1 minuto para cobrar el premio del día y sumar racha.') : null,
     G.dsPremio && !G.dsBono
       ? h('p', { cl: 'nota' }, `Racha: ${s.r} ${s.r > 1 ? 'días' : 'día'}. A los ${proxBono(s.r)} días ganás +${bonoRacha(proxBono(s.r))}.`)
       : null,
@@ -9186,14 +9519,14 @@ function desafio() {
       { cl: 'des-reglas' },
       o.vr.map(v => h('li', {}, h('b', {}, VARS[v].n + ': '), VARS[v].d)),
       h('li', {}, h('b', {}, 'Todos iguales: '), 'sin mejoras, sin herrería y sin provista. En el almacén pagás solo con lo que juntes esa noche.'),
-      h('li', {}, h('b', {}, 'Puntaje: '), 'lo que aguantes. Podés intentar todas las veces que quieras: vale el mejor.')
+      h('li', {}, h('b', {}, 'Puntaje: '), 'lo que aguantes. Podés intentar todas las veces que quieras: vale el mejor. Desde 1 minuto cobrás el premio del día y sumás racha.')
     ),
     h(
       'p',
       { cl: 'des-estado' },
       jugoHoy()
         ? `Tu mejor de hoy: ${fmt(b)}`
-        : `Premio por jugarlo hoy: +${DES_PREMIO + bonoRacha(sigue)} monedas` + (bonoRacha(sigue) ? ' con la racha' : '')
+        : `Premio de hoy, desde 1 minuto: +${DES_PREMIO + bonoRacha(sigue)} monedas` + (bonoRacha(sigue) ? ' con la racha' : '')
     ),
     pistaRacha(r, sigue, meta),
     h('p', { cl: 'nota' }, 'Mañana hay otro. Cambia a la medianoche de Paraguay.'),
@@ -9315,7 +9648,7 @@ function logrosVivo(dt) {
 function logrosVictoria() {
   if (G.n >= 4 && !G.ruta && !G.dsf) D.lc.n5 = 1;
   (D.lc.pw = D.lc.pw || {})[D.p] = 1;
-  if (!G.rv && G.mh >= 0.5) D.lc.limpio = 1;
+  if (!revivio() && G.mh >= 0.5) D.lc.limpio = 1;
   if (Object.keys(G.w).length === 1) D.lc.una = 1;
 }
 /* los ganados fuera de una partida (o al abrir la versión nueva) se muestran en el menú */
@@ -9324,7 +9657,7 @@ function avisaLogros() {
   const l = nuevosLogros;
   nuevosLogros = [];
   const m = l.reduce((s, x) => s + x.m, 0),
-    cierra = () => fondo.remove();
+    cierra = () => quitaHoja(fondo);
   const fondo = h(
     'div',
     { cl: 'hoja-fondo', on: e => e.target === fondo && cierra() },
@@ -9337,7 +9670,7 @@ function avisaLogros() {
       h('div', { cl: 'dos' }, bt('Ver logros', logros), bt('Listo', cierra, 'pr'))
     )
   );
-  $('.pant').append(fondo);
+  ponHoja(fondo);
 }
 const milesC = n => miles(Math.floor(n));
 function fichaLogro(l) {
@@ -9394,6 +9727,101 @@ function bloqueLogros() {
   );
 }
 
+// Introducción: medio minuto jugable para aprender a moverse, juntar, elegir y esquivar.
+/* ───────── introducción ─────────
+   Sale sola en la primera noche (menos en el Desafío) y se puede saltear. El reloj de la noche
+   arranca recién cuando termina. Desde la Guía se puede practicar: ahí no se gana ni se gasta nada. */
+let practica = 0;
+const tocaIntro = () => practica || (!D.intro && !D.part && !desAct);
+function diceIntro(s) {
+  $('#intro').hidden = !s;
+  if (s) $('#intro p').textContent = s;
+}
+function empiezaIntro() {
+  G.intro = { paso: 0, d: 0, x: 0, y: 0, s: 0, veces: 0, lv: G.lv, practica };
+  practica = 0;
+  diceIntro(tactil() ? 'Arrastrá un dedo por la pantalla para moverte.' : 'Movete con las flechas o WASD.');
+}
+function introPaso(dt) {
+  const I = G.intro,
+    p = G.p;
+  I.s += dt;
+  p.hp = Math.max(p.hp, G.S.vida * 0.4); // aprendiendo no se pierde
+  const sigue = (n, s) => {
+    I.paso = n;
+    I.s = 0;
+    diceIntro(s);
+  };
+  if (I.paso === 0) {
+    I.d += hyp(p.x - I.x, p.y - I.y);
+    I.x = p.x;
+    I.y = p.y;
+    if (I.d < 130) return;
+    for (let i = 0; i < 5; i++) gema(p.x + Math.cos((i / 5) * TAU) * 105, p.y + Math.sin((i / 5) * TAU) * 105, 1);
+    sigue(1, 'Juntá las semillas para subir de nivel.');
+  } else if (I.paso === 1) {
+    if (G.lv === I.lv) return;
+    for (const a of [-0.5, 0, 0.5]) crea('anima', p.x + Math.cos(a) * 200, p.y + Math.sin(a) * 200);
+    sigue(2, 'Tus armas atacan solas: no dejes que te toquen.');
+  } else if (I.paso === 2) {
+    if (I.s < 3 || (I.s < 14 && G.en.some(e => !e.dead))) return;
+    G.en.length = 0;
+    p.hp = G.S.vida;
+    sigue(3, 'Si el suelo se pone rojo, salí de ahí.');
+  } else if (I.paso === 3) {
+    if (I.s < 0.8) return;
+    peligro(p.x, p.y, 62, 1.8, 0.25, 6, 'fuego');
+    I.hp = p.hp;
+    I.veces++;
+    sigue(4, 'Si el suelo se pone rojo, salí de ahí.');
+  } else if (!G.hz.length) {
+    const toco = p.hp < I.hp - 1;
+    p.hp = G.S.vida;
+    if (toco && I.veces < 3) sigue(3, 'Te alcanzó. Salí del círculo antes de que se llene.');
+    else finIntro();
+  }
+}
+function finIntro() {
+  const fue = G.intro.practica;
+  diceIntro('');
+  D.intro = 1;
+  guardar();
+  if (fue) {
+    menu();
+    aviso('Práctica terminada');
+    return;
+  }
+  G.intro = null;
+  for (const l of [G.en, G.eb, G.hz, G.ge, G.ob, G.fu]) l.length = 0;
+  G.t = G.kills = G.mon = 0;
+  G.mh = 1;
+  G.p.hp = G.S.vida;
+  usaProvista(); // recién ahora empieza la noche de verdad
+  pintaItems();
+  aviso('Ahora sí: aguantá hasta el alba');
+}
+/* pausa durante la introducción o la práctica: salir no cuenta como noche ni paga */
+function pausaIntro() {
+  const pr = G.intro.practica;
+  pant([
+    h('h2', {}, 'En pausa'),
+    h('p', {}, pr ? 'Estás practicando: nada de esto cuenta.' : 'La noche todavía no empezó. Si salís, la introducción vuelve a salir la próxima vez.'),
+    bt('Seguir', sigue, 'pr'),
+    pr ? null : bt('Saltar la introducción', () => {
+      sigue();
+      finIntro();
+    }),
+    bt(pr ? 'Terminar la práctica' : 'Salir al menú', menu)
+  ]);
+}
+function practicar() {
+  restauraPers();
+  practica = 1;
+  rutaAct = desAct = null;
+  empezar();
+}
+$('#intro button').addEventListener('click', () => modo === 'juego' && G.intro && finIntro());
+
 // Escena: dibujo de la escena en cada cuadro.
 /* ───────── dibujo de la escena ───────── */
 const hash = (x, y) => {
@@ -9431,7 +9859,9 @@ const halo = (s, x, y, r, a) => {
   cx.globalAlpha = a;
   cx.drawImage(s, x - r, y - r, r * 2, r * 2);
 };
+let ultDib = 0;
 function dibuja(now) {
+  ultDib = now;
   const p = G.p,
     t = now / 1000;
   let ox = p.x,
@@ -9753,7 +10183,7 @@ function dibuja(now) {
       }
     } else if (e.t === 'rayo') {
       cx.globalCompositeOperation = 'lighter';
-      halo(LUZ, e.x, e.y, e.ar * 1.5, k * 0.8);
+      if (!D.des) halo(LUZ, e.x, e.y, e.ar * 1.5, k * 0.8);
       cx.globalAlpha = k;
       cx.globalCompositeOperation = 'source-over';
       for (const [c, w] of [
@@ -9853,14 +10283,14 @@ function dibuja(now) {
     cx.fillRect(0, 0, W, H);
     cx.globalAlpha = 1;
   }
-  if (G.flash > 0) {
-    cx.globalAlpha = Math.min(0.55, G.flash) * (D.tem && !D.des ? 1 : 0.4);
+  if (G.flash > 0 && !D.des) {
+    cx.globalAlpha = Math.min(0.55, G.flash) * (D.tem ? 1 : 0.4);
     cx.fillStyle = '#fff3d6';
     cx.fillRect(0, 0, W, H);
     cx.globalAlpha = 1;
   }
   if (G.rojo > 0) {
-    cx.globalAlpha = G.rojo;
+    cx.globalAlpha = Math.max(0, G.rojo) * (D.des ? 0.5 : 1);
     cx.strokeStyle = '#e2382a';
     cx.lineWidth = 26;
     cx.strokeRect(0, 0, W, H);
@@ -9965,7 +10395,7 @@ function charco(f, k, t) {
 function peligros(t) {
   for (const h of G.hz) {
     if (h.w > 0) {
-      const q = 0.5 + 0.5 * Math.sin(t * 20),
+      const q = D.des ? 0.7 : 0.5 + 0.5 * Math.sin(t * 20),
         u = 1 - h.w / h.w0;
       cx.globalAlpha = 0.16 + 0.12 * q;
       cx.fillStyle = '#ff4a30';
@@ -10025,7 +10455,18 @@ function jugador(t) {
   cx.beginPath();
   cx.ellipse(p.x, p.y + 18, 12, 4.5, 0, 0, TAU);
   cx.fill();
-  if (p.inv > 0 && ((t * 18) | 0) % 2 && modo === 'juego') cx.globalAlpha = 0.45;
+  if (p.inv > 0 && modo === 'juego') {
+    // sin destellos: transparencia fija y un anillo en vez del parpadeo
+    if (D.des) {
+      cx.strokeStyle = '#f4e8d0';
+      cx.lineWidth = 1.5;
+      cx.beginPath();
+      cx.arc(p.x, p.y - 4, 26, 0, TAU);
+      cx.globalAlpha = 0.6;
+      cx.stroke();
+      cx.globalAlpha = 0.7;
+    } else if (((t * 18) | 0) % 2) cx.globalAlpha = 0.45;
+  }
   esc(
     D.p,
     p.x,
@@ -10115,12 +10556,16 @@ for (const k of ['pointerup', 'pointercancel', 'lostpointercapture'])
       else sueltaJ();
     }
   });
+addEventListener('pointerdown', () => (teclado = 0), true);
 addEventListener('keydown', e => {
+  teclado = 1;
+  if (tecladoMenu(e)) return;
   const k = e.key.toLowerCase();
   if (/^arrow/.test(k) && modo === 'juego') e.preventDefault();
   TE[k] = 1;
-  if (k === 'escape' && modo === 'menu' && $('.tope')) {
-    menu();
+  if (k === 'escape' && modo === 'menu' && !enMenu) {
+    const a = $('.atras');
+    a ? a.click() : menu();
     return;
   }
   if ((k === 'escape' || k === 'p') && !e.repeat) {
@@ -10145,13 +10590,16 @@ setInterval(() => {
 addEventListener('contextmenu', e => {
   if (e.target.tagName !== 'TEXTAREA') e.preventDefault();
 });
-document.addEventListener('gesturestart', e => e.preventDefault());
+document.addEventListener('gesturestart', e => zoomFijo && e.preventDefault());
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     pausa();
     guardaPartida();
     if (ac) ac.suspend();
-  } else if (ac) ac.resume();
+  } else {
+    if (ac) ac.resume();
+    verHora();
+  }
 });
 $('#bpausa').addEventListener('click', pausa);
 addEventListener('popstate', () => {
@@ -10168,7 +10616,7 @@ addEventListener('popstate', () => {
     guarda();
     return;
   }
-  if (modo === 'fin' || (modo === 'menu' && $('.tope'))) {
+  if (modo === 'fin' || (modo === 'menu' && !enMenu)) {
     const a = $('.atras'); // en la Tienda vuelve a la pantalla de donde se entró
     a ? a.click() : menu();
   }
@@ -10179,6 +10627,24 @@ addEventListener('popstate', () => {
 const TEST = false;
 let ant = performance.now(),
   ac2 = 0;
+/* prepara de a poco los dibujos del lugar en el tamaño justo, así no se arman en plena pelea */
+let calMapa = '',
+  porHacer = [];
+function calienta() {
+  const s = dpr * Z,
+    m = G.m.id + s;
+  if (m !== calMapa) {
+    calMapa = m;
+    const ts = new Set([G.m.banda, G.m.cerco, 'cantaro', ...G.m.el.flat(), ...G.m.jefes.map(j => j[1])]);
+    for (const [, o] of G.m.olas) for (const t in o) ts.add(t);
+    porHacer = [];
+    for (const t of ts)
+      for (const id of [t, t + '0', t + '1'])
+        for (const f of ['', '!']) if (SP[id + f]) porHacer.push([SP[id + f], s], [SP[id + f], s * 1.7]);
+  }
+  const p = porHacer.pop();
+  if (p) red(...p);
+}
 function ciclo(now) {
   requestAnimationFrame(ciclo);
   let dt = Math.min(0.08, (now - ant) / 1000);
@@ -10198,8 +10664,11 @@ function ciclo(now) {
     if (ac2 > 0.05) ac2 = 0;
     hud();
   }
+  if (modo !== 'juego' || G.t < 0.5) calienta();
   musica();
-  dibuja(now);
+  // detrás de un menú la escena casi no se ve: alcanza con pocos cuadros
+  const cada = modo === 'juego' ? 0 : enMenu ? 30 : 250;
+  if (!ultDib || now - ultDib >= cada) dibuja(now);
 }
 if (TEST)
   window.T = {
@@ -10229,6 +10698,7 @@ if (TEST)
     victoria
   };
 menu();
+verHora();
 enviarTop();
 requestAnimationFrame(ciclo);
 if ('serviceWorker' in navigator) {

@@ -5,14 +5,41 @@
    D.dsf = { d: día del mejor, b: mejor tiempo, k: bajas de ese, u: último día premiado,
              r: racha de días seguidos, rm: racha más larga, s: lo último que se mandó al top } */
 const DES_DIF = 1, // dificultad, como la noche 2
-  DES_PREMIO = 60, // monedas del primer intento del día
+  DES_PREMIO = 60, // monedas del día
+  DES_MIN = 60, // segundos que hay que aguantar para cobrar y sumar racha
   // cada 3 días seguidos, un premio de racha que crece: 100, 150, 200, 250 y después 300 siempre
   bonoRacha = r => (r > 0 && r % 3 === 0 ? Math.min(50 + (50 * r) / 3, 300) : 0),
   proxBono = r => (Math.floor(r / 3) + 1) * 3; // el próximo día de racha con premio
 let desAct = null; // desafío de la partida actual (null: no es desafío)
 const DIA = 864e5;
-const hoyPY = () => new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10);
+let desfase = 0; // diferencia entre la hora de la página publicada y la del teléfono
+const hoyPY = () => new Date(Date.now() + desfase - 3 * 36e5).toISOString().slice(0, 10);
 const otroDia = (dia, n) => new Date(Date.parse(dia) + n * DIA).toISOString().slice(0, 10);
+/* Con internet, la hora sale de la respuesta de la propia página: cambiar el reloj del teléfono no
+   adelanta el desafío. Sin internet vale el reloj, y un día ya cobrado o anterior no paga de nuevo. */
+async function verHora() {
+  if (!/^http/.test(location.protocol) || navigator.onLine === false) return;
+  try {
+    const antes = hoyPY(),
+      r = await fetch('manifest.webmanifest?h=' + Date.now(), { method: 'HEAD', cache: 'no-store' }),
+      d = Date.parse(r.headers.get('date'));
+    if (!r.ok || !(d > 0)) return;
+    const x = d - Date.now();
+    desfase = Math.abs(x) < 12e4 ? 0 : x;
+    corrigeDias();
+    if (hoyPY() !== antes && modo === 'menu' && $('#menu') && !$('.hoja-fondo')) menu();
+  } catch (e) {}
+}
+// días cobrados "en el futuro": la racha vuelve a empezar y hoy cuenta como cobrado
+function corrigeDias() {
+  const s = D.dsf,
+    hoy = hoyPY();
+  if (s.d > hoy) Object.assign(s, { d: hoy, b: 0, k: 0 });
+  if (!(s.u > hoy)) return;
+  s.u = hoy;
+  s.r = 0;
+  guardar();
+}
 function semilla(s) {
   let a = 1779033703 ^ s.length;
   for (let i = 0; i < s.length; i++) a = Math.imul(a ^ s.charCodeAt(i), 3432918353);
@@ -74,7 +101,8 @@ function restauraPers() {
   if (D.pd && PERS[D.pd]) D.p = D.pd;
   D.pd = '';
 }
-function irDesafio() {
+const irDesafio = () => alEmpezar(saleDesafio);
+function saleDesafio() {
   const o = reto(hoyPY());
   restauraPers();
   D.pd = D.p;
@@ -89,10 +117,11 @@ function cuentaDesafio() {
   const s = dsf(),
     dia = G.dsf,
     t = G.t | 0;
-  if (s.d !== dia) Object.assign(s, { d: dia, b: 0, k: 0 });
+  if (!s.d || dia > s.d) Object.assign(s, { d: dia, b: 0, k: 0 });
   G.dsRec = t > (G.dsB0 | 0) && G.dsB0 > 0; // G.dsB0: el mejor del día cuando empezó esta partida
-  if (t > s.b) Object.assign(s, { b: t, k: G.kills });
-  if (s.u !== dia) {
+  if (dia === s.d && t > s.b) Object.assign(s, { b: t, k: G.kills });
+  G.dsCorto = t < DES_MIN && !(s.u >= dia);
+  if (t >= DES_MIN && !(s.u >= dia)) {
     s.r = s.u === otroDia(dia, -1) ? (s.r | 0) + 1 : 1;
     s.rm = Math.max(s.rm | 0, s.r);
     s.u = dia;
@@ -120,6 +149,7 @@ function bloqueDes() {
       ? h('p', { cl: 'mon' }, `Premio del día: +${G.dsPremio} monedas`)
       : null,
     G.dsBono ? h('p', { cl: 'mon' }, `¡Racha de ${s.r} días! +${G.dsBono} monedas`) : null,
+    G.dsCorto ? h('p', { cl: 'nota' }, 'Aguantá al menos 1 minuto para cobrar el premio del día y sumar racha.') : null,
     G.dsPremio && !G.dsBono
       ? h('p', { cl: 'nota' }, `Racha: ${s.r} ${s.r > 1 ? 'días' : 'día'}. A los ${proxBono(s.r)} días ganás +${bonoRacha(proxBono(s.r))}.`)
       : null,
@@ -145,14 +175,14 @@ function desafio() {
       { cl: 'des-reglas' },
       o.vr.map(v => h('li', {}, h('b', {}, VARS[v].n + ': '), VARS[v].d)),
       h('li', {}, h('b', {}, 'Todos iguales: '), 'sin mejoras, sin herrería y sin provista. En el almacén pagás solo con lo que juntes esa noche.'),
-      h('li', {}, h('b', {}, 'Puntaje: '), 'lo que aguantes. Podés intentar todas las veces que quieras: vale el mejor.')
+      h('li', {}, h('b', {}, 'Puntaje: '), 'lo que aguantes. Podés intentar todas las veces que quieras: vale el mejor. Desde 1 minuto cobrás el premio del día y sumás racha.')
     ),
     h(
       'p',
       { cl: 'des-estado' },
       jugoHoy()
         ? `Tu mejor de hoy: ${fmt(b)}`
-        : `Premio por jugarlo hoy: +${DES_PREMIO + bonoRacha(sigue)} monedas` + (bonoRacha(sigue) ? ' con la racha' : '')
+        : `Premio de hoy, desde 1 minuto: +${DES_PREMIO + bonoRacha(sigue)} monedas` + (bonoRacha(sigue) ? ' con la racha' : '')
     ),
     pistaRacha(r, sigue, meta),
     h('p', { cl: 'nota' }, 'Mañana hay otro. Cambia a la medianoche de Paraguay.'),

@@ -173,7 +173,7 @@ function pintaTop() {
 }
 function topApodo() {
   const antes = miApodo(),
-    cierra = () => fondo.remove();
+    cierra = () => quitaHoja(fondo);
   const campo = h('input', {
       cl: 'campo',
       type: 'text',
@@ -259,6 +259,6 @@ function topApodo() {
       salir
     )
   );
-  $('.pant').append(fondo);
+  ponHoja(fondo);
   campo.focus();
 }

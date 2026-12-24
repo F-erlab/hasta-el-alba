@@ -62,12 +62,16 @@ for (const k of ['pointerup', 'pointercancel', 'lostpointercapture'])
       else sueltaJ();
     }
   });
+addEventListener('pointerdown', () => (teclado = 0), true);
 addEventListener('keydown', e => {
+  teclado = 1;
+  if (tecladoMenu(e)) return;
   const k = e.key.toLowerCase();
   if (/^arrow/.test(k) && modo === 'juego') e.preventDefault();
   TE[k] = 1;
-  if (k === 'escape' && modo === 'menu' && $('.tope')) {
-    menu();
+  if (k === 'escape' && modo === 'menu' && !enMenu) {
+    const a = $('.atras');
+    a ? a.click() : menu();
     return;
   }
   if ((k === 'escape' || k === 'p') && !e.repeat) {
@@ -92,13 +96,16 @@ setInterval(() => {
 addEventListener('contextmenu', e => {
   if (e.target.tagName !== 'TEXTAREA') e.preventDefault();
 });
-document.addEventListener('gesturestart', e => e.preventDefault());
+document.addEventListener('gesturestart', e => zoomFijo && e.preventDefault());
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     pausa();
     guardaPartida();
     if (ac) ac.suspend();
-  } else if (ac) ac.resume();
+  } else {
+    if (ac) ac.resume();
+    verHora();
+  }
 });
 $('#bpausa').addEventListener('click', pausa);
 addEventListener('popstate', () => {
@@ -115,7 +122,7 @@ addEventListener('popstate', () => {
     guarda();
     return;
   }
-  if (modo === 'fin' || (modo === 'menu' && $('.tope'))) {
+  if (modo === 'fin' || (modo === 'menu' && !enMenu)) {
     const a = $('.atras'); // en la Tienda vuelve a la pantalla de donde se entró
     a ? a.click() : menu();
   }

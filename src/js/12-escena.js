@@ -35,7 +35,9 @@ const halo = (s, x, y, r, a) => {
   cx.globalAlpha = a;
   cx.drawImage(s, x - r, y - r, r * 2, r * 2);
 };
+let ultDib = 0;
 function dibuja(now) {
+  ultDib = now;
   const p = G.p,
     t = now / 1000;
   let ox = p.x,
@@ -357,7 +359,7 @@ function dibuja(now) {
       }
     } else if (e.t === 'rayo') {
       cx.globalCompositeOperation = 'lighter';
-      halo(LUZ, e.x, e.y, e.ar * 1.5, k * 0.8);
+      if (!D.des) halo(LUZ, e.x, e.y, e.ar * 1.5, k * 0.8);
       cx.globalAlpha = k;
       cx.globalCompositeOperation = 'source-over';
       for (const [c, w] of [
@@ -457,14 +459,14 @@ function dibuja(now) {
     cx.fillRect(0, 0, W, H);
     cx.globalAlpha = 1;
   }
-  if (G.flash > 0) {
-    cx.globalAlpha = Math.min(0.55, G.flash) * (D.tem && !D.des ? 1 : 0.4);
+  if (G.flash > 0 && !D.des) {
+    cx.globalAlpha = Math.min(0.55, G.flash) * (D.tem ? 1 : 0.4);
     cx.fillStyle = '#fff3d6';
     cx.fillRect(0, 0, W, H);
     cx.globalAlpha = 1;
   }
   if (G.rojo > 0) {
-    cx.globalAlpha = G.rojo;
+    cx.globalAlpha = Math.max(0, G.rojo) * (D.des ? 0.5 : 1);
     cx.strokeStyle = '#e2382a';
     cx.lineWidth = 26;
     cx.strokeRect(0, 0, W, H);
@@ -569,7 +571,7 @@ function charco(f, k, t) {
 function peligros(t) {
   for (const h of G.hz) {
     if (h.w > 0) {
-      const q = 0.5 + 0.5 * Math.sin(t * 20),
+      const q = D.des ? 0.7 : 0.5 + 0.5 * Math.sin(t * 20),
         u = 1 - h.w / h.w0;
       cx.globalAlpha = 0.16 + 0.12 * q;
       cx.fillStyle = '#ff4a30';
@@ -629,7 +631,18 @@ function jugador(t) {
   cx.beginPath();
   cx.ellipse(p.x, p.y + 18, 12, 4.5, 0, 0, TAU);
   cx.fill();
-  if (p.inv > 0 && ((t * 18) | 0) % 2 && modo === 'juego') cx.globalAlpha = 0.45;
+  if (p.inv > 0 && modo === 'juego') {
+    // sin destellos: transparencia fija y un anillo en vez del parpadeo
+    if (D.des) {
+      cx.strokeStyle = '#f4e8d0';
+      cx.lineWidth = 1.5;
+      cx.beginPath();
+      cx.arc(p.x, p.y - 4, 26, 0, TAU);
+      cx.globalAlpha = 0.6;
+      cx.stroke();
+      cx.globalAlpha = 0.7;
+    } else if (((t * 18) | 0) % 2) cx.globalAlpha = 0.45;
+  }
   esc(
     D.p,
     p.x,

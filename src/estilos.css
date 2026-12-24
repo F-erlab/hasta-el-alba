@@ -47,7 +47,8 @@ button {
   touch-action: manipulation;
 }
 button:focus-visible,
-textarea:focus-visible {
+textarea:focus-visible,
+input:focus-visible {
   outline: 3px solid var(--farol);
   outline-offset: 2px;
 }
@@ -208,6 +209,34 @@ textarea:focus-visible {
   background: var(--tierra);
   transform-origin: 0 50%;
 }
+#intro {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  top: 21%;
+  max-width: 400px;
+  margin: auto;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #081013e0;
+  border: 2px solid var(--linea);
+  border-radius: 14px;
+  zoom: var(--zt, 1);
+}
+#intro p {
+  flex: 1;
+  color: var(--hueso);
+}
+#intro button {
+  pointer-events: auto;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--panel2);
+  font: 700 16px var(--ti);
+}
 #aviso {
   pointer-events: none;
   position: absolute;
@@ -231,6 +260,17 @@ textarea:focus-visible {
   padding: calc(env(safe-area-inset-top) + 20px) 18px calc(env(safe-area-inset-bottom) + 20px);
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
+}
+.pant:focus {
+  outline: none;
+}
+/* tamaño de texto elegido en Ajustes */
+.pant,
+#aviso {
+  zoom: var(--zt, 1);
+}
+.quieto .cofre-luz {
+  display: none;
 }
 .velo {
   background: #081013e0;
@@ -690,7 +730,7 @@ textarea {
 .ruta-mapa {
   display: block;
   /* más ancho que la columna del menú: se sale a los costados y queda centrado */
-  width: min(calc(100vw - 12px), 640px);
+  width: min(calc((100vw - 12px) / var(--zt, 1)), 640px);
   align-self: center;
   max-width: none;
   aspect-ratio: 560 / 598;
@@ -946,6 +986,9 @@ textarea {
   max-width: 84px;
   aspect-ratio: 1;
 }
+.grande .bicho span {
+  white-space: normal;
+}
 .bicho span {
   max-width: 100%;
   overflow: hidden;
@@ -975,7 +1018,7 @@ textarea {
   position: relative;
   width: 100%;
   max-width: 480px;
-  max-height: 75vh;
+  max-height: calc(75vh / var(--zt, 1));
   overflow-y: auto;
   padding: 18px 18px calc(22px + env(safe-area-inset-bottom));
   border-radius: 20px 20px 0 0;
@@ -1131,6 +1174,9 @@ textarea {
 .herr {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
+}
+.grande .herr {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .herr .mej {
   gap: 4px;
@@ -1378,8 +1424,17 @@ h3 .niv {
 .iconos.seis {
   grid-template-columns: repeat(6, minmax(0, 1fr));
 }
+/* con texto grande o pantalla angosta, dos filas para que los nombres no se toquen */
+.grande .iconos.seis {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 359px) {
+  .iconos.seis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
 .seis .ico {
-  font-size: clamp(9.5px, 2.75vw, 13px);
+  font-size: clamp(10.5px, 2.75vw, 13px);
 }
 .seis .ico canvas {
   width: 34px;
@@ -1842,7 +1897,7 @@ h3 .niv {
   padding: 0;
   display: grid;
   gap: 6px;
-  max-height: 46vh;
+  max-height: calc(46vh / var(--zt, 1));
   overflow: auto;
 }
 .logros-nuevos li {

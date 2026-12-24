@@ -69,7 +69,7 @@ function avisaAjuste() {
       guardar();
       menu();
     };
-  $('.pant').append(
+  ponHoja(
     h(
       'div',
       { cl: 'hoja-fondo' },
@@ -268,7 +268,7 @@ function pestProvista() {
 }
 function eligeArma() {
   const propia = PERS[D.p].arma,
-    cierra = () => fondo.remove();
+    cierra = () => quitaHoja(fondo);
   const hoja = h(
     'div',
     { cl: 'hoja', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Elegí tu arma de repuesto' },
@@ -298,6 +298,5 @@ function eligeArma() {
     )
   );
   const fondo = h('div', { cl: 'hoja-fondo', on: e => e.target === fondo && cierra() }, hoja);
-  $('.pant').append(fondo);
-  hoja.querySelector('.cerrar').focus();
+  ponHoja(fondo);
 }

@@ -6,8 +6,8 @@
 const VR0 = { hp: 1, sp: 1, rit: 1, mon: 1, xp: 1, cur: 1 };
 const VARS = {
   horda: { n: 'En manada', d: 'Aparecen 40 % más criaturas y sueltan 30 % más monedas.', rit: 1.4, mon: 1.3 },
-  duras: { n: 'Cuero duro', d: 'Las criaturas tienen 35 % más vida y dan 30 % más experiencia.', hp: 1.35, xp: 1.3 },
-  rapidas: { n: 'Patas ligeras', d: 'Las criaturas corren 18 % más rápido.', sp: 1.18 },
+  duras: { n: 'Cuero duro', d: 'Las criaturas, también las que brillan, tienen 35 % más vida y dan 30 % más experiencia. A los jefes no les cambia.', hp: 1.35, xp: 1.3 },
+  rapidas: { n: 'Patas ligeras', d: 'Las criaturas corren 18 % más rápido. Los jefes, igual que siempre.', sp: 1.18 },
   seca: { n: 'Sin descanso', d: 'Toda curación rinde la mitad: mangos, chipa y rosario.', cur: 0.5 },
   rica: { n: 'Tierra rica', d: 'El doble de monedas, pero aparecen 25 % más criaturas.', mon: 2, rit: 1.25 }
 };
@@ -64,7 +64,8 @@ function cumpleReto(d) {
   return false;
 }
 const pelRuta = d => clamp(Math.round(d.dif) + 1, 1, 5);
-function irRuta(id) {
+const irRuta = id => alEmpezar(() => saleRuta(id));
+function saleRuta(id) {
   rutaAct = id;
   desAct = null;
   D.rutaSel = id;
@@ -77,7 +78,7 @@ function premioRuta() {
     d = DEPTOS[id],
     antes = Object.keys(DEPTOS).filter(rutaAbierta),
     viejo = D.ruta[id] || 0,
-    b = 1 | (G.rv ? 0 : 2) | (cumpleReto(d) ? 4 : 0),
+    b = 1 | (revivio() ? 0 : 2) | (cumpleReto(d) ? 4 : 0),
     nuevas = b & ~viejo,
     n = (nuevas & 1) + ((nuevas >> 1) & 1) + ((nuevas >> 2) & 1),
     m = Math.round(n * 60 * (1 + G.n * 0.3));

@@ -3,6 +3,24 @@
 const TEST = false;
 let ant = performance.now(),
   ac2 = 0;
+/* prepara de a poco los dibujos del lugar en el tamaño justo, así no se arman en plena pelea */
+let calMapa = '',
+  porHacer = [];
+function calienta() {
+  const s = dpr * Z,
+    m = G.m.id + s;
+  if (m !== calMapa) {
+    calMapa = m;
+    const ts = new Set([G.m.banda, G.m.cerco, 'cantaro', ...G.m.el.flat(), ...G.m.jefes.map(j => j[1])]);
+    for (const [, o] of G.m.olas) for (const t in o) ts.add(t);
+    porHacer = [];
+    for (const t of ts)
+      for (const id of [t, t + '0', t + '1'])
+        for (const f of ['', '!']) if (SP[id + f]) porHacer.push([SP[id + f], s], [SP[id + f], s * 1.7]);
+  }
+  const p = porHacer.pop();
+  if (p) red(...p);
+}
 function ciclo(now) {
   requestAnimationFrame(ciclo);
   let dt = Math.min(0.08, (now - ant) / 1000);
@@ -22,8 +40,11 @@ function ciclo(now) {
     if (ac2 > 0.05) ac2 = 0;
     hud();
   }
+  if (modo !== 'juego' || G.t < 0.5) calienta();
   musica();
-  dibuja(now);
+  // detrás de un menú la escena casi no se ve: alcanza con pocos cuadros
+  const cada = modo === 'juego' ? 0 : enMenu ? 30 : 250;
+  if (!ultDib || now - ultDib >= cada) dibuja(now);
 }
 if (TEST)
   window.T = {
@@ -53,6 +74,7 @@ if (TEST)
     victoria
   };
 menu();
+verHora();
 enviarTop();
 requestAnimationFrame(ciclo);
 if ('serviceWorker' in navigator) {

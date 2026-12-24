@@ -209,15 +209,19 @@ function elite() {
     [x, y] = borde(),
     b = EN[t];
   crea(t, x, y, {
-    hp: (b.hp * 7 + 90) * dur(),
+    // misma escala que las comunes: dificultad, tiempo y variantes; pegan 20 % más que ellas
+    hp: (b.hp * 7 + 90) * dur() * G.vr.hp,
     r: b.r * 1.7,
     k: 1.7,
     el: 1,
-    sp: b.sp * 0.8,
-    dm: b.dm * 1.4,
+    sp: b.sp * 0.8 * G.vr.sp,
+    dm: b.dm * 1.2 * (1 + G.n * 0.2) * (1 + G.t / 900),
     xp: b.xp * 8
   });
 }
+/* Jefes: su vida sale de HPJ y la dificultad. Las variantes de vida y velocidad no los tocan,
+   para que cada pelea dure parecido; la manada y las curaciones sí se sienten durante la pelea.
+   Vienen de a uno: si el anterior sigue vivo a la hora del siguiente, este espera. */
 /* Luisón está pensado como jefe final: donde sale segundo corre y pega menos */
 const MANSO = { v: 0.85, dm: 0.7 };
 function jefe(t, s) {
@@ -284,7 +288,7 @@ function director(dt) {
     crea(k || 'anima', x, y);
   }
   const JF = G.m.jefes;
-  if (G.ij < 3 && t >= JF[G.ij][0] && !G.jefe) {
+  if (G.ij < 3 && t >= JF[G.ij][0] && !G.jefe && t >= (G.rj || 0)) {
     jefe(JF[G.ij][1], G.ij);
     G.ij++;
   }
@@ -375,7 +379,12 @@ const COLM = {
   kurupi: '#6b7a4a',
   mboitui: '#3e9a4a',
   segm: '#3e9a4a',
-  pombero: '#56463c'
+  pombero: '#56463c',
+  pirai: '#b5523c',
+  jaguarete: '#d9a23f',
+  tejui: '#6f9a4a',
+  mono: '#7a5a40',
+  jagua: '#9a8468'
 };
 function pega(e, dm, kx = 0, ky = 0) {
   if (e.dead || e.int) return;
@@ -437,7 +446,7 @@ function mata(e) {
   }
   G.kills++;
   son('muere', 0.05);
-  if (!G.demo) {
+  if (!G.demo && !G.intro) {
     const c = D.bes[e.t] || 0;
     D.bes[e.t] = c + 1;
     if (!c && NOM[e.t]) {
@@ -461,6 +470,7 @@ function mata(e) {
   if (e.el) objeto('cofre', e.x, e.y, 1);
   if (e.jf) {
     G.jefe = null;
+    G.rj = G.t + 5; // un respiro si el siguiente ya estaba esperando
     G.tem = 0.7;
     son('bomba');
     vib(200);
@@ -503,6 +513,8 @@ function mata(e) {
     } else objeto('cofre', e.x, e.y, 3);
   }
 }
+// revivió esta noche, sea con monedas, con la Promesa o con un rosario
+const revivio = () => !!(G.rv || G.ra);
 function dana(d) {
   const p = G.p;
   if (p.inv > 0 || G.fin > 0) return;
@@ -519,6 +531,7 @@ function dana(d) {
   if (p.hp <= 0) {
     if (G.rev > 0) {
       G.rev--;
+      G.ra = 1; // también cuenta como revivir para estrellas y logros
       p.hp = G.S.vida * 0.6;
       p.inv = 3;
       aviso(G.ros ? 'Tu rosario te levanta' : 'Tu promesa te levanta');

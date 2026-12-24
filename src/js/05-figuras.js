@@ -1694,6 +1694,7 @@ function red(s, sc) {
     m = s._m || (s._m = new Map());
   let c = m.get(q);
   if (!c) {
+    if (m.size > 7) m.clear(); // si la ventana cambia mucho de tamaño, no se acumulan copias
     c = document.createElement('canvas');
     c.width = Math.max(1, Math.ceil(s.w * q));
     c.height = Math.max(1, Math.ceil(s.h * q));
@@ -1730,5 +1731,8 @@ function medir() {
     g.fillRect(0, 0, w + 1, h + 1);
   });
 }
-addEventListener('resize', medir);
+addEventListener('resize', () => {
+  medir();
+  ultDib = 0; // cambiar el tamaño borra el lienzo: se redibuja enseguida
+});
 medir();

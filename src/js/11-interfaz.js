@@ -27,13 +27,79 @@ const guarda = () => {
 };
 function pant(hijos, o = {}) {
   if (!o.raiz) guarda();
-  ui.replaceChildren(
-    h(
+  const vieja = $('.pant'),
+    lugar = vieja ? tocables(vieja).indexOf(document.activeElement) : -1,
+    p = h(
       'div',
       { cl: 'pant ' + (o.cl ?? 'velo'), id: o.id || '' },
       o.crudo ? hijos : h('div', { cl: 'caja' }, hijos)
-    )
-  );
+    ),
+    tit = (p.querySelector('h1,h2') || {}).textContent || '';
+  p.tabIndex = -1;
+  p.setAttribute('role', 'group');
+  p.setAttribute('aria-label', tit);
+  ui.replaceChildren(p);
+  enMenu = !!o.raiz;
+  // con teclado, el foco va a la opción principal, o queda donde estaba si es la misma pantalla
+  const l = tocables(p);
+  if (teclado && l.length) {
+    const misma = vieja && vieja.getAttribute('aria-label') === tit && lugar >= 0;
+    (misma ? l[Math.min(lugar, l.length - 1)] : p.querySelector('button.carta:not(:disabled),.bt.pr:not(:disabled)') || l.find(b => !b.matches('.atras')) || l[0]).focus();
+  } else p.focus({ preventScroll: true });
+}
+/* ───── foco y teclado ───── */
+let teclado = 0, // 1 si lo último que se usó fue el teclado
+  enMenu = 0; // 1 en la pantalla principal
+const tocables = e => [...e.querySelectorAll('button:not(:disabled),input,textarea')].filter(b => b.getClientRects().length);
+/* fichas que suben desde abajo: al cerrarse, el foco vuelve a lo que las abrió */
+function ponHoja(f) {
+  const antes = document.activeElement;
+  f.vuelve = () => antes && antes.isConnected && antes.focus({ preventScroll: true });
+  $('.pant').append(f);
+  const b = f.querySelector('.cerrar,.bt.pr');
+  if (b) b.focus();
+}
+function quitaHoja(f) {
+  f.remove();
+  f.vuelve();
+}
+/* Tab da la vuelta dentro de la pantalla (o de la ficha abierta) y las flechas pasan de un botón a otro */
+function tecladoMenu(e) {
+  const p = $('.pant');
+  if (!p || modo === 'juego') return false;
+  const hoja = [...p.querySelectorAll('.hoja')].pop(),
+    k = e.key;
+  if (k === 'Escape' && hoja) {
+    (hoja.querySelector('.cerrar') || tocables(hoja).pop()).click();
+    return true;
+  }
+  const act = document.activeElement,
+    escribe = act && /^(INPUT|TEXTAREA)$/.test(act.tagName),
+    paso = k === 'Tab' ? (e.shiftKey ? -1 : 1) : escribe ? 0 : { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[k];
+  if (!paso) return false;
+  e.preventDefault();
+  // la flecha que venía apretada para caminar no mueve la elección
+  if (e.repeat && (modo === 'nivel' || modo === 'cofre')) return true;
+  const l = tocables(hoja || p),
+    i = l.indexOf(act);
+  if (l.length) l[i < 0 ? (paso > 0 ? 0 : l.length - 1) : (i + paso + l.length) % l.length].focus();
+  return true;
+}
+/* tamaño de texto, destellos y zoom con los dedos */
+const TXT = [1, 1.15, 1.3],
+  NTXT = ['Normal', 'Grande', 'Muy grande'];
+function aplicaAjustes() {
+  const r = document.documentElement;
+  r.style.setProperty('--zt', TXT[D.txt] || 1);
+  r.classList.toggle('grande', !!D.txt);
+  r.classList.toggle('quieto', !!D.des);
+}
+// en los menús se puede ampliar con dos dedos; durante la noche no, para no perder el control
+let zoomFijo = 0;
+function fijaZoom(si) {
+  if (zoomFijo === si) return;
+  zoomFijo = si;
+  $('meta[name=viewport]').content = 'width=device-width,initial-scale=1,viewport-fit=cover' + (si ? ',maximum-scale=1,user-scalable=no' : '');
 }
 /* nivel en números: «Nivel 1 → 2» si se puede subir, «Nivel 5» si es el que se tiene */
 const niv = (l, sig) => h('b', { cl: 'niv' }, sig ? `Nivel ${l} → ${sig}` : `Nivel ${l}`);
@@ -49,6 +115,8 @@ function menu() {
     return;
   }
   modo = 'menu';
+  fijaZoom(0);
+  aplicaAjustes();
   $('#aviso').style.opacity = 0;
   $('#hud').hidden = true;
   desAct = null;
@@ -431,11 +499,12 @@ function prepara(keep) {
       { cl: 'pie' },
       bt(
         (MAPAS[D.mapa] || MAPAS.monte).go,
-        () => {
-          rutaAct = null;
-          desAct = null;
-          empezar();
-        },
+        () =>
+          alEmpezar(() => {
+            rutaAct = null;
+            desAct = null;
+            empezar();
+          }),
         'pr'
       )
     )
@@ -464,13 +533,13 @@ const TEMAS = [
   ['Tragamonedas', 'tragamonedas', `Está dentro del almacén. Con tres dibujos iguales ganás un mango, un petardo, un imán o monedas. Tenés ${TIROS} tiros por visita, y ahí mismo ves la chance de cada premio.`],
   ['El Pombero', 'tabaco', 'Una vez por noche puede venir a pedirte tabaco. Lo comprás en el almacén o sale de los cántaros. Si le das, las criaturas se alejan de vos por 20 segundos. Si no, te manda una manada por 10 segundos. Donde él es el último jefe, no viene a pedir.'],
   ["Ka'i ladrillo", 'kai', 'Muy de vez en cuando una criatura suelta un ka\'i ladrillo: por 3 segundos todas tus armas y objetos quedan al máximo. A veces también lo vende el almacén.'],
-  ['Lugares', 'farol', 'Cada lugar tiene sus criaturas y tres jefes. Vencé al segundo jefe para abrir el siguiente. Al vencer al tercero amanece: podés seguir sin fin, pero las monedas rinden la tercera parte.'],
-  ['Ruta del alba', 'ruta', 'Una noche por departamento de Paraguay. Arrancás en Central y cada vez que amanece se abren los vecinos. Cada departamento da hasta tres estrellas: llegar al amanecer, no revivir y cumplir su reto. Asunción pide 30 estrellas.'],
+  ['Lugares', 'farol', 'Cada lugar tiene sus criaturas y tres jefes, que vienen de a uno: el siguiente no sale hasta que venzas al que está. Vencé al segundo jefe para abrir el siguiente. Al vencer al tercero amanece: podés seguir sin fin, pero las monedas rinden la tercera parte.'],
+  ['Ruta del alba', 'ruta', 'Una noche por departamento de Paraguay. Arrancás en Central y cada vez que amanece se abren los vecinos. Cada departamento da hasta tres estrellas: llegar al amanecer, no revivir (tampoco con la Promesa ni con un rosario) y cumplir su reto. Asunción pide 30 estrellas.'],
   ['Zonas rojas', 'petardo', 'Si el suelo se marca en rojo, salí de ahí: en un instante cae un ataque fuerte. Una línea roja avisa que algo va a embestir.'],
   ['Desorientación', 'ojo', 'El grito de Mala Visión tuerce tu movimiento por un momento. Lo notás por los puntitos que giran sobre tu cabeza.'],
   ['El Top', 'trofeo', 'Compará con otros jugadores quién aguantó más, quién venció más criaturas y quién ganó más plata. En Hoy está el top del desafío del día. Entrá en Top desde el menú y elegí un apodo para aparecer. Gastar monedas no te baja de puesto.'],
   ['Logros', 'medalla', 'Medallas por lo que vas haciendo: ganar noches, juntar estrellas, vencer criaturas, evolucionar armas y más. Cada una da monedas una sola vez. Lo que ya habías hecho antes también cuenta. Están en Logros, en el menú, con lo que te falta para cada una.'],
-  ['Desafío del día', 'calendario', 'Todos los días hay una noche nueva, igual para todos: el mismo lugar, el mismo personaje y las mismas variantes. Se juega sin mejoras, sin herrería y sin provista, así gana el que mejor juega. Vale lo que aguantes y podés intentarlo todas las veces que quieras. La primera vez de cada día da monedas. Si lo jugás días seguidos sumás racha (la llama de arriba en el menú): cada 3 días te da un premio extra que crece, de 100 hasta 300 monedas. Si un día no lo jugás, la racha vuelve a cero. Cambia a la medianoche de Paraguay.'],
+  ['Desafío del día', 'calendario', 'Todos los días hay una noche nueva, igual para todos: el mismo lugar, el mismo personaje y las mismas variantes. Se juega sin mejoras, sin herrería y sin provista, así gana el que mejor juega. Vale lo que aguantes y podés intentarlo todas las veces que quieras. La primera vez de cada día que aguantás 1 minuto da monedas. Si lo jugás días seguidos sumás racha (la llama de arriba en el menú): cada 3 días te da un premio extra que crece, de 100 hasta 300 monedas. Si un día no lo jugás, la racha vuelve a cero. Cambia a la medianoche de Paraguay.'],
   ['Pausa', 'terere', 'Con el botón de arriba a la derecha, o Esc en computadora.']
 ];
 function guia() {
@@ -502,7 +571,7 @@ function guia() {
     cajas.push([b, tx]);
     return h('div', { cl: 'tema-caja' }, b, tx);
   });
-  pant([barra('Guía'), h('div', { cl: 'temas' }, filas)]);
+  pant([barra('Guía'), bt('Practicar los controles', practicar), h('div', { cl: 'temas' }, filas)]);
 }
 /* Habilidades como recetas: arma + su objeto = evolución. Al tocar una fila sube el detalle. */
 function habilidades() {
@@ -529,7 +598,7 @@ function habilidades() {
 function habFicha(k) {
   const w = ARMAS[k],
     p = PASIVOS[w.pas],
-    cierra = () => fondo.remove();
+    cierra = () => quitaHoja(fondo);
   const parte = (ic, t, d, cl) => h('div', { cl: 'parte' + (cl ? ' ' + cl : '') }, ic, h('div', {}, h('h3', {}, t), h('p', {}, d)));
   const hoja = h(
     'div',
@@ -541,8 +610,7 @@ function habFicha(k) {
     parte(icono(k, 1), w.evo, w.ed, 'evo')
   );
   const fondo = h('div', { cl: 'hoja-fondo', on: e => e.target === fondo && cierra() }, hoja);
-  $('.pant').append(fondo);
-  hoja.querySelector('.cerrar').focus();
+  ponHoja(fondo);
 }
 function vistaMapa(id) {
   const m = visual(MAPAS[id]),
@@ -681,7 +749,7 @@ function besFicha(t) {
   const n = D.bes[t] || 0,
     sec = besLugares()[1],
     donde = sec.find(([k, l]) => k === besSel && l.includes(t)) || sec.find(([, l]) => l.includes(t));
-  const cierra = () => fondo.remove();
+  const cierra = () => quitaHoja(fondo);
   const hoja = h(
     'div',
     { cl: 'hoja', role: 'dialog', 'aria-modal': 'true', 'aria-label': n ? NOM[t] : 'Criatura sin descubrir' },
@@ -700,17 +768,16 @@ function besFicha(t) {
     h('p', {}, n ? LORE[t] : 'Todavía no la venciste. Vencela una vez para conocer su historia.')
   );
   const fondo = h('div', { cl: 'hoja-fondo', on: e => e.target === fondo && cierra() }, hoja);
-  $('.pant').append(fondo);
-  hoja.querySelector('.cerrar').focus();
+  ponHoja(fondo);
 }
 function ajustes() {
   const ta = h('textarea', { value: codigo(), 'aria-label': 'Código de respaldo', spellcheck: false }),
     av = h(
       'p',
       { role: 'status' },
-      guardaOk
+      guardaOk && partidaOk
         ? 'El progreso se guarda en este navegador. Copiá el código si vas a cambiar de teléfono o borrar datos.'
-        : 'Abierto de esta forma, el navegador puede no guardar tu progreso. Copiá este código antes de cerrar y pegalo la próxima vez.'
+        : 'El navegador puede no guardar tu progreso. Copiá este código antes de cerrar y pegalo la próxima vez.'
     );
   const it = (k, t) =>
     h(
@@ -721,6 +788,7 @@ function ajustes() {
         on() {
           D[k] = D[k] ? 0 : 1;
           guardar();
+          aplicaAjustes();
           const y = $('.pant').scrollTop;
           ajustes();
           $('.pant').scrollTop = y;
@@ -736,6 +804,20 @@ function ajustes() {
     it('vib', 'Vibración'),
     it('tem', 'Temblor de pantalla'),
     it('des', 'Reducir destellos'),
+    h(
+      'button',
+      {
+        cl: 'aj',
+        on() {
+          D.txt = ((D.txt | 0) + 1) % TXT.length;
+          guardar();
+          aplicaAjustes();
+          ajustes();
+        }
+      },
+      'Tamaño de texto',
+      h('b', {}, NTXT[D.txt | 0])
+    ),
     h('h3', {}, 'Respaldo'),
     av,
     ta,
@@ -767,6 +849,7 @@ function ajustes() {
     bt('Cargar el código pegado', () => {
       try {
         cargarCodigo(ta.value);
+        aplicaAjustes();
         ajustes();
         $('.pant p').textContent = 'Progreso cargado.';
       } catch (e) {
@@ -801,7 +884,7 @@ function borrar2() {
       cl: 'bt peligro',
       disabled: true,
       on() {
-        const aj = { son: D.son, mus: D.mus, vib: D.vib, tem: D.tem, des: D.des, top: D.top };
+        const aj = { son: D.son, mus: D.mus, vib: D.vib, tem: D.tem, des: D.des, txt: D.txt, top: D.top };
         borraPartida();
         D = Object.assign(BASE(), aj);
         guardar();
@@ -822,12 +905,16 @@ function borrar2() {
 function empezar() {
   guarda();
   nueva();
+  fijaZoom(1);
   modo = 'juego';
   ui.replaceChildren();
   $('#hud').hidden = false;
-  usaProvista();
+  diceIntro('');
+  if (tocaIntro()) empiezaIntro();
+  if (!G.intro) usaProvista();
   pintaItems();
   HU = {};
+  if (G.intro) return;
   aviso(
     G.dsf
       ? 'Desafío del día'
@@ -892,10 +979,12 @@ function subeNivel(re) {
     chispas(G.p.x, G.p.y, '#ffd37a', 26, 200);
   }
   const listo = performance.now() + (re ? 150 : 380),
-    ops = opciones();
+    ops = (!re && G.opsG) || opciones(); // opsG: las que se estaban eligiendo al guardar
+  G.opsG = null;
   G.ops = ops;
   pant([
     h('h2', {}, 'Nivel ' + G.lv),
+    G.intro ? h('p', {}, 'Elegí una carta. En cada nivel sumás un arma o un objeto, o mejorás lo que llevás.') : null,
     ...ops.map(o =>
       cartaO(o, () => {
         if (performance.now() < listo) return;
@@ -986,15 +1075,13 @@ function pausa() {
   if (modo !== 'juego' || G.fin > 0) return;
   modo = 'pausa';
   sueltaJ();
+  if (G.intro) return pausaIntro();
   pant([
     h('h2', {}, 'En pausa'),
     bt('Seguir', sigue, 'pr'),
     ...Object.keys(G.w).map(k => cartaO2(k)),
     llevas(),
-    bt('Guardar y salir al menú', () => {
-      guardaPartida();
-      menu();
-    }),
+    bt('Guardar y salir al menú', guardaYSale),
     bt('Abandonar la noche', confirma)
   ]);
 }
@@ -1051,9 +1138,21 @@ const tabla = () =>
   );
 const abrio = () => (G.abrio ? h('p', { cl: 'mon' }, 'Se abrió un lugar nuevo: ' + G.abrio) : null);
 const avG = () =>
-  guardaOk
+  guardaOk && partidaOk
     ? null
     : h('p', { cl: 'nota' }, 'Este navegador puede no guardar el progreso. Copiá tu código en Ajustes.');
+function guardaYSale() {
+  if (guardaPartida()) return menu();
+  const o = leePartida();
+  pant([
+    h('h2', {}, 'No se pudo guardar'),
+    h('p', {}, 'El navegador no dejó guardar esta noche. Puede faltar espacio en el teléfono.'),
+    h('p', { cl: 'nota' }, o ? `Si salís ahora, queda la última que se guardó bien: ${fmt(o.t)}, nivel ${o.lv}.` : 'Si salís ahora, esta noche se pierde.'),
+    bt('Reintentar', guardaYSale, 'pr'),
+    bt('Seguir jugando', sigue),
+    bt('Salir sin guardar', menu)
+  ]);
+}
 function confirma() {
   pant([
     h('h2', {}, '¿Abandonar la noche?'),
@@ -1091,6 +1190,7 @@ const botonRev = () => {
 };
 function perder() {
   if (modo === 'fin') return;
+  if (G.intro) return menu(); // la introducción y la práctica no cuentan como noche
   modo = 'fin';
   $('#aviso').style.opacity = 0;
   sueltaJ();
@@ -1189,7 +1289,7 @@ function hud() {
   );
   set('b', Object.keys(G.bu).map(k => k + Math.ceil(G.bu[k])).join(), pintaActivos);
   set('l', G.lv, v => ($('#nivel').textContent = 'Nivel ' + v));
-  set('r', G.gano ? fmt(G.t) : G.t < FIN ? fmt(Math.ceil(FIN - G.t)) : '¡Aguantá!', v => {
+  set('r', G.intro ? fmt(FIN) : G.gano ? fmt(G.t) : G.t < FIN ? fmt(Math.ceil(FIN - G.t)) : '¡Aguantá!', v => {
     $('#reloj').textContent = v;
     $('#reloj').style.fontSize = v[0] === '¡' ? '22px' : '';
   });

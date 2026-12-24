@@ -82,7 +82,7 @@ function logrosVivo(dt) {
 function logrosVictoria() {
   if (G.n >= 4 && !G.ruta && !G.dsf) D.lc.n5 = 1;
   (D.lc.pw = D.lc.pw || {})[D.p] = 1;
-  if (!G.rv && G.mh >= 0.5) D.lc.limpio = 1;
+  if (!revivio() && G.mh >= 0.5) D.lc.limpio = 1;
   if (Object.keys(G.w).length === 1) D.lc.una = 1;
 }
 /* los ganados fuera de una partida (o al abrir la versión nueva) se muestran en el menú */
@@ -91,7 +91,7 @@ function avisaLogros() {
   const l = nuevosLogros;
   nuevosLogros = [];
   const m = l.reduce((s, x) => s + x.m, 0),
-    cierra = () => fondo.remove();
+    cierra = () => quitaHoja(fondo);
   const fondo = h(
     'div',
     { cl: 'hoja-fondo', on: e => e.target === fondo && cierra() },
@@ -104,7 +104,7 @@ function avisaLogros() {
       h('div', { cl: 'dos' }, bt('Ver logros', logros), bt('Listo', cierra, 'pr'))
     )
   );
-  $('.pant').append(fondo);
+  ponHoja(fondo);
 }
 const milesC = n => miles(Math.floor(n));
 function fichaLogro(l) {
