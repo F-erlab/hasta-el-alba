@@ -820,6 +820,31 @@ textarea {
   background: var(--panel2);
   color: var(--tenue);
 }
+/* celular acostado: hay poco alto y sobra ancho, así que el botón de salir va en una
+   columna a la derecha y no tapa el contenido */
+@media (orientation: landscape) and (max-height: 520px) and (pointer: coarse) {
+  .pant:has(.pie) {
+    --col: min(150px, calc(25vw / var(--zt, 1)));
+    padding-left: calc(env(safe-area-inset-left) + 18px);
+    padding-right: calc(env(safe-area-inset-right) + var(--col) + 36px);
+  }
+  .pie {
+    position: fixed;
+    right: calc(env(safe-area-inset-right) + 18px);
+    bottom: calc(env(safe-area-inset-bottom) + 20px);
+    width: var(--col);
+    margin: 0;
+    padding: 0;
+    background: none;
+  }
+  .pie .bt {
+    padding: 10px 8px;
+    font-size: 19px;
+  }
+  .pant:has(.pie) .ruta-mapa {
+    width: 100%;
+  }
+}
 .pers-ruta .cerrada > canvas,
 .lugar.cerrada canvas {
   filter: grayscale(1) brightness(0.55);
