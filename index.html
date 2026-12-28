@@ -10039,6 +10039,85 @@ function tono(l, q) {
     b = v(l[n + 1]);
   return `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * t)).join()})`;
 }
+/* el piso: pasto, con la tierra colorada solo donde se pisa. Los colores siguen al cielo (q) */
+function pisoPatio(g, L, w, hh, q) {
+  const r = semilla('suelo'),
+    e = L.e,
+    Y = L.suelo,
+    t = g.createLinearGradient(0, Y, 0, hh);
+  t.addColorStop(0, tono(['#23503a', '#3a5c3e', '#7c9446'], q));
+  t.addColorStop(0.45, tono(['#1c4230', '#2d4f36', '#577a3a'], q));
+  t.addColorStop(1, tono(['#10281f', '#1a3325', '#2f4d2a'], q));
+  g.fillStyle = t;
+  g.fillRect(0, Y, w, hh - Y);
+  // lomitas de pasto más claro y más oscuro
+  for (let i = 0; i < 26; i++) {
+    const y = Y + 8 + r() * (hh - Y);
+    ov(g, r() * w, y, (30 + r() * 60) * e, (4 + r() * 6) * e, i % 2 ? '#ffffff0a' : '#00000014');
+  }
+  const pasto = (x, y, a) => {
+    const c = tono(r() < 0.5 ? ['#3a7350', '#4f7a4c', '#a3b85a'] : ['#15382a', '#24432f', '#456a32'], q);
+    li(g, `M${x - 3 * a} ${y - 5 * a}L${x - a} ${y}L${x} ${y - 8 * a}L${x + a} ${y}L${x + 3.4 * a} ${y - 6 * a}`, c, 1.3 * a);
+  };
+  const n = Math.min(260, (w * (hh - Y)) / 1300);
+  for (let i = 0; i < n; i++) {
+    const v = r();
+    pasto(r() * w, Y + 8 + v * (hh - Y - 8), (0.6 + v * 0.7) * Math.max(0.7, e));
+  }
+  // tierra pisada: un caminito de la puerta al fogón, que se ensancha al acercarse, y un claro bajo cada cosa
+  const [fx, fy] = L.fogon,
+    px = L.rancho[0] - 4 * e,
+    py = L.rancho[1],
+    m1 = py + (fy - py) * 0.3,
+    m2 = py + (fy - py) * 0.4,
+    tierra = (mas, c) => {
+      const a = (12 + mas) * e,
+        b = (34 + mas) * e;
+      pa(g, `M${px - a} ${py}C${px - a} ${m1} ${fx - b} ${m2} ${fx - b} ${fy}H${fx + b}C${fx + b} ${m2} ${px + a} ${m1} ${px + a} ${py}Z`, c);
+      ov(g, fx + 14 * e, fy + 2 * e, (92 + mas) * e, (26 + mas / 2) * e, c);
+      ov(g, L.rancho[0], py + 2 * e, (98 + mas) * e, (14 + mas / 2) * e, c);
+      for (const [x, y] of [L.mesa, L.tronco, L.cartel]) ov(g, x, y + 3 * e, (48 + mas) * e, (11 + mas / 2) * e, c);
+    };
+  tierra(4, tono(['#33342a', '#46422e', '#7a6a38'], q));
+  tierra(0, tono(['#6e3a28', '#86462e', '#ad6640'], q));
+  // piedritas, y flores del campo en el pasto de los bordes
+  for (let i = 0; i < 14; i++) {
+    const a = r() * TAU,
+      d = 0.5 + r() * 0.4;
+    ov(g, fx + (14 + Math.cos(a) * 88 * d) * e, fy + Math.sin(a) * 25 * d * e, (1.5 + r() * 2) * e, (1 + r()) * e, i % 2 ? '#00000030' : '#ffd9b040');
+  }
+  for (let i = 0; i < 34; i++) {
+    const lado = i % 2,
+      x = (lado ? 1 - r() * 0.3 : r() * 0.3) * w,
+      y = Y + 14 + r() * (hh - Y - 14),
+      c = tono([['#b9c4b0', '#d8cfc0', '#fff4d8'], ['#b89a4a', '#d8ac4e', '#ffd75e'], ['#8d6aa0', '#a87ab0', '#d090d0']][i % 3], q),
+      a = Math.max(0.8, e);
+    li(g, `M${x} ${y}V${y + 5 * a}`, '#2d5a38', a);
+    for (const [dx, dy] of [[-1.7, 0], [1.7, 0], [0, -1.7], [0, 1.7]]) ov(g, x + dx * a, y + dy * a, 1.5 * a, 1.5 * a, c);
+    ov(g, x, y, a, a, '#c9822e');
+  }
+}
+/* una gallina con sus pollitos, picoteando */
+function gallina(g, [x, y], e) {
+  g.save();
+  g.translate(x, y);
+  g.scale(e, e);
+  ov(g, 0, 1, 15, 3, '#00000040');
+  li(g, 'M-2 -5V1M3 -5V1', '#d98a2e', 1.6);
+  pa(g, 'M-15 -20Q-10 -14 -3 -16Q4 -17 8 -25Q13 -27 14 -21Q14 -4 1 -4Q-12 -4 -15 -20Z', '#f2e6d0');
+  pa(g, 'M-6 -13Q0 -15 5 -12Q2 -6 -4 -8Z', '#d9c4a0');
+  pa(g, 'M8 -25Q8 -30 10 -27Q11 -31 13 -26Z', '#d8402c');
+  pa(g, 'M14 -23L18 -21L14 -20Z', '#e8a02e');
+  ov(g, 11, -22.5, 0.9, 0.9, '#2a1a10');
+  for (const [px, py] of [[21, 3], [29, 0]]) {
+    ov(g, px, py + 1, 5, 1.4, '#00000038');
+    ov(g, px, py - 3, 4, 3.4, '#ffd75e');
+    ov(g, px + 3, py - 7, 2.6, 2.6, '#ffd75e');
+    pa(g, `M${px + 5} ${py - 7.6}L${px + 7.6} ${py - 6.6}L${px + 5} ${py - 6}Z`, '#e8862e');
+    ov(g, px + 3.7, py - 7.4, 0.6, 0.6, '#2a1a10');
+  }
+  g.restore();
+}
 /* el dibujo del patio: rancho, árbol, mesa, tronco, poste y fogón */
 function patio(L) {
   const c = h('canvas', { cl: 'patio', 'aria-hidden': 'true' }),
@@ -10096,14 +10175,7 @@ function patio(L) {
     g.lineTo(w, Y + 10);
     g.fill();
   }
-  // piso de tierra colorada
-  const t = g.createLinearGradient(0, Y, 0, hh);
-  t.addColorStop(0, tono(['#8a3f26', '#a24d2e'], q));
-  t.addColorStop(1, tono(['#3a1a14', '#4d2219'], q));
-  g.fillStyle = t;
-  g.fillRect(0, Y, w, hh - Y);
-  g.fillStyle = '#5a2618';
-  for (let i = 0; i < 46; i++) ov(g, r() * w, Y + 6 + r() * (hh - Y), 2 + r() * 5, 1 + r() * 1.6, '#5a261880');
+  pisoPatio(g, L, w, hh, q);
   const luz = (x, y, R0, a) => {
     const q = g.createRadialGradient(x, y, 2, x, y, R0);
     q.addColorStop(0, `rgba(255,186,96,${a})`);
@@ -10152,6 +10224,13 @@ function patio(L) {
       g.drawImage(IS.medalla, x - 12, y - 4, 24, 24);
     }
   });
+  // flores caídas del lapacho
+  for (let i = 0; i < 26; i++) {
+    const a = r() * TAU,
+      d = 12 + r() * 44;
+    ov(g, L.arbol[0] + Math.cos(a) * d * L.e, L.arbol[1] + (3 + Math.sin(a) * d * 0.24) * L.e, 2.4 * L.e, 1.5 * L.e, i % 3 ? '#d873a4' : '#f29ac0');
+  }
+  gallina(g, L.gallina, L.e);
   // mesa con el libro
   en(L.mesa, () => {
     som(0, 2, 40);
@@ -10258,8 +10337,8 @@ function ponPatio() {
       e,
       suelo: P(0, a ? 0.4 : 0.42)[1],
       ...(a
-        ? { luna: P(0.55, 0.1), rancho: P(0.22, 0.52), cartel: P(0.55, 0.5), arbol: P(0.84, 0.5), mesa: P(0.14, 0.89), fogon: P(0.42, 0.87), pj: P(0.57, 0.9), tronco: P(0.84, 0.89) }
-        : { luna: P(0.55, 0.12), rancho: P(0.29, 0.5), arbol: P(0.79, 0.485), cartel: P(0.77, 0.73), mesa: P(0.18, 0.715), tronco: P(0.18, 0.92), fogon: P(0.44, 0.88), pj: P(0.61, 0.905) })
+        ? { luna: P(0.55, 0.1), rancho: P(0.22, 0.52), cartel: P(0.55, 0.5), arbol: P(0.84, 0.5), mesa: P(0.14, 0.89), fogon: P(0.42, 0.87), pj: P(0.57, 0.9), tronco: P(0.84, 0.89), gallina: P(0.36, 0.66) }
+        : { luna: P(0.55, 0.12), rancho: P(0.29, 0.5), arbol: P(0.79, 0.485), cartel: P(0.77, 0.73), mesa: P(0.18, 0.715), tronco: P(0.18, 0.92), fogon: P(0.44, 0.88), pj: P(0.61, 0.905), gallina: P(0.49, 0.66) })
     },
     px = v => (v / zt).toFixed(1) + 'px',
     // cada lugar ocupa lo que mide su dibujo; el nombre va al pie
