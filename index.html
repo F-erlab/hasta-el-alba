@@ -5479,7 +5479,7 @@ function crea(t, x, y, o) {
       hp: b.hp * k,
       sp: b.sp * rnd(0.9, 1.1) * (fijo ? 1 : G.vr.sp),
       r: b.r,
-      dm: b.dm * (1 + G.n * 0.2) * (1 + G.t / 900),
+      dm: b.dm * (1 + G.n * 0.2) * (1 + G.t / 900) * NUEVO.golpe,
       xp: b.xp,
       kx: 0,
       ky: 0,
@@ -5516,7 +5516,7 @@ function elite() {
     k: 1.7,
     el: 1,
     sp: b.sp * 0.8 * G.vr.sp,
-    dm: b.dm * 1.2 * (1 + G.n * 0.2) * (1 + G.t / 900),
+    dm: b.dm * 1.2 * (1 + G.n * 0.2) * (1 + G.t / 900) * NUEVO.golpe,
     xp: b.xp * 8
   });
 }
@@ -6706,8 +6706,9 @@ function enemigos(dt) {
 }
 
 // Lugares: lo propio de cada uno. Esteros con agua, Selva con copas y claros, Ruinas con columnas, Chaco con estampidas y Cementerio con tierra removida.
-/* Las novedades de la noche, por grupo. En 0, ese grupo queda como antes: sirve para medir la dificultad. */
-const NUEVO = { lugares: 1, jefes: 1 };
+/* Las novedades de la noche, por grupo. En 0, ese grupo queda como antes: sirve para medir la dificultad.
+   golpe: cuánto más fuerte pegan las criaturas. Lo nuevo da más respiros; con 1.2 se ganan tantas noches como en la v54. */
+const NUEVO = { lugares: 1, jefes: 1, golpe: 1.2 };
 /* Lo que hay en el suelo sale de la posición (como los decorados), así no hace falta guardarlo.
    Cada casilla tiene a lo sumo una cosa y entra entera, así alcanza con mirar una sola casilla. */
 const nuevoX = () => ({

@@ -1,6 +1,7 @@
 // Lugares: lo propio de cada uno. Esteros con agua, Selva con copas y claros, Ruinas con columnas, Chaco con estampidas y Cementerio con tierra removida.
-/* Las novedades de la noche, por grupo. En 0, ese grupo queda como antes: sirve para medir la dificultad. */
-const NUEVO = { lugares: 1, jefes: 1 };
+/* Las novedades de la noche, por grupo. En 0, ese grupo queda como antes: sirve para medir la dificultad.
+   golpe: cuánto más fuerte pegan las criaturas. Lo nuevo da más respiros; con 1.2 se ganan tantas noches como en la v54. */
+const NUEVO = { lugares: 1, jefes: 1, golpe: 1.2 };
 /* Lo que hay en el suelo sale de la posición (como los decorados), así no hace falta guardarlo.
    Cada casilla tiene a lo sumo una cosa y entra entera, así alcanza con mirar una sola casilla. */
 const nuevoX = () => ({

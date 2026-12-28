@@ -179,7 +179,7 @@ function crea(t, x, y, o) {
       hp: b.hp * k,
       sp: b.sp * rnd(0.9, 1.1) * (fijo ? 1 : G.vr.sp),
       r: b.r,
-      dm: b.dm * (1 + G.n * 0.2) * (1 + G.t / 900),
+      dm: b.dm * (1 + G.n * 0.2) * (1 + G.t / 900) * NUEVO.golpe,
       xp: b.xp,
       kx: 0,
       ky: 0,
@@ -216,7 +216,7 @@ function elite() {
     k: 1.7,
     el: 1,
     sp: b.sp * 0.8 * G.vr.sp,
-    dm: b.dm * 1.2 * (1 + G.n * 0.2) * (1 + G.t / 900),
+    dm: b.dm * 1.2 * (1 + G.n * 0.2) * (1 + G.t / 900) * NUEVO.golpe,
     xp: b.xp * 8
   });
 }
