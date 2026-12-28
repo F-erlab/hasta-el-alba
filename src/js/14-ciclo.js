@@ -11,6 +11,7 @@ function calienta() {
     m = G.m.id + s;
   if (m !== calMapa) {
     calMapa = m;
+    preparaSuelo();
     const ts = new Set([G.m.banda, G.m.cerco, 'cantaro', ...G.m.el.flat(), ...G.m.jefes.map(j => j[1])]);
     for (const [, o] of G.m.olas) for (const t in o) ts.add(t);
     porHacer = [];
