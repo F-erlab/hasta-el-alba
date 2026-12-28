@@ -7224,7 +7224,7 @@ function pomberoX(e, dt, d, a) {
     }
     // a la vista no viene derecho: rodea y cambia de lado
     const q = a + (Math.sin(e.f * 0.9) > 0 ? 0.9 : -0.9);
-    v = embiste(e, dt, d, a, { v: 440, r: 0, av: 0.6, du: 0.55, cd: 1, n: f ? 2 : 1 }) || [Math.cos(q) * e.sp, Math.sin(q) * e.sp];
+    v = embiste(e, dt, d, a, { v: 440, r: 0, av: 0.55, du: 0.55, cd: 0.6, n: f ? 3 : 2 }) || [Math.cos(q) * e.sp, Math.sin(q) * e.sp];
   }
   e.su = (e.su || 8) - dt;
   if (e.su < 0 && !e.int) {
