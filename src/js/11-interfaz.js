@@ -800,7 +800,7 @@ function enPalabras(a, b) {
 function cartaO(o, on) {
   const d = describe(o);
   let tx = d.d,
-    pie = d.h;
+    pie = d.evo ? '' : d.h; // «Evolución» ya lo dice el rótulo de arriba
   if (o.a && o.l < 6) {
     const w = ARMAS[o.k],
       pn = PASIVOS[w.pas].n;
