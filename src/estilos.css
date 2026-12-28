@@ -2157,7 +2157,7 @@ body:has(#ui > *) #franja { visibility: hidden; }
     margin: auto 0;
   }
   #menu h1 {
-    font-size: calc(36px / var(--zt, 1));
+    font-size: calc(min(36px, 4.4vw) / var(--zt, 1));
   }
   .tit {
     flex: 1;
