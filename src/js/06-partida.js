@@ -65,6 +65,7 @@ function nueva(demo) {
     xv: 0, // vida máxima de más por la chipa del almacén
     bu: {}, // refuerzos activos: segundos que quedan
     ult: [], // lo que ofreció la última visita
+    x: nuevoX(), // lo propio de lugares y jefes
     S: {}
   };
   // Ruta del alba: el departamento fija el escenario, la dificultad y las variantes.
@@ -393,7 +394,7 @@ function pega(e, dm, kx = 0, ky = 0) {
     e.fl = 0.09;
     return;
   }
-  dm *= G.S.dano * rnd(0.88, 1.12);
+  dm *= G.S.dano * rnd(0.88, 1.12) * (e.vul > G.t ? 1.3 : 1); // mareado o cansado recibe más
   if (e.t === 'tatu' && e.es !== 2) dm *= 0.6;
   const cr = R() < G.S.cri;
   if (cr) dm *= 2;
@@ -434,6 +435,7 @@ function mata(e) {
     return;
   }
   G.kills++;
+  if (e.jf) caeJefe(e);
   anotaEnc('cri');
   if (e.jf) anotaEnc('jefe');
   son('muere', 0.05);

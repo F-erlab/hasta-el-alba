@@ -356,6 +356,24 @@ const TEMAS = [
   ['El Pombero', 'tabaco', 'Una vez por noche puede venir a pedirte tabaco. Lo comprás en el almacén o sale de los cántaros. Si le das, las criaturas se alejan de vos por 20 segundos. Si no, te manda una manada por 10 segundos. Donde él es el último jefe, no viene a pedir.'],
   ["Ka'i ladrillo", 'kai', 'Muy de vez en cuando una criatura suelta un ka\'i ladrillo: por 3 segundos todas tus armas y objetos quedan al máximo. A veces también lo vende el almacén.'],
   ['Lugares', 'farol', 'Cada lugar tiene sus criaturas y tres jefes, que vienen de a uno: el siguiente no sale hasta que venzas al que está. Vencé al segundo jefe para abrir el siguiente. Al vencer al tercero amanece: podés seguir sin fin, pero las monedas rinden la tercera parte.'],
+  ['Lo propio de cada lugar', 'trebol', [
+    ['Estero', 'El agua baja te frena un poco y frena más a las criaturas que caminan.'],
+    ['Selva', 'Las copas tapan parte de la vista. En los claros con flores recuperás hasta 20 de vida; cada claro cura una sola vez.'],
+    ['Ruinas', 'Las columnas paran criaturas, balas y embestidas. Si un jefe choca al embestir, la rompe y queda mareado.'],
+    ['Chaco', 'Se marcan tres franjas en el suelo y por ahí pasa una estampida de tatúes. Parate entre dos franjas.'],
+    ['Cementerio', 'La tierra se marca y salen manos: si te agarran, te frenan y te sacan vida. También lastiman a las criaturas.']
+  ]],
+  ['Trucos de los jefes', 'corazon', [
+    ['', 'Cuando un jefe queda mareado o cansado, recibe 30 % más de daño.'],
+    ['Ao Ao', 'Aparece un pindó. Parate al lado cuando te viene a embestir y queda mareado.'],
+    ['Jasy Jateré', 'Se le cae el bastón. Si lo agarrás, pierde el poder por un momento.'],
+    ['Moñái', 'Te atrae hacia él y te roba semillas: alejate. Al caer las devuelve con algunas de más.'],
+    ['Kurupi', 'Marca cinco zonas de raíces alrededor tuyo. Salí por el medio de dos.'],
+    ['Luisón', 'Aúlla y sale a correrte, pero dobla mal. Después queda cansado.'],
+    ['Teju Jagua', 'Marca en rojo dónde va a tirar fuego. Con las siete líneas, quedate en el medio de dos: después descansa 2 segundos y podés acercarte. Si te alejás, se mete en su cueva y sale cerca tuyo, donde marca el círculo.'],
+    ["Mbói Tu'i", 'Al salir del agua levanta una ola con dos huecos marcados en verde. Pasá por uno.'],
+    ['Pombero', 'Apaga la luz y aparece entre dos sombras falsas. La línea roja marca al verdadero.']
+  ]],
   ['Ruta del alba', 'ruta', 'Una noche por departamento de Paraguay. Arrancás en Central y cada vez que amanece se abren los vecinos. Cada departamento da hasta tres estrellas: llegar al amanecer, no revivir (tampoco con la Promesa ni con un rosario) y cumplir su reto. Asunción pide 30 estrellas. Con cada departamento que ganás aclara un poco en el patio del menú, y con todos amanece.'],
   ['Zonas rojas', 'petardo', 'Si el suelo se marca en rojo, salí de ahí: en un instante cae un ataque fuerte. Una línea roja avisa que algo va a embestir.'],
   ['Desorientación', 'ojo', 'El grito de Mala Visión tuerce tu movimiento por un momento. Lo notás por los puntitos que giran sobre tu cabeza.'],
@@ -368,7 +386,10 @@ const TEMAS = [
 function guia() {
   const cajas = [];
   const filas = TEMAS.map(([t, ic, d], i) => {
-    const tx = h('p', { cl: 'tema-tx', hidden: true }, d),
+    // un tema es un párrafo o una lista de [nombre, texto]
+    const tx = Array.isArray(d)
+        ? h('div', { cl: 'tema-tx', hidden: true }, d.map(([n, x]) => h('p', {}, n ? h('b', {}, n + '. ') : null, x)))
+        : h('p', { cl: 'tema-tx', hidden: true }, d),
       b = h(
         'button',
         {

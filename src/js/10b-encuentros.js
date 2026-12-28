@@ -65,7 +65,8 @@ function encuentros(dt) {
     p = G.p;
   if (G.paz > 0 && (G.paz -= dt) <= 0) {
     G.paz = 0;
-    aviso('El Pombero se fue');
+    if (G.x.pzt) G.x.pzt = 0;
+    else aviso('El Pombero se fue');
   }
   if (G.man > 0) {
     G.man = Math.max(0, G.man - dt);

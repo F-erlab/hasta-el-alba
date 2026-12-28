@@ -13,6 +13,8 @@ El código fuente está en `src/`. El archivo `index.html` se genera a partir de
 | `src/plantilla.html` | Estructura de la página |
 | `src/estilos.css` | Estilos de los menús y del marcador |
 | `src/js/01-utilidades.js` … `14-ciclo.js` | El juego, por secciones (el número indica el orden en que se unen) |
+| `src/js/08b-lugares.js` | Lo propio de cada lugar: agua, copas y claros, columnas, estampidas y tierra removida |
+| `src/js/08c-jefes.js` | La mecánica propia de cada jefe y sus avisos |
 | `src/js/10b-encuentros.js` | Almacén, tragamonedas y Pombero: productos, precios, premios y horarios |
 | `src/js/11d-tienda.js` | Tienda del menú: Mejoras, Herrería y Provista, con sus precios |
 | `src/js/11b-ruta.js` | Ruta del alba: departamentos, retos y estrellas |

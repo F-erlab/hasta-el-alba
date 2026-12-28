@@ -45,8 +45,9 @@ function paso1(dt) {
   }
   const im = hyp(ix, iy);
   if (im > 0.01) {
-    p.x += ix * G.S.vel * dt;
-    p.y += iy * G.S.vel * dt;
+    const kv = pasoJugador(dt);
+    p.x += ix * G.S.vel * kv * dt;
+    p.y += iy * G.S.vel * kv * dt;
     p.dx = ix / im;
     p.dy = iy / im;
     if (Math.abs(ix) > 0.1) p.fx = ix < 0 ? -1 : 1;
@@ -181,6 +182,8 @@ function paso1(dt) {
       if (hyp(h.x - p.x, h.y - p.y) < h.r + 6) dana(h.dm);
     }
   }
+  pasoX(dt);
+  if (modo !== 'juego' && !TEST) return;
   deja(G.hz, h => h.w > 0 || h.l > 0);
   if (G.rt > 0 && (G.rt -= dt) <= 0) G.racha = 0;
   for (const g of G.ge) {

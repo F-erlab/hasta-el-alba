@@ -144,7 +144,8 @@ const CAMPOS = [
   'manS',
   'gcd',
   'cola',
-  'abrio'
+  'abrio',
+  'x' // lo propio de lugares y jefes (08b)
 ];
 /* Foto de la escena: criaturas, jefe, semillas, objetos, balas y zonas, para seguir donde se dejó.
    Solo datos simples: lo que apunta a otra criatura se guarda por su lugar en la lista.
@@ -251,6 +252,7 @@ function carga(o) {
   rutaAct = o.ruta && DEPTOS[o.ruta] ? o.ruta : null;
   nueva();
   for (const k of CAMPOS) if (o[k] !== undefined) G[k] = o[k];
+  G.x = Object.assign(nuevoX(), o.x); // las noches guardadas antes no lo traen
   calc();
   G.p.hp = clamp(o.hp, 1, G.S.vida);
   if (o.esc) ponEscena(o.esc);
