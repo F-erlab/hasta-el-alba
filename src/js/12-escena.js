@@ -53,17 +53,19 @@ function dibuja(now) {
   pat = pat || cx.createPattern(suelo, 'repeat');
   cx.fillStyle = pat;
   cx.fillRect(ox - vw - 4, oy - vh - 4, vw * 2 + 8, vh * 2 + 8);
+  const lu = CON_ALGO.find(enLugar) || ''; // lugar con algo propio
+  if (lu) sueloLugar(ox - vw, oy - vh, ox + vw, oy + vh, t);
   for (let i = Math.floor((ox - vw - 40) / 92); i <= (ox + vw + 40) / 92; i++)
     for (let j = Math.floor((oy - vh - 40) / 92); j <= (oy + vh + 40) / 92; j++) {
       const q = hash(i, j),
         u = q % 11;
-      if (u > 7) continue;
+      if (u > 7 || (lu === 'ruinas' && (u === 5 || u === 6)) || (lu === 'chaco' && u > 3)) continue;
       const d = DECO[[0, 0, 0, 1, 1, 2, 3, 4][u]];
       cx.drawImage(red(d, dpr * Z), i * 92 + ((q >> 8) % 52) - 20, j * 92 + ((q >> 16) % 52) - 20, 40, 40);
     }
   cx.globalCompositeOperation = 'lighter';
   const tit = 1 + Math.sin(t * 9) * 0.012 + Math.sin(t * 23) * 0.008;
-  halo(LUZ, p.x, p.y, 210 * tit, 0.3 * (1 - G.alba));
+  halo(LUZ, p.x, p.y, 210 * tit, 0.3 * (1 - G.alba) * (1 - 0.85 * G.x.oscK));
   if (G.w.farol) {
     const L = G.kai > 0 ? 6 : G.w.farol,
       r = ARMAS.farol.lv[L - 1].ar * G.S.area;
@@ -119,6 +121,8 @@ function dibuja(now) {
   }
   cx.globalAlpha = 1;
   peligros(t);
+  if (lu === 'chaco') franjas();
+  jefesSuelo(t);
   const vis = (o, m = 60) => Math.abs(o.x - ox) < vw + m && Math.abs(o.y - oy) < vh + m;
   for (const g of G.ge)
     if (vis(g)) {
@@ -152,20 +156,7 @@ function dibuja(now) {
     cx.globalCompositeOperation = 'source-over';
     esc(v.t, v.x, v.y - (al ? 8 : Math.abs(Math.sin(v.f * 9)) * 3), al ? 1 : 0.75, v.mi || 1);
   }
-  /* avisos de embestida */
-  for (const e of G.en)
-    if (e.es === 1 && !e.dead) {
-      const l = e.jf ? 250 : 150;
-      cx.globalAlpha = D.des ? 0.45 : 0.35 + 0.2 * Math.sin(t * 30);
-      cx.strokeStyle = '#ff5a3c';
-      cx.lineWidth = e.r * 1.2;
-      cx.lineCap = 'round';
-      cx.beginPath();
-      cx.moveTo(e.x, e.y);
-      cx.lineTo(e.x + Math.cos(e.an) * l, e.y + Math.sin(e.an) * l);
-      cx.stroke();
-    }
-  cx.globalAlpha = 1;
+  avisosEmb(t);
   G.en.sort((a, b) => a.y - b.y);
   /* sombras de todas las criaturas en un solo trazo */
   cx.fillStyle = '#0005';
@@ -184,19 +175,22 @@ function dibuja(now) {
   cx.globalAlpha = 1;
   cx.globalCompositeOperation = 'source-over';
   let pj = false;
+  columnasVisibles(ox - vw, oy - vh, ox + vw, oy + vh);
   for (const e of G.en) {
     if (!pj && e.y > p.y) {
+      columnasHasta(p.y);
       jugador(t);
       pj = true;
     }
     if (!vis(e, 90)) continue;
+    if (colsVis.length) columnasHasta(e.y);
     let id = e.t,
       ro = 0,
       sy = 1,
       tx = 0,
       dy = 0;
-    if ((id === 'mboitui' && e.int) || (e.cab && e.cab.int)) {
-      if (!e.cab) {
+    if (((id === 'mboitui' || e.cv === 2) && e.int) || (e.cab && e.cab.int)) {
+      if (!e.cab && !e.cv) {
         cx.globalAlpha = 0.55;
         ov(cx, e.x, e.y + 6, 34, 15, '#06181c');
         cx.globalAlpha = 1;
@@ -229,6 +223,7 @@ function dibuja(now) {
     else ro = Math.sin(e.f * 9) * 0.06;
     if (e.int) cx.globalAlpha = e.t === 'jasy' ? clamp(e.cd / 0.45, 0.05, 1) : e.t === 'pora' ? 0.18 : 0.07;
     if (e.es === 1) tx = rnd(-2, 2);
+    if (e.cv) [sy, dy] = asomaX(e);
     esc(id, e.x + tx, e.y + dy, e.k, e.mi || 1, ro, e.fl > 0 && !D.des && destella(e), sy);
     cx.globalAlpha = 1;
     if (e.el) {
@@ -238,7 +233,16 @@ function dibuja(now) {
       cx.fillRect(e.x - 20, e.y - e.r * 1.9, 40 * Math.max(0, e.hp / e.mx), 5);
     }
   }
-  if (!pj) jugador(t);
+  if (!pj) {
+    columnasHasta(p.y);
+    jugador(t);
+  }
+  columnasHasta(1e9);
+  jefesAlto(t);
+  if (lu === 'selva') {
+    copasLugar(ox - vw, oy - vh, ox + vw, oy + vh);
+    avisosEmb(t);
+  }
   if (G.lu && G.w.luci) {
     cx.globalCompositeOperation = 'lighter';
     for (let i = 0; i < G.lu.length; i += 2) {
@@ -394,6 +398,13 @@ function dibuja(now) {
       cx.beginPath();
       cx.ellipse(e.x, e.y, e.r * (1.1 - k * 0.6), e.r * (1.1 - k * 0.6) * 0.75, 0, 0, TAU);
       cx.stroke();
+    } else if (e.t === 'ondita' || e.t === 'polvo') {
+      cx.globalAlpha = k * 0.7;
+      cx.strokeStyle = e.t === 'polvo' ? '#e6c58e' : '#cfeef2';
+      cx.lineWidth = e.t === 'polvo' ? 5 * k : 1.8;
+      cx.beginPath();
+      cx.ellipse(e.x, e.y, 5 + e.r * (1 - k), (5 + e.r * (1 - k)) * 0.5, 0, 0, TAU);
+      cx.stroke();
     } else if (e.t === 'sube') {
       cx.globalCompositeOperation = 'lighter';
       halo(LUZ, p.x, p.y, 170 * (1.2 - k), k * 0.7);
@@ -417,6 +428,10 @@ function dibuja(now) {
   cx.globalAlpha = 1;
   encima(t);
   noche(0.45);
+  if (G.x.oscK > 0.01) {
+    noche(G.x.oscK * 0.85);
+    ojosPombero(t);
+  }
   cx.textAlign = 'center';
   cx.lineWidth = 3;
   cx.strokeStyle = '#000a';
@@ -483,6 +498,13 @@ function dibuja(now) {
     if (G.jefe && !G.jefe.int) fl(G.jefe, '#ff5d45');
     if (G.vis) fl(G.vis, '#9fe08f');
     for (const o of G.ob) if (o.t === 'cofre') fl(o, '#ffc45e');
+    if (G.jefe && G.jefe.cv === 2) fl({ x: G.jefe.cx, y: G.jefe.cy }, '#ff5d45');
+    if (G.x.bas) fl(G.x.bas, '#ffe27a');
+    if (G.x.pin && G.x.pin.cd <= 0) fl(G.x.pin, '#9fe08f');
+    if (lu === 'selva' && p.hp < G.S.vida * 0.5) {
+      const l = claroCerca(p.x, p.y, 1);
+      if (l && l.d > l.c.r) fl(l.c, '#cfe89a');
+    }
     const j = IN.j;
     if (j) {
       cx.globalAlpha = 0.28;
@@ -496,6 +518,22 @@ function dibuja(now) {
       cx.globalAlpha = 1;
     }
   }
+}
+function avisosEmb(t) {
+  /* avisos de embestida */
+  for (const e of G.en)
+    if (e.es === 1 && !e.dead) {
+      const l = e.jf ? 250 : 150;
+      cx.globalAlpha = D.des ? 0.45 : 0.35 + 0.2 * Math.sin(t * 30);
+      cx.strokeStyle = '#ff5a3c';
+      cx.lineWidth = e.r * 1.2;
+      cx.lineCap = 'round';
+      cx.beginPath();
+      cx.moveTo(e.x, e.y);
+      cx.lineTo(e.x + Math.cos(e.an) * l, e.y + Math.sin(e.an) * l);
+      cx.stroke();
+    }
+  cx.globalAlpha = 1;
 }
 function llamas(f, k, t) {
   cx.globalAlpha = 0.5 * k;
@@ -575,7 +613,8 @@ function peligros(t) {
       cx.beginPath();
       cx.ellipse(h.x, h.y, h.r * u, h.r * 0.75 * u, 0, 0, TAU);
       cx.stroke();
-    } else if (h.k === 'agua') {
+    } else if (h.k === 'tumba' || h.k === 'raiz') zonaX(h, t);
+    else if (h.k === 'agua') {
       cx.globalAlpha = 0.7 * Math.min(1, h.l * 5);
       cx.fillStyle = '#9fe6f2';
       cx.beginPath();
@@ -643,6 +682,7 @@ function jugador(t) {
     p.mov ? 1 : 1 + Math.sin(t * 2.5) * 0.02
   );
   cx.globalAlpha = 1;
+  agarre(t);
   if (p.des > 0)
     for (let i = 0; i < 3; i++) {
       const a = t * 6 + i * 2.1;

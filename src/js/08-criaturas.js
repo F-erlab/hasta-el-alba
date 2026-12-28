@@ -64,7 +64,10 @@ function enemigos(dt) {
     let vx = (dx / d) * e.sp,
       vy = (dy / d) * e.sp,
       m;
-    if (G.paz > 0 && !e.jf) {
+    if (e.at > 0) {
+      e.at -= dt;
+      vx = vy = 0;
+    } else if (G.paz > 0 && !e.jf) {
       // el Pombero las espanta: se alejan hasta salir de la vista y no lastiman
       const k = d < lej - 110 ? -1.5 : 0;
       vx *= k;
@@ -211,6 +214,7 @@ function enemigos(dt) {
               chispas(e.x, e.y, '#ffd75e', 22, 170);
               son('toma');
               const q = Math.atan2(p.y - e.y, p.x - e.x);
+              if (NUEVO.jefes) dejaBaston(e);
               for (const s of [-0.6, 0.6])
                 G.eb.push({
                   x: e.x,
@@ -239,15 +243,30 @@ function enemigos(dt) {
           break;
         }
         case 'teju': {
+          if (e.can > G.t) {
+            vx = vy = 0;
+            break;
+          }
+          if (NUEVO.jefes && cueva(e, dt, d)) {
+            vx = vy = 0;
+            break;
+          }
+          const cz = NUEVO.jefes ? cabezas(e, dt, d) : 0;
+          if (cz) {
+            vx *= cz > 1 ? 0.5 : 0;
+            vy *= cz > 1 ? 0.5 : 0;
+            break;
+          }
           const f = e.hp < e.mx / 2;
           if (f) {
             vx *= 1.35;
             vy *= 1.35;
           }
           e.cd -= dt;
-          if (e.cd < 0) {
+          const ab = abanico(e, a);
+          if (ab) {
             e.cd = f ? 2.2 : 3;
-            for (let i = -3; i <= 3; i++) bala(e.x, e.y, a + i * 0.17, 175, e.dm * 0.6, '#ff8a30');
+            for (let i = -3; i <= 3; i++) bala(e.x, e.y, ab[0] + i * 0.17, 175, e.dm * 0.6, '#ff8a30');
             son('rayo');
           }
           e.su = (e.su || 4) - dt;
@@ -267,6 +286,7 @@ function enemigos(dt) {
           break;
         }
         case 'kurupi': {
+          if (NUEVO.jefes) raices(e, dt);
           const f = e.hp < e.mx / 2;
           if (e.es === 1) {
             vx = vy = 0;
@@ -322,7 +342,8 @@ function enemigos(dt) {
               e.int = 0;
               e.tr = Array.from({ length: 80 }, () => [e.x, e.y]);
               const n = f ? 20 : 14;
-              for (let i = 0; i < n; i++) bala(e.x, e.y, (i / n) * TAU, 130, e.dm * 0.6, '#7fd3e0');
+              if (NUEVO.jefes) marea(e);
+              else for (let i = 0; i < n; i++) bala(e.x, e.y, (i / n) * TAU, 130, e.dm * 0.6, '#7fd3e0');
               chispas(e.x, e.y, '#9fe6f2', 30, 220);
               G.tem = 0.45;
               son('bomba');
@@ -362,6 +383,10 @@ function enemigos(dt) {
           break;
         }
         case 'pombero': {
+          if (NUEVO.jefes) {
+            [vx, vy] = pomberoX(e, dt, d, a);
+            break;
+          }
           const f = e.hp < e.mx / 2;
           e.iv = (e.iv ?? 5) - dt;
           if (e.int) {
@@ -411,6 +436,7 @@ function enemigos(dt) {
           }
           break;
         case 'monai': {
+          if (NUEVO.jefes) antenas(e, dt, d);
           const s = d < 130 ? 1.6 : Math.sin(e.f * 1.1) * 1.1 + 0.5;
           [vx, vy] = [vx - vy * s, vy + vx * s];
           const q = hyp(vx, vy) / e.sp || 1; // q = 0 si la criatura está justo encima del jugador
@@ -439,6 +465,7 @@ function enemigos(dt) {
           break;
         }
         case 'luison': {
+          if (NUEVO.jefes && (m = cazaLuison(e, dt, d, a))) break;
           const f = e.hp < e.mx * 0.5;
           m = embiste(e, dt, d, a, {
             v: (f ? 480 : 420) * (e.manso ? MANSO.v : 1),
@@ -459,9 +486,10 @@ function enemigos(dt) {
         }
       }
     if (m) [vx, vy] = m;
-    const sl = e.sl > G.t ? (e.jf ? Math.max(0.7, e.slk) : e.slk) : 1;
+    const sl = (e.sl > G.t ? (e.jf ? Math.max(0.7, e.slk) : e.slk) : 1) * frenoLugar(e);
     e.x += (vx * sl + e.kx) * dt;
     e.y += (vy * sl + e.ky) * dt;
+    if (enLugar('ruinas')) terrenoCriatura(e, dt);
     const fr = Math.pow(0.0015, dt);
     e.kx *= fr;
     e.ky *= fr;
@@ -481,6 +509,6 @@ function enemigos(dt) {
       }
     if (e.es !== 2) e.mi = dx < 0 ? -1 : 1;
     else e.mi = vx < 0 ? -1 : 1;
-    if (d < e.r + 9 && !e.int && !(G.paz > 0 && !e.jf)) dana(e.dm);
+    if (d < e.r + 9 && !e.int && !(G.paz > 0 && !e.jf) && !(e.at > 0) && !e.cv && !(e.can > G.t)) dana(e.dm);
   }
 }

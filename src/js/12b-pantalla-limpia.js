@@ -99,6 +99,7 @@ function encima(t) {
       cx.lineTo(e.x + Math.cos(e.an) * l, e.y + Math.sin(e.an) * l);
       cx.stroke();
     }
+  avisosTeju();
   cx.globalAlpha = 1;
   if (evoluciones() || G.fu.length > 2) {
     OSCURO = OSCURO || brillo('#0a0c10', '#0a0c1000');
@@ -145,7 +146,7 @@ function franja(set) {
       $(id).textContent = v;
     };
   let e = '';
-  if (G.paz > 0) e = 'El Pombero te cuida: ' + Math.ceil(G.paz);
+  if (G.paz > 0) e = (G.x.pzt ? 'Teju descansa: ' : 'El Pombero te cuida: ') + Math.ceil(G.paz);
   else if (G.man > 0) e = '¡Manada! ' + Math.ceil(G.man);
   set('fe', e, v => {
     pon('#fr-e')(v);

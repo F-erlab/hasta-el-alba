@@ -3207,7 +3207,8 @@ const CAMPOS = [
   'manS',
   'gcd',
   'cola',
-  'abrio'
+  'abrio',
+  'x' // lo propio de lugares y jefes (08b)
 ];
 /* Foto de la escena: criaturas, jefe, semillas, objetos, balas y zonas, para seguir donde se dejó.
    Solo datos simples: lo que apunta a otra criatura se guarda por su lugar en la lista.
@@ -3314,6 +3315,7 @@ function carga(o) {
   rutaAct = o.ruta && DEPTOS[o.ruta] ? o.ruta : null;
   nueva();
   for (const k of CAMPOS) if (o[k] !== undefined) G[k] = o[k];
+  G.x = Object.assign(nuevoX(), o.x); // las noches guardadas antes no lo traen
   calc();
   G.p.hp = clamp(o.hp, 1, G.S.vida);
   if (o.esc) ponEscena(o.esc);
@@ -5363,6 +5365,7 @@ function nueva(demo) {
     xv: 0, // vida máxima de más por la chipa del almacén
     bu: {}, // refuerzos activos: segundos que quedan
     ult: [], // lo que ofreció la última visita
+    x: nuevoX(), // lo propio de lugares y jefes
     S: {}
   };
   // Ruta del alba: el departamento fija el escenario, la dificultad y las variantes.
@@ -5476,7 +5479,7 @@ function crea(t, x, y, o) {
       hp: b.hp * k,
       sp: b.sp * rnd(0.9, 1.1) * (fijo ? 1 : G.vr.sp),
       r: b.r,
-      dm: b.dm * (1 + G.n * 0.2) * (1 + G.t / 900),
+      dm: b.dm * (1 + G.n * 0.2) * (1 + G.t / 900) * NUEVO.golpe,
       xp: b.xp,
       kx: 0,
       ky: 0,
@@ -5513,7 +5516,7 @@ function elite() {
     k: 1.7,
     el: 1,
     sp: b.sp * 0.8 * G.vr.sp,
-    dm: b.dm * 1.2 * (1 + G.n * 0.2) * (1 + G.t / 900),
+    dm: b.dm * 1.2 * (1 + G.n * 0.2) * (1 + G.t / 900) * NUEVO.golpe,
     xp: b.xp * 8
   });
 }
@@ -5691,7 +5694,7 @@ function pega(e, dm, kx = 0, ky = 0) {
     e.fl = 0.09;
     return;
   }
-  dm *= G.S.dano * rnd(0.88, 1.12);
+  dm *= G.S.dano * rnd(0.88, 1.12) * (e.vul > G.t ? 1.3 : 1); // mareado o cansado recibe más
   if (e.t === 'tatu' && e.es !== 2) dm *= 0.6;
   const cr = R() < G.S.cri;
   if (cr) dm *= 2;
@@ -5732,6 +5735,7 @@ function mata(e) {
     return;
   }
   G.kills++;
+  if (e.jf) caeJefe(e);
   anotaEnc('cri');
   if (e.jf) anotaEnc('jefe');
   son('muere', 0.05);
@@ -6252,7 +6256,10 @@ function enemigos(dt) {
     let vx = (dx / d) * e.sp,
       vy = (dy / d) * e.sp,
       m;
-    if (G.paz > 0 && !e.jf) {
+    if (e.at > 0) {
+      e.at -= dt;
+      vx = vy = 0;
+    } else if (G.paz > 0 && !e.jf) {
       // el Pombero las espanta: se alejan hasta salir de la vista y no lastiman
       const k = d < lej - 110 ? -1.5 : 0;
       vx *= k;
@@ -6399,6 +6406,7 @@ function enemigos(dt) {
               chispas(e.x, e.y, '#ffd75e', 22, 170);
               son('toma');
               const q = Math.atan2(p.y - e.y, p.x - e.x);
+              if (NUEVO.jefes) dejaBaston(e);
               for (const s of [-0.6, 0.6])
                 G.eb.push({
                   x: e.x,
@@ -6427,15 +6435,30 @@ function enemigos(dt) {
           break;
         }
         case 'teju': {
+          if (e.can > G.t) {
+            vx = vy = 0;
+            break;
+          }
+          if (NUEVO.jefes && cueva(e, dt, d)) {
+            vx = vy = 0;
+            break;
+          }
+          const cz = NUEVO.jefes ? cabezas(e, dt, d) : 0;
+          if (cz) {
+            vx *= cz > 1 ? 0.5 : 0;
+            vy *= cz > 1 ? 0.5 : 0;
+            break;
+          }
           const f = e.hp < e.mx / 2;
           if (f) {
             vx *= 1.35;
             vy *= 1.35;
           }
           e.cd -= dt;
-          if (e.cd < 0) {
+          const ab = abanico(e, a);
+          if (ab) {
             e.cd = f ? 2.2 : 3;
-            for (let i = -3; i <= 3; i++) bala(e.x, e.y, a + i * 0.17, 175, e.dm * 0.6, '#ff8a30');
+            for (let i = -3; i <= 3; i++) bala(e.x, e.y, ab[0] + i * 0.17, 175, e.dm * 0.6, '#ff8a30');
             son('rayo');
           }
           e.su = (e.su || 4) - dt;
@@ -6455,6 +6478,7 @@ function enemigos(dt) {
           break;
         }
         case 'kurupi': {
+          if (NUEVO.jefes) raices(e, dt);
           const f = e.hp < e.mx / 2;
           if (e.es === 1) {
             vx = vy = 0;
@@ -6510,7 +6534,8 @@ function enemigos(dt) {
               e.int = 0;
               e.tr = Array.from({ length: 80 }, () => [e.x, e.y]);
               const n = f ? 20 : 14;
-              for (let i = 0; i < n; i++) bala(e.x, e.y, (i / n) * TAU, 130, e.dm * 0.6, '#7fd3e0');
+              if (NUEVO.jefes) marea(e);
+              else for (let i = 0; i < n; i++) bala(e.x, e.y, (i / n) * TAU, 130, e.dm * 0.6, '#7fd3e0');
               chispas(e.x, e.y, '#9fe6f2', 30, 220);
               G.tem = 0.45;
               son('bomba');
@@ -6550,6 +6575,10 @@ function enemigos(dt) {
           break;
         }
         case 'pombero': {
+          if (NUEVO.jefes) {
+            [vx, vy] = pomberoX(e, dt, d, a);
+            break;
+          }
           const f = e.hp < e.mx / 2;
           e.iv = (e.iv ?? 5) - dt;
           if (e.int) {
@@ -6599,6 +6628,7 @@ function enemigos(dt) {
           }
           break;
         case 'monai': {
+          if (NUEVO.jefes) antenas(e, dt, d);
           const s = d < 130 ? 1.6 : Math.sin(e.f * 1.1) * 1.1 + 0.5;
           [vx, vy] = [vx - vy * s, vy + vx * s];
           const q = hyp(vx, vy) / e.sp || 1; // q = 0 si la criatura está justo encima del jugador
@@ -6627,6 +6657,7 @@ function enemigos(dt) {
           break;
         }
         case 'luison': {
+          if (NUEVO.jefes && (m = cazaLuison(e, dt, d, a))) break;
           const f = e.hp < e.mx * 0.5;
           m = embiste(e, dt, d, a, {
             v: (f ? 480 : 420) * (e.manso ? MANSO.v : 1),
@@ -6647,9 +6678,10 @@ function enemigos(dt) {
         }
       }
     if (m) [vx, vy] = m;
-    const sl = e.sl > G.t ? (e.jf ? Math.max(0.7, e.slk) : e.slk) : 1;
+    const sl = (e.sl > G.t ? (e.jf ? Math.max(0.7, e.slk) : e.slk) : 1) * frenoLugar(e);
     e.x += (vx * sl + e.kx) * dt;
     e.y += (vy * sl + e.ky) * dt;
+    if (enLugar('ruinas')) terrenoCriatura(e, dt);
     const fr = Math.pow(0.0015, dt);
     e.kx *= fr;
     e.ky *= fr;
@@ -6669,7 +6701,1098 @@ function enemigos(dt) {
       }
     if (e.es !== 2) e.mi = dx < 0 ? -1 : 1;
     else e.mi = vx < 0 ? -1 : 1;
-    if (d < e.r + 9 && !e.int && !(G.paz > 0 && !e.jf)) dana(e.dm);
+    if (d < e.r + 9 && !e.int && !(G.paz > 0 && !e.jf) && !(e.at > 0) && !e.cv && !(e.can > G.t)) dana(e.dm);
+  }
+}
+
+// Lugares: lo propio de cada uno. Esteros con agua, Selva con copas y claros, Ruinas con columnas, Chaco con estampidas y Cementerio con tierra removida.
+/* Las novedades de la noche, por grupo. En 0, ese grupo queda como antes: sirve para medir la dificultad.
+   golpe: cuánto más fuerte pegan las criaturas. Lo nuevo da más respiros; con 1.2 se ganan tantas noches como en la v54. */
+const NUEVO = { lugares: 1, jefes: 1, golpe: 1.2 };
+/* Lo que hay en el suelo sale de la posición (como los decorados), así no hace falta guardarlo.
+   Cada casilla tiene a lo sumo una cosa y entra entera, así alcanza con mirar una sola casilla. */
+const nuevoX = () => ({
+  cl: {}, // vida que ya dio cada claro
+  rot: {}, // columnas rotas
+  fr: [], // franjas de estampida
+  est: 32, // segundo de la próxima estampida
+  tum: 14, // segundo de la próxima tierra removida
+  ag: 0, // cuánto falta para que suelten las manos
+  pin: null, // pindó
+  bas: null, // bastón
+  ola: null, // marea
+  sil: [], // sombras falsas
+  oscK: 0, // cuánto bajó la luz en el apagón
+  pzt: 0 // 1 si las criaturas se apartan porque Teju descansa
+});
+const CON_ALGO = ['esteros', 'selva', 'ruinas', 'chaco', 'cemen'];
+const enLugar = k => NUEVO.lugares && G.m.id === k && !G.demo && !G.intro && CON_ALGO.includes(k);
+const casillas = new Map();
+function casilla(tipo, tam, i, j, f) {
+  const k = tipo + i + ',' + j;
+  let c = casillas.get(k);
+  if (c === undefined) {
+    if (casillas.size > 4000) casillas.clear();
+    casillas.set(k, (c = f(hash(i * 7 + tipo.length * 131, j * 13 + tam), i * tam, j * tam, i + ',' + j)));
+  }
+  return c;
+}
+const T_AGUA = 300,
+  T_COL = 210,
+  T_COPA = 200,
+  T_CLARO = 760;
+const frac = (q, n) => ((q >>> n) & 255) / 255;
+const charcoEn = (i, j) =>
+  casilla('a', T_AGUA, i, j, (q, x, y) => {
+    if (q % 100 > 58 || (Math.abs(x + 150) < 200 && Math.abs(y + 150) < 200)) return null;
+    const a = 78 + frac(q, 8) * 62,
+      b = a * 0.66;
+    return { x: x + a + 4 + frac(q, 16) * (T_AGUA - 2 * a - 8), y: y + b + 4 + frac(q, 24) * (T_AGUA - 2 * b - 8), a, b };
+  });
+function enAgua(x, y) {
+  const c = charcoEn(Math.floor(x / T_AGUA), Math.floor(y / T_AGUA));
+  if (!c) return false;
+  const u = (x - c.x) / c.a,
+    v = (y - c.y) / c.b;
+  return u * u + v * v < 1;
+}
+const R_COL = 17;
+const columnaEn = (i, j) =>
+  casilla('c', T_COL, i, j, (q, x, y, k) => {
+    if (q % 100 > 55) return null;
+    const c = { x: x + 48 + frac(q, 8) * (T_COL - 96), y: y + 48 + frac(q, 16) * (T_COL - 96), k, v: (q >>> 24) % 3 };
+    return hyp(c.x, c.y) < 90 ? null : c;
+  });
+/* devuelve la columna que toca ese círculo */
+function chocaCol(x, y, r) {
+  const c = columnaEn(Math.floor(x / T_COL), Math.floor(y / T_COL));
+  if (!c || G.x.rot[c.k]) return null;
+  return (x - c.x) ** 2 + (y - c.y) ** 2 < (r + R_COL) ** 2 ? c : null;
+}
+/* corre algo fuera de la columna y lo hace resbalar hacia un costado: nadie queda trabado */
+function saca(o, c, r, dt, m = 1) {
+  let dx = o.x - c.x,
+    dy = o.y - c.y,
+    d = hyp(dx, dy);
+  if (d < 0.01) [dx, dy, d] = [1, 0, 1];
+  const f = r + R_COL;
+  o.x = c.x + (dx / d) * f;
+  o.y = c.y + (dy / d) * f;
+  if (m) {
+    const px = G.p.x - o.x,
+      py = G.p.y - o.y,
+      s = dx * py - dy * px > 0 ? 1 : -1; // hacia el lado más corto
+    o.x += (-dy / d) * s * 46 * dt;
+    o.y += (dx / d) * s * 46 * dt;
+  }
+}
+const claroEn = (i, j) =>
+  casilla('l', T_CLARO, i, j, (q, x, y, k) => ({ x: x + 200 + frac(q, 8) * (T_CLARO - 400), y: y + 200 + frac(q, 16) * (T_CLARO - 400), r: 118, k }));
+const V_CLARO = 20; // vida que da cada claro
+function claroCerca(x, y, conVida) {
+  let m = null,
+    md = 1e9;
+  const i0 = Math.floor(x / T_CLARO),
+    j0 = Math.floor(y / T_CLARO);
+  for (let i = i0 - 1; i <= i0 + 1; i++)
+    for (let j = j0 - 1; j <= j0 + 1; j++) {
+      const c = claroEn(i, j),
+        d = hyp(c.x - x, c.y - y);
+      if (d < md && !(conVida && (G.x.cl[c.k] || 0) >= V_CLARO)) [md, m] = [d, c];
+    }
+  return m && { c: m, d: md };
+}
+const copaEn = (i, j) =>
+  casilla('o', T_COPA, i, j, (q, x, y) => {
+    if (q % 100 > 52) return null;
+    const c = { x: x + 30 + frac(q, 8) * (T_COPA - 60), y: y + 30 + frac(q, 16) * (T_COPA - 60), v: (q >>> 24) % 3 };
+    if (hyp(c.x, c.y) < 170) return null;
+    const l = claroCerca(c.x, c.y);
+    return l && l.d < l.c.r + 78 ? null : c;
+  });
+const AGUATICAS = new Set(['sapo', 'yacare', 'mosquito', 'pirai', 'mbopi', 'carancho', 'lechuza', 'anima', 'pora', 'seg', 'segm']);
+const PASAN = new Set(['mbopi', 'carancho', 'anima', 'pora', 'mosquito', 'remolino', 'cantaro', 'seg', 'segm']);
+
+/* velocidad del jugador según dónde pisa */
+function pasoJugador(dt) {
+  const x = G.x,
+    p = G.p;
+  let k = x.ag > 0 ? 0.55 : 1; // las manos del cementerio frenan
+  if (enLugar('esteros') && enAgua(p.x, p.y + 14)) {
+    k *= 0.8;
+    x.on = (x.on || 0) - dt;
+    if (x.on <= 0) {
+      x.on = 0.32;
+      G.ef.push({ t: 'ondita', x: p.x, y: p.y + 15, r: 26, l: 0.8, m: 0.8 });
+    }
+  }
+  return k;
+}
+/* criaturas: el agua las frena y las columnas las paran */
+const frenoLugar = e => (enLugar('esteros') && !e.jf && !AGUATICAS.has(e.t) && enAgua(e.x, e.y + e.r * 0.7) ? 0.74 : 1);
+function terrenoCriatura(e, dt) {
+  if (PASAN.has(e.t)) return;
+  if (e.jf) {
+    // solo una embestida rompe la columna
+    if (e.es !== 2 || e.int) return;
+    const c = chocaCol(e.x, e.y, e.r * 0.75);
+    if (!c) return;
+    G.x.rot[c.k] = 1;
+    chispas(c.x, c.y - 20, '#b47a5e', 26, 170);
+    G.tem = Math.max(G.tem, 0.35);
+    son('bomba');
+    aturde(e, 1.5);
+    return;
+  }
+  const r = Math.min(e.r, 20) * 0.7,
+    c = chocaCol(e.x, e.y, r);
+  if (!c) return;
+  saca(e, c, r, dt, !e.rx);
+  if (e.es === 2) {
+    e.es = 0;
+    e.cd = 2.2;
+    e.rep = 0;
+    e.at = 0.9;
+    chispas(e.x, e.y, '#e6c58e', 6, 90);
+  }
+}
+/* deja quieta a una criatura; a los jefes además les entra más daño */
+function aturde(e, s) {
+  e.at = s;
+  e.es = 0;
+  e.rep = 0;
+  e.cd = Math.max(e.cd, s + 0.6);
+  if (e.jf) {
+    e.vul = G.t + s;
+    texto(e.x, e.y - e.r - 24, 'Mareado', '#ffe09a', 1);
+  }
+}
+
+/* lo que pasa en cada lugar con el tiempo */
+function pasoLugar(dt) {
+  const x = G.x,
+    p = G.p;
+  if (enLugar('ruinas')) {
+    for (const b of G.eb) if (!b.lz && !b.hm && chocaCol(b.x, b.y, 4)) ((b.l = 0), chispas(b.x, b.y, '#b47a5e', 3, 60));
+  }
+  if (enLugar('selva')) {
+    const l = claroCerca(p.x, p.y),
+      dio = l && (x.cl[l.c.k] || 0);
+    x.enCl = l && l.d < l.c.r ? 1 : 0;
+    if (x.enCl && dio < V_CLARO && p.hp < G.S.vida) {
+      const n = Math.min(3 * dt, V_CLARO - dio);
+      x.cl[l.c.k] = dio + n;
+      cura(n);
+      x.ch = (x.ch || 0) - dt;
+      if (x.ch <= 0) {
+        x.ch = 0.9;
+        texto(p.x, p.y - 30, '+3', '#9fe08f');
+      }
+      if (x.cl[l.c.k] >= V_CLARO) aviso('Este claro ya te dio su descanso');
+    }
+  }
+  if (enLugar('chaco')) {
+    if (G.jefe) x.est = Math.max(x.est, G.t + 8); // con un jefe encima no se suma otro peligro
+    else if (G.t >= x.est && !(G.paz > 0)) {
+      x.est = G.t + 34;
+      estampida();
+    }
+    for (const f of x.fr) {
+      f.w -= dt;
+      if (f.w <= 0 && !f.z) {
+        f.z = 1;
+        const c = Math.cos(f.a),
+          s = Math.sin(f.a),
+          n = 5;
+        for (let i = 0; i < n; i++)
+          crea('tatu', f.x - c * (f.l + i * 46), f.y - s * (f.l + i * 46), { rx: c * 340, ry: s * 340, vida: (f.l * 2 + 260) / 340, es: 2, an: f.a });
+        son('tajo');
+      }
+    }
+    deja(x.fr, f => f.w > -1.6);
+  }
+  if (x.ag > 0) x.ag -= dt;
+  if (enLugar('cemen')) {
+    if (G.hz.some(h => h.k === 'tumba' && h.w <= 0 && h.l > 0 && hyp(h.x - p.x, h.y - p.y) < h.r + 6)) {
+      if (!(x.ag > 0)) {
+        texto(p.x, p.y - 46, '¡Te agarraron!', '#d9c0ff', 1);
+        son('golpe');
+        vib(40);
+      }
+      x.ag = 0.35;
+    }
+    if (G.jefe) x.tum = Math.max(x.tum, G.t + 6);
+    else if (G.t >= x.tum) {
+      x.tum = G.t + 10;
+      tierraRemovida();
+    }
+  }
+}
+function estampida() {
+  // tres franjas separadas, una sobre el jugador: entre una y otra siempre hay lugar para pararse
+  const a = pick([0, Math.PI, Math.PI / 2, -Math.PI / 2]) + rnd(-0.35, 0.35),
+    l = hyp(W, H) / 2 / Z + 40;
+  for (const k of [-1, 0, 1]) G.x.fr.push({ x: G.p.x - Math.sin(a) * k * 135, y: G.p.y + Math.cos(a) * k * 135, a, l, w: 1.6, an: 26 });
+  aviso('Tiembla el suelo: estampida');
+  son('jefe', 0.5);
+}
+function tierraRemovida() {
+  const p = G.p,
+    b = p.mov ? Math.atan2(p.dy, p.dx) + rnd(-0.3, 0.3) : R() * TAU;
+  // una donde estás, una hacia donde vas y otra al costado, siempre con paso libre. El daño ya cuenta tu armadura
+  for (const [d, k] of [[0, 0], [128, 0], [128, 2.4]]) peligro(p.x + Math.cos(b + k) * d, p.y + Math.sin(b + k) * d, 48, 1.7, 4.2, 9 * (1 + G.n * 0.2) + G.S.arm, 'tumba');
+}
+
+/* las manos también lastiman a las criaturas */
+function pasoManos(dt) {
+  for (const h of G.hz)
+    if (h.k === 'tumba' && h.w <= 0) {
+      h.tk = (h.tk || 0) - dt;
+      if (h.tk <= 0) {
+        h.tk = 0.5;
+        for (const e of cerca(h.x, h.y, h.r)) if (!e.jf) pega(e, 6 * dur());
+      }
+    }
+}
+/* el jugador no atraviesa las columnas */
+function pasoColumnas(dt) {
+  if (!enLugar('ruinas')) return;
+  const p = G.p,
+    c = chocaCol(p.x, p.y + 8, 9);
+  if (!c) return;
+  const o = { x: p.x, y: p.y + 8 };
+  saca(o, c, 9, dt, 0);
+  if (p.mov) {
+    // caminando de frente contra la columna, el cuerpo resbala solo hacia un lado
+    const nx = (o.x - c.x) / (9 + R_COL),
+      ny = (o.y - c.y) / (9 + R_COL),
+      s = nx * p.dy - ny * p.dx >= 0 ? 1 : -1,
+      f = Math.max(0, -(nx * p.dx + ny * p.dy)) * 95 * dt;
+    o.x += -ny * s * f;
+    o.y += nx * s * f;
+  }
+  p.x = o.x;
+  p.y = o.y - 8;
+}
+/* todo lo propio de lugares y jefes que avanza en cada paso */
+function pasoX(dt) {
+  if (G.demo || G.intro) return;
+  pasoLugar(dt);
+  pasoJefes(dt);
+  pasoManos(dt);
+  pasoColumnas(dt);
+}
+
+/* ───────── dibujo de los lugares ───────── */
+const COL_S = [],
+  COPA_S = [];
+function figurasLugar() {
+  if (COL_S.length) return;
+  for (let v = 0; v < 3; v++)
+    COL_S.push(
+      lienzo(56, 92, 3, g => {
+        const al = [10, 22, 4][v];
+        ov(g, 28, 84, 21, 6.5, '#0006');
+        pa(g, 'M8 84V76H48V84Q28 90 8 84Z', '#6f3d2e');
+        pa(g, 'M8 76H48V79H8Z', '#a5604a');
+        pa(g, `M14 77V${al + 8}H42V77Z`, '#9a5a44');
+        pa(g, `M14 77V${al + 8}H21V77Z`, '#bd8266');
+        pa(g, `M36 77V${al + 8}H42V77Z`, '#7a4434');
+        li(g, `M14 ${al + 28}H42M14 ${al + 50}H42`, '#6a3a2a', 1.4);
+        if (v === 1) pa(g, `M14 ${al + 9}L18 ${al - 3}L25 ${al + 5}L31 ${al - 6}L42 ${al + 9}Z`, '#9a5a44');
+        else {
+          pa(g, `M9 ${al + 9}V${al + 1}H47V${al + 9}Z`, '#a5604a');
+          pa(g, `M9 ${al + 3}V${al + 1}H47V${al + 3}Z`, '#cf9678');
+          // flor de las misiones tallada
+          ov(g, 28, al + 18, 4.4, 4.4, '#7a4434');
+          for (let i = 0; i < 6; i++) ov(g, 28 + Math.cos((i / 6) * TAU) * 5, al + 18 + Math.sin((i / 6) * TAU) * 5, 1.7, 1.7, '#cf9678');
+        }
+        li(g, 'M12 80Q17 66 14 55M44 80Q40 70 43 60', '#4f6a3a', 2);
+        ov(g, 15, 62, 3, 1.8, '#6a8448', 0.6);
+        ov(g, 42, 68, 3, 1.8, '#6a8448', -0.6);
+      })
+    );
+  COL_S.push(
+    lienzo(56, 40, 3, g => {
+      ov(g, 28, 30, 22, 7, '#0005');
+      for (const [x, y, a] of [[16, 28, 9], [36, 30, 11], [27, 20, 8]]) {
+        pa(g, `M${x - a} ${y + 4}L${x - a * 0.7} ${y - 7}H${x + a * 0.8}L${x + a} ${y + 4}Z`, '#8a4c3a');
+        pa(g, `M${x - a * 0.7} ${y - 7}H${x + a * 0.8}L${x + a * 0.5} ${y - 4}H${x - a * 0.8}Z`, '#bd8266');
+      }
+    })
+  );
+  for (let v = 0; v < 3; v++)
+    COPA_S.push(
+      lienzo(190, 160, 2, g => {
+        const T = [['#0f2a1c', '#1c4429', '#2d6238'], ['#12301a', '#24502a', '#3b7040'], ['#0d2622', '#184038', '#286052']][v];
+        let s = 11 + v * 37;
+        const rn = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+        for (const [c, n, k] of [[T[0], 15, 1], [T[1], 13, 0.8], [T[2], 10, 0.55]])
+          for (let i = 0; i < n; i++) {
+            const a = rn() * TAU,
+              d = Math.sqrt(rn()) * 52 * k,
+              r = 27 - k * 3 + rn() * 9;
+            ov(g, 95 + Math.cos(a) * d * 1.18, 80 - (1 - k) * 14 + Math.sin(a) * d * 0.9, r * (0.6 + k * 0.4), r * 0.78 * (0.6 + k * 0.4), c, a);
+          }
+        g.lineCap = 'round';
+        for (let i = 0; i < 9; i++) {
+          const a = (i / 9) * TAU + v;
+          li(g, `M95 74Q${95 + Math.cos(a) * 32} ${66 + Math.sin(a) * 20} ${95 + Math.cos(a) * 60} ${80 + Math.sin(a) * 44}`, T[2] + 'aa', 2.4);
+        }
+      })
+    );
+}
+/* recorre las casillas que se ven */
+function porCasilla(tam, x0, y0, x1, y1, m, f) {
+  for (let i = Math.floor((x0 - m) / tam); i <= (x1 + m) / tam; i++) for (let j = Math.floor((y0 - m) / tam); j <= (y1 + m) / tam; j++) f(i, j);
+}
+function sueloLugar(x0, y0, x1, y1, t) {
+  figurasLugar();
+  if (enLugar('esteros')) {
+    const l = [];
+    porCasilla(T_AGUA, x0, y0, x1, y1, 0, (i, j) => {
+      const c = charcoEn(i, j);
+      if (c) l.push(c);
+    });
+    const capa = (k, col, al) => {
+      cx.globalAlpha = al;
+      cx.fillStyle = col;
+      cx.beginPath();
+      for (const c of l) {
+        cx.moveTo(c.x + c.a * k, c.y);
+        cx.ellipse(c.x, c.y, c.a * k, c.b * k, 0, 0, TAU);
+      }
+      cx.fill();
+    };
+    capa(1.04, '#6a7a4a', 0.4);
+    capa(1, '#1f4a58', 0.92);
+    capa(0.8, '#2b6272', 0.75);
+    // reflejos quietos si se redujo el movimiento
+    cx.globalAlpha = 0.5;
+    cx.strokeStyle = '#9fd0d8';
+    cx.lineWidth = 1.6;
+    cx.lineCap = 'round';
+    cx.beginPath();
+    for (const c of l)
+      for (let i = 0; i < 3; i++) {
+        const s = D.des ? 0 : Math.sin(t * 0.9 + c.x + i * 2) * 5,
+          y = c.y + (i - 1) * c.b * 0.42,
+          w = c.a * (0.24 - Math.abs(i - 1) * 0.06);
+        cx.moveTo(c.x - w + s + (i - 1) * 16, y);
+        cx.quadraticCurveTo(c.x + s + (i - 1) * 16, y - 3, c.x + w + s + (i - 1) * 16, y);
+      }
+    cx.stroke();
+    cx.globalAlpha = 1;
+  }
+  if (enLugar('selva'))
+    porCasilla(T_CLARO, x0, y0, x1, y1, 130, (i, j) => {
+      const c = claroEn(i, j);
+      const q = 1 - (G.x.cl[c.k] || 0) / V_CLARO;
+      cx.globalAlpha = 0.5;
+      ov(cx, c.x, c.y, c.r, c.r * 0.78, '#3f6a34');
+      cx.globalAlpha = 0.45;
+      ov(cx, c.x, c.y - 4, c.r * 0.72, c.r * 0.54, '#5a8a44');
+      cx.globalAlpha = 1;
+      for (let n = 0; n < 12; n++) {
+        const a = (n / 12) * TAU + i,
+          x = c.x + Math.cos(a) * c.r * 0.94,
+          y = c.y + Math.sin(a) * c.r * 0.73;
+        ov(cx, x, y, 3.4, 2.8, q > 0.01 ? (n % 3 ? '#f4e8d0' : '#e0b0e0') : '#7a8a6a');
+        ov(cx, x, y, 1.3, 1.1, q > 0.01 ? '#ffc45e' : '#5a6a4a');
+      }
+      if (q > 0.01) {
+        cx.globalCompositeOperation = 'lighter';
+        halo(LUZV, c.x, c.y, c.r * 1.15, 0.2 + 0.18 * q);
+        cx.globalAlpha = 1;
+        cx.globalCompositeOperation = 'source-over';
+      }
+    });
+  if (enLugar('ruinas'))
+    for (const k in G.x.rot) {
+      const [i, j] = k.split(',').map(Number),
+        c = columnaEn(i, j);
+      if (c && c.x > x0 - 40 && c.x < x1 + 40 && c.y > y0 - 40 && c.y < y1 + 40) cx.drawImage(red(COL_S[3], dpr * Z), c.x - 28, c.y - 24, 56, 40);
+    }
+}
+/* columnas que se ven, de atrás para adelante, para intercalarlas con las criaturas */
+let colsVis = [],
+  colsI = 0;
+function columnasVisibles(x0, y0, x1, y1) {
+  colsVis = [];
+  colsI = 0;
+  if (!enLugar('ruinas')) return;
+  porCasilla(T_COL, x0, y0, x1, y1, 80, (i, j) => {
+    const c = columnaEn(i, j);
+    if (c && !G.x.rot[c.k]) colsVis.push(c);
+  });
+  colsVis.sort((a, b) => a.y - b.y);
+}
+function columnasHasta(y) {
+  while (colsI < colsVis.length && colsVis[colsI].y <= y) {
+    const c = colsVis[colsI++],
+      tapa = Math.abs(G.p.x - c.x) < 26 && G.p.y < c.y && G.p.y > c.y - 74; // si te tapa, se transparenta
+    cx.globalAlpha = tapa ? 0.55 : 1;
+    cx.drawImage(red(COL_S[c.v], dpr * Z), c.x - 28, c.y - 76, 56, 92);
+    cx.globalAlpha = 1;
+  }
+}
+function copasLugar(x0, y0, x1, y1) {
+  if (!enLugar('selva')) return;
+  const p = G.p,
+    j = G.jefe;
+  porCasilla(T_COPA, x0, y0, x1, y1, 60, (a, b) => {
+    const c = copaEn(a, b);
+    if (!c) return;
+    // cerca tuyo y cerca del jefe se abre, para no perder nada importante
+    let k = clamp((hyp(c.x - p.x, c.y - p.y) - 70) / 110, 0, 1);
+    if (j && !j.dead) k = Math.min(k, clamp((hyp(c.x - j.x, c.y - j.y) - 60) / 110, 0.15, 1));
+    cx.globalAlpha = 0.16 + 0.62 * k;
+    cx.drawImage(red(COPA_S[c.v], dpr * Z), c.x - 95, c.y - 92, 190, 160);
+  });
+  cx.globalAlpha = 1;
+}
+function franjas() {
+  for (const f of G.x.fr) {
+    if (f.w <= 0) continue;
+    const c = Math.cos(f.a),
+      s = Math.sin(f.a),
+      u = 1 - f.w / 1.6;
+    cx.lineCap = 'butt';
+    cx.globalAlpha = 0.2;
+    cx.strokeStyle = '#ff5a3c';
+    cx.lineWidth = f.an * 2;
+    cx.beginPath();
+    cx.moveTo(f.x - c * f.l, f.y - s * f.l);
+    cx.lineTo(f.x + c * f.l, f.y + s * f.l);
+    cx.stroke();
+    // se va llenando desde donde vienen
+    cx.globalAlpha = 0.28;
+    cx.beginPath();
+    cx.moveTo(f.x - c * f.l, f.y - s * f.l);
+    cx.lineTo(f.x + c * f.l * (2 * u - 1), f.y + s * f.l * (2 * u - 1));
+    cx.stroke();
+    cx.globalAlpha = 0.85;
+    cx.strokeStyle = '#ffb08a';
+    cx.lineWidth = 3;
+    cx.beginPath();
+    for (let q = -f.l; q < f.l; q += 70) {
+      cx.moveTo(f.x + c * q - s * 9, f.y + s * q + c * 9);
+      cx.lineTo(f.x + c * (q + 13), f.y + s * (q + 13));
+      cx.lineTo(f.x + c * q + s * 9, f.y + s * q - c * 9);
+    }
+    cx.stroke();
+  }
+  cx.globalAlpha = 1;
+}
+/* zonas nuevas ya activas: manos del cementerio y raíces (dibujos en 12c-suelo.js) */
+function zonaX(h, t) {
+  if (h.k === 'tumba') tumbaX(h, t);
+  else raizX(h);
+}
+
+// Jefes: la mecánica propia de cada uno y sus avisos.
+/* Pombero: apaga la luz, camina en zigzag y aparece entre dos sombras. Devuelve la velocidad del cuadro. */
+function pomberoX(e, dt, d, a) {
+  const f = e.hp < e.mx / 2,
+    p = G.p;
+  let v = [0, 0];
+  e.iv = (e.iv ?? 5) - dt;
+  if (e.int) {
+    const q = a + 1.25 * (Math.sin(e.f * 5) > 0 ? 1 : -1);
+    v = [Math.cos(q) * e.sp * 1.9, Math.sin(q) * e.sp * 1.9];
+    if (e.iv <= 0) {
+      const b = R() * TAU,
+        en = i => [p.x + Math.cos(b + (i * TAU) / 3) * 170, p.y + Math.sin(b + (i * TAU) / 3) * 170];
+      [e.x, e.y] = en(0);
+      G.x.sil = [1, 2].map(i => ({ x: en(i)[0], y: en(i)[1], l: 0.9 }));
+      e.int = 0;
+      e.es = 1;
+      e.cd = 0.9;
+      e.an = Math.atan2(p.y - e.y, p.x - e.x);
+      e.iv = f ? 5.5 : 7;
+      if (f) for (let i = 0; i < 12; i++) bala(e.x, e.y, (i / 12) * TAU, 130, e.dm * 0.5, '#c9a0ff');
+      son('silbo');
+      return [0, 0];
+    }
+  } else {
+    if (e.es === 0 && e.iv <= 0) {
+      e.int = 1;
+      e.iv = 2.4;
+      chispas(e.x, e.y, '#56463c', 18, 140);
+      aviso('Se apagó el farol');
+      son('tajo');
+      return v;
+    }
+    // a la vista no viene derecho: rodea y cambia de lado
+    const q = a + (Math.sin(e.f * 0.9) > 0 ? 0.9 : -0.9);
+    v = embiste(e, dt, d, a, { v: 440, r: 0, av: 0.55, du: 0.55, cd: 0.6, n: f ? 3 : 2 }) || [Math.cos(q) * e.sp, Math.sin(q) * e.sp];
+  }
+  e.su = (e.su || 8) - dt;
+  if (e.su < 0 && !e.int) {
+    e.su = 9;
+    texto(e.x, e.y - 44, '¡fiii!', '#e8dcc0', 1);
+    for (let i = 0; i < 8; i++) crea('mbopi', e.x + rnd(-80, 80), e.y + rnd(-80, 80));
+  }
+  return v;
+}
+/* Luisón: aúlla (1), corre doblando de a poco (2) y queda cansado (3) */
+function cazaLuison(e, dt, d, a) {
+  const f = e.hp < e.mx / 2;
+  if (!e.cf) {
+    if (e.es !== 0) return null;
+    e.cz = (e.cz ?? 7) - dt;
+    if (e.cz > 0 || d > 420) return null;
+    e.cf = 1;
+    e.ct = 1.1;
+    aviso('Luisón sale de cacería');
+    son('jefe');
+    return [0, 0];
+  }
+  e.ct -= dt;
+  if (e.cf === 1) {
+    e.an = a;
+    if (e.ct <= 0) {
+      e.cf = 2;
+      e.ct = f ? 3.4 : 2.8;
+    }
+    return [0, 0];
+  }
+  if (e.cf === 2) {
+    const q = Math.atan2(Math.sin(a - e.an), Math.cos(a - e.an));
+    e.an += clamp(q, -1.1 * dt, 1.1 * dt);
+    if (e.ct <= 0) {
+      e.cf = 3;
+      e.ct = 1.6;
+      e.vul = G.t + 1.6;
+      texto(e.x, e.y - e.r - 24, 'Cansado', '#ffe09a', 1);
+    }
+    const v = 152 * (e.manso ? MANSO.v : 1);
+    return [Math.cos(e.an) * v, Math.sin(e.an) * v];
+  }
+  if (e.ct <= 0) {
+    e.cf = 0;
+    e.cz = f ? 9 : 12;
+  }
+  return [0, 0];
+}
+/* Kurupi: una zona donde estás y cuatro alrededor, con lugar para salir entre medio */
+function raices(e, dt) {
+  e.ra = (e.ra ?? 5) - dt;
+  if (e.ra > 0) return;
+  e.ra = e.hp < e.mx / 2 ? 6.5 : 8.5;
+  const p = G.p,
+    b = R() * TAU,
+    dm = e.dm * 0.55;
+  peligro(p.x, p.y, 42, 1.3, 3, dm, 'raiz');
+  for (let i = 0; i < 4; i++) peligro(p.x + Math.cos(b + (i * TAU) / 4) * 116, p.y + Math.sin(b + (i * TAU) / 4) * 116, 38, 1.3, 3, dm, 'raiz');
+  son('golpe');
+}
+/* Moñái: avisa con las antenas (1) y después atrae y se lleva semillas (2) */
+function antenas(e, dt, d) {
+  if (!e.hip) {
+    e.hc = (e.hc ?? 6) - dt;
+    if (e.hc <= 0 && d < 430) {
+      e.hip = 1;
+      e.ht = 1.2;
+      aviso('Moñái te llama: alejate');
+      son('silbo');
+    }
+    return;
+  }
+  e.cd = Math.max(e.cd, 0.6);
+  e.ht -= dt;
+  if (e.hip === 2) {
+    const p = G.p;
+    if (d > 80 && d < 430) {
+      p.x += ((e.x - p.x) / d) * 64 * dt;
+      p.y += ((e.y - p.y) / d) * 64 * dt;
+    }
+    for (const g of G.ge) {
+      if (g.im || g.v0) continue;
+      const dx = e.x - g.x,
+        dy = e.y - g.y,
+        q = hyp(dx, dy);
+      if (q > 330) continue;
+      if (q < e.r) {
+        g.v0 = 1;
+        e.rob = (e.rob || 0) + g.v;
+      } else {
+        g.x += (dx / q) * 240 * dt;
+        g.y += (dy / q) * 240 * dt;
+      }
+    }
+  }
+  if (e.ht > 0) return;
+  if (e.hip === 1) {
+    e.hip = 2;
+    e.ht = 2;
+  } else {
+    e.hip = 0;
+    e.hc = 9;
+  }
+}
+/* Jasy Jateré: cada dos apariciones suelta el bastón cerca tuyo, del lado contrario a él */
+function dejaBaston(e) {
+  e.nb = (e.nb || 0) + 1;
+  if (e.nb % 2 === 0 || G.x.bas) return;
+  const p = G.p,
+    a = Math.atan2(p.y - e.y, p.x - e.x) + rnd(-0.5, 0.5);
+  G.x.bas = { x: p.x + Math.cos(a) * 125, y: p.y + Math.sin(a) * 125, l: 6.5 };
+  aviso('Se le cayó el bastón');
+}
+/* Teju Jagua: siete líneas parejas; avisan (1) y después queman girando despacio (2).
+   Devuelve 1 si está quieto y 2 si avanza a medio paso. Después de soplar queda cansado (e.can): es el momento de acercarse. */
+const L_CABEZA = 290,
+  T_SOPLO = 1,
+  T_CANSA = 2,
+  T_ABANICO = 0.6;
+/* El abanico de siete bolas se marca antes en el suelo, con la dirección ya fija: de cerca alcanza para salir de costado. */
+function abanico(e, a) {
+  if (!NUEVO.jefes) return e.cd < 0 ? [a] : null;
+  if (!e.av && e.cd < T_ABANICO) {
+    e.av = 1;
+    e.aa = a;
+  }
+  if (e.cd >= 0) return null;
+  e.av = 0;
+  return [e.aa];
+}
+/* si otra cosa corta el aviso, después empieza de nuevo entero */
+function cortaAbanico(e) {
+  e.av = 0;
+  e.cd = Math.max(e.cd, T_ABANICO + 0.05);
+}
+const enAbanico = (e, x, y, m) => {
+  const q = Math.atan2(y - e.y, x - e.x) - e.aa,
+    d = hyp(x - e.x, y - e.y);
+  return d < 260 && Math.abs(Math.atan2(Math.sin(q), Math.cos(q))) < 0.51 + Math.min(0.5, m / d);
+};
+function cabezas(e, dt, d) {
+  if (!e.sf) {
+    e.sc = (e.sc ?? 6) - dt;
+    if (e.sc > 0 || d > 260 || e.cv) return 0;
+    e.sf = 1;
+    e.st = 1.5;
+    cortaAbanico(e);
+    e.sa = R() * TAU;
+    e.sg = R() < 0.5 ? 1 : -1;
+    aviso('Soplan las siete cabezas');
+    son('jefe');
+    return 1;
+  }
+  e.st -= dt;
+  if (e.sf === 1) {
+    if (e.st <= 0) {
+      e.sf = 2;
+      e.st = T_SOPLO;
+      e.vul = G.t + T_SOPLO + T_CANSA; // al soplar baja la guardia y después descansa
+      son('rayo');
+    }
+    return 1;
+  }
+  e.sa += e.sg * 0.2 * dt;
+  const a = Math.atan2(G.p.y - e.y, G.p.x - e.x) - e.sa,
+    paso = TAU / 7,
+    q = a - Math.round(a / paso) * paso;
+  if (d < L_CABEZA && Math.abs(Math.sin(q)) * d < 15) dana(e.dm * 0.6);
+  if (e.st <= 0) {
+    e.sf = 0;
+    e.sc = e.hp < e.mx / 2 ? 9 : 12;
+    // cansado: no camina, no ataca y tocarlo no lastima
+    e.can = G.t + T_CANSA;
+    if (!(G.paz > T_CANSA)) G.x.pzt = 1; // es por Teju, no por el Pombero
+    G.paz = Math.max(G.paz || 0, T_CANSA); // las demás se apartan, como con el tabaco: deja el camino libre
+    e.cd = Math.max(e.cd, 1.2);
+    e.su = Math.max(e.su || 0, 1);
+    if (!e.cq) aviso('Teju Jagua se cansó: acercate');
+    e.cq = 1;
+  }
+  return 2;
+}
+/* Teju Jagua cuida cuevas: si te quedás lejos entre ataques, se hunde (1), va por abajo (2) y sale cerca (3).
+   El círculo muestra dónde sale durante 1,2 s. Salir no lastima y tarda un momento en volver a atacar. */
+const D_CUEVA = 185,
+  T_CUEVA = 1.2;
+function cueva(e, dt, d) {
+  const p = G.p;
+  if (!e.cv) {
+    if (e.sf) return false;
+    e.vc = (e.vc ?? 5) - dt;
+    e.lj = Math.max(0, (e.lj || 0) + (d > 260 ? dt : -dt));
+    if (e.vc > 0 || e.lj < 1.6) return false;
+    e.cv = 1;
+    e.ct = 0.45;
+    cortaAbanico(e);
+    if (!e.cn) aviso('Teju Jagua se mete en su cueva');
+    e.cn = 1;
+    son('golpe');
+    return true;
+  }
+  e.ct -= dt;
+  if (e.ct > 0) return true;
+  if (e.cv === 1) {
+    // de costado a donde vas, para no salirte de frente
+    const a = (p.mov ? Math.atan2(p.dy, p.dx) : R() * TAU) + rnd(0.7, 1.2) * (R() < 0.5 ? 1 : -1);
+    e.cv = 2;
+    e.ct = T_CUEVA;
+    e.int = 1;
+    e.cx = p.x + Math.cos(a) * D_CUEVA;
+    e.cy = p.y + Math.sin(a) * D_CUEVA;
+  } else if (e.cv === 2) {
+    e.cv = 3;
+    e.ct = 0.5;
+    e.int = 0;
+    e.x = e.cx;
+    e.y = e.cy;
+    e.cd = Math.max(e.cd, 1.2);
+    e.su = Math.max(e.su || 0, 1.6);
+    e.sc = Math.max(e.sc ?? 6, 2.5);
+    chispas(e.x, e.y, '#8a6a48', 26, 170);
+    G.ef.push({ t: 'polvo', x: e.x, y: e.y, r: 90, l: 0.5, m: 0.5 });
+    son('bomba');
+  } else {
+    e.cv = e.lj = 0;
+    e.vc = 8;
+  }
+  return true;
+}
+/* cuánto asoma al hundirse o salir: estirado vertical y cuánto baja */
+function asomaX(e) {
+  const k = e.cv === 1 ? clamp(e.ct / 0.45, 0.05, 1) : clamp((0.5 - e.ct) / 0.3, 0.05, 1);
+  return [k, (1 - k) * e.r * 0.9];
+}
+function hoyoX(x, y, r, k) {
+  cx.globalAlpha = k;
+  ov(cx, x, y + 14, r * 1.12, r * 0.6, '#6a4c30');
+  ov(cx, x, y + 16, r * 0.94, r * 0.46, '#120b07');
+  for (let i = 0; i < 9; i++) {
+    const a = (i / 9) * TAU + 0.3;
+    ov(cx, x + Math.cos(a) * r * 1.12, y + 14 + Math.sin(a) * r * 0.58, 6 + (i % 3) * 2, 4 + (i % 2) * 2, i % 2 ? '#8a6a48' : '#5a3f28');
+  }
+  cx.globalAlpha = 1;
+}
+function cuevaDib(j, t) {
+  if (j.cv !== 2) return hoyoX(j.x, j.y, j.r, clamp(j.ct * 4, 0, 1));
+  const u = 1 - j.ct / T_CUEVA;
+  hoyoX(j.cx, j.cy, j.r * (0.5 + 0.5 * u), 0.35 + 0.65 * u);
+  cx.globalAlpha = 0.18;
+  ov(cx, j.cx, j.cy + 10, j.r + 22, (j.r + 22) * 0.75, '#ff4a30');
+  cx.globalAlpha = 0.95;
+  cx.strokeStyle = '#ff8a5a';
+  cx.lineWidth = 4;
+  cx.beginPath();
+  cx.arc(j.cx, j.cy + 6, j.r + 24, -Math.PI / 2, -Math.PI / 2 + TAU * u);
+  cx.stroke();
+  cx.globalAlpha = 1;
+}
+/* Mbói Tu'i: la ola se abre desde donde sale, con dos huecos; uno queda cerca tuyo */
+const HUECO = 0.6;
+function marea(e) {
+  G.x.ola = { x: e.x, y: e.y, r: 40, w: 0.9, g: Math.atan2(G.p.y - e.y, G.p.x - e.x) + rnd(0.5, 0.95) * (R() < 0.5 ? 1 : -1), dm: e.dm * 0.6, z: 0 };
+}
+const enHueco = (o, a) => Math.abs(Math.sin(a - o.g)) < Math.sin(HUECO); // sirve para los dos huecos, que están enfrentados
+
+function pasoJefes(dt) {
+  const x = G.x,
+    p = G.p,
+    j = G.jefe && !G.jefe.dead ? G.jefe : null;
+  x.oscK = clamp(x.oscK + (j && j.t === 'pombero' && j.int && NUEVO.jefes ? 3 : -2.4) * dt, 0, 1);
+  if (x.sil.length) {
+    for (const s of x.sil) if ((s.l -= dt) <= 0) chispas(s.x, s.y, '#56463c', 10, 90);
+    deja(x.sil, vivo);
+  }
+  if (!j) {
+    x.pin = x.bas = x.ola = null;
+    return;
+  }
+  // el pindó: Ao Ao no puede con él
+  if (NUEVO.jefes && j.t === 'aoao') {
+    if (!x.pin || hyp(x.pin.x - p.x, x.pin.y - p.y) > 620) {
+      const a = Math.atan2(p.y - j.y, p.x - j.x) + rnd(-0.6, 0.6);
+      const nuevo = !x.pin;
+      x.pin = { x: p.x + Math.cos(a) * 150, y: p.y + Math.sin(a) * 150, cd: x.pin ? x.pin.cd : 0 };
+      if (nuevo) G.cola.push({ t: G.t + 2.2, s: 'Buscá el pindó: Ao Ao le teme' });
+    }
+    const q = x.pin;
+    if (q.cd > 0) q.cd -= dt;
+    else if (hyp(p.x - q.x, p.y - q.y) < 52 && j.es > 0 && hyp(j.x - q.x, j.y - q.y) < 190) {
+      q.cd = 9;
+      aturde(j, 2.4);
+      chispas(q.x, q.y - 60, '#8fc065', 24, 150);
+      son('evo');
+    }
+  } else x.pin = null;
+  if (x.bas) {
+    x.bas.l -= dt;
+    if (hyp(p.x - x.bas.x, p.y - x.bas.y) < 26) {
+      x.bas = null;
+      if (j.t === 'jasy') {
+        j.int = 0;
+        aturde(j, 3);
+        aviso('¡Tenés el bastón!');
+        son('evo');
+        vib(50);
+      }
+    } else if (x.bas.l <= 0) x.bas = null;
+  }
+  const o = x.ola;
+  if (o) {
+    if (o.w > 0) o.w -= dt;
+    else {
+      o.r += 135 * dt;
+      const d = hyp(p.x - o.x, p.y - o.y);
+      if (!o.z && Math.abs(d - o.r) < 13) {
+        // el que está en el hueco cuando pasa la ola, la pasó
+        if (!enHueco(o, Math.atan2(p.y - o.y, p.x - o.x))) dana(o.dm);
+        if (Math.abs(d - o.r) < 6) o.z = 1;
+      }
+      if (o.r > 360) x.ola = null;
+    }
+  }
+}
+/* al caer un jefe */
+function caeJefe(e) {
+  if (e.rob) {
+    const n = 10;
+    for (let i = 0; i < n; i++) gema(e.x + rnd(-50, 50), e.y + rnd(-50, 50), Math.ceil((e.rob * 1.25) / n));
+    texto(e.x, e.y - 60, 'Devolvió tus semillas', '#9be07f', 1);
+  }
+  Object.assign(G.x, { pin: null, bas: null, ola: null, sil: [] });
+}
+
+/* ───────── dibujo ───────── */
+let PINDO, BASTON;
+function figurasJefes() {
+  if (PINDO) return;
+  PINDO = lienzo(110, 130, 3, g => {
+    ov(g, 55, 122, 20, 5.5, '#0006');
+    pa(g, 'M49 122Q53 80 52 42H58Q60 82 62 122Z', '#7a6248');
+    li(g, 'M51 108H61M51 94H60M52 80H60M52 66H59', '#4f3d2c', 1.6);
+    g.lineCap = 'round';
+    for (const [x, y, c] of [[-46, 6, 1], [-40, -18, 0], [-18, -34, 1], [10, -36, 0], [34, -24, 1], [46, 2, 0], [30, 20, 1], [-28, 22, 0]]) {
+      const col = c ? '#5f8f45' : '#46743a';
+      li(g, `M55 42Q${55 + x * 0.55} ${40 + y * 1.1 - 10} ${55 + x} ${44 + y}`, col, 5);
+      li(g, `M55 42Q${55 + x * 0.55} ${40 + y * 1.1 - 10} ${55 + x} ${44 + y}`, '#8fc065', 1.5);
+    }
+  });
+  BASTON = lienzo(40, 54, 3, g => {
+    li(g, 'M20 50V20', '#8a5a2a', 5);
+    li(g, 'M20 50V20', '#ffd75e', 2.6);
+    li(g, 'M20 21Q20 7 30 9Q37 12 32 19', '#ffd75e', 4);
+    ov(g, 20, 21, 3.4, 3.4, '#fff3c0');
+  });
+}
+/* lo que va en el suelo, debajo de las criaturas */
+function jefesSuelo(t) {
+  const x = G.x,
+    j = G.jefe;
+  figurasJefes();
+  const o = x.ola;
+  if (o) {
+    const an = c => {
+      cx.beginPath();
+      for (const s of [0, Math.PI]) {
+        cx.moveTo(o.x + Math.cos(o.g + s + HUECO) * o.r, o.y + Math.sin(o.g + s + HUECO) * o.r);
+        cx.arc(o.x, o.y, o.r, o.g + s + HUECO, o.g + s + Math.PI - HUECO);
+      }
+      cx.strokeStyle = c;
+      cx.stroke();
+    };
+    // los huecos se ven desde antes, en verde
+    cx.globalAlpha = 0.2;
+    cx.fillStyle = '#9fe08f';
+    for (const s of [0, Math.PI]) {
+      cx.beginPath();
+      cx.moveTo(o.x, o.y);
+      cx.arc(o.x, o.y, 330, o.g + s - HUECO, o.g + s + HUECO);
+      cx.fill();
+    }
+    if (o.w > 0) {
+      cx.globalAlpha = 0.8;
+      cx.lineWidth = 3;
+      an('#ff6a4a');
+    } else {
+      cx.globalAlpha = 0.9 * clamp((370 - o.r) / 60, 0, 1);
+      cx.lineWidth = 20;
+      an('#2f8fa8');
+      cx.lineWidth = 7;
+      an('#d8f6ff');
+    }
+    cx.globalAlpha = 1;
+  }
+  if (x.pin) {
+    const q = x.pin,
+      ok = q.cd <= 0;
+    cx.globalAlpha = ok ? 0.8 : 0.25;
+    cx.strokeStyle = ok ? '#9fe08f' : '#a9bdbb';
+    cx.lineWidth = 3;
+    cx.setLineDash([10, 7]);
+    cx.beginPath();
+    cx.ellipse(q.x, q.y, 52, 40, 0, 0, TAU);
+    cx.stroke();
+    cx.setLineDash([]);
+    cx.globalAlpha = 1;
+  }
+  if (!j || j.dead) return;
+  if (j.cv) cuevaDib(j, t);
+  if (j.av) {
+    const u = clamp(1 - j.cd / T_ABANICO, 0, 1);
+    cx.beginPath();
+    cx.moveTo(j.x, j.y);
+    cx.arc(j.x, j.y, 240, j.aa - 0.56, j.aa + 0.56);
+    cx.closePath();
+    cx.globalAlpha = 0.12 + 0.16 * u;
+    cx.fillStyle = '#ff4a30';
+    cx.fill();
+    cx.globalAlpha = 0.85;
+    cx.strokeStyle = '#ff8a5a';
+    cx.lineWidth = 3;
+    cx.stroke();
+  }
+  if (j.can > G.t) {
+    // verde, como el pindó: es seguro y conviene ir
+    const k = (j.can - G.t) / T_CANSA;
+    cx.globalAlpha = 0.12;
+    ov(cx, j.x, j.y, 118, 96, '#9fe08f');
+    cx.globalAlpha = 0.9;
+    cx.strokeStyle = '#9fe08f';
+    cx.lineWidth = 4;
+    cx.beginPath();
+    cx.ellipse(j.x, j.y, 118, 96, 0, -Math.PI / 2, -Math.PI / 2 + TAU * k);
+    cx.stroke();
+    cx.globalAlpha = 1;
+  }
+  if (j.sf) {
+    cx.lineCap = 'butt';
+    for (let i = 0; i < 7; i++) {
+      const a = j.sa + (i / 7) * TAU,
+        l = (w, c, al) => {
+          cx.globalAlpha = al;
+          cx.strokeStyle = c;
+          cx.lineWidth = w;
+          cx.beginPath();
+          cx.moveTo(j.x + Math.cos(a) * j.r * 0.8, j.y + Math.sin(a) * j.r * 0.8);
+          cx.lineTo(j.x + Math.cos(a) * L_CABEZA, j.y + Math.sin(a) * L_CABEZA);
+          cx.stroke();
+        };
+      if (j.sf === 1) {
+        l(28, '#ff4a30', 0.2);
+        l(3, '#ff8a5a', 0.85);
+      } else {
+        l(30, '#ff6a24', 0.6);
+        l(17, '#ffb347', 0.8);
+        l(6, '#fff0b0', 0.95);
+      }
+    }
+    cx.globalAlpha = 1;
+  }
+  if (j.hip) {
+    const n = 4;
+    for (let i = 0; i < n; i++) {
+      const q = D.des ? (i + 0.5) / n : (i / n + 1 - ((t * 0.7) % 1)) % 1; // los anillos se cierran hacia él
+      cx.globalAlpha = (j.hip === 1 ? 0.4 : 0.65) * (1 - q * 0.6);
+      cx.strokeStyle = ['#7fe0c8', '#c9a0ff', '#ffd75e', '#7fd3e0'][i];
+      cx.lineWidth = 4;
+      cx.beginPath();
+      cx.arc(j.x, j.y, 40 + q * 300, 0, TAU);
+      cx.stroke();
+    }
+    cx.globalAlpha = 1;
+  }
+  if (j.t === 'luison' && j.cf) {
+    if (j.cf === 1) {
+      const u = 1 - j.ct / 1.1;
+      cx.globalAlpha = 0.85;
+      cx.strokeStyle = '#ff5a3c';
+      cx.lineWidth = 4;
+      cx.beginPath();
+      cx.arc(j.x, j.y, 60, -Math.PI / 2, -Math.PI / 2 + TAU * u);
+      cx.stroke();
+    } else if (j.cf === 2) {
+      // flecha corta hacia donde va: muestra que dobla de a poco
+      cx.globalAlpha = 0.4;
+      cx.strokeStyle = '#ff5a3c';
+      cx.lineWidth = 24;
+      cx.lineCap = 'round';
+      cx.beginPath();
+      cx.moveTo(j.x, j.y);
+      cx.lineTo(j.x + Math.cos(j.an) * 120, j.y + Math.sin(j.an) * 120);
+      cx.stroke();
+    }
+    cx.globalAlpha = 1;
+  }
+}
+/* lo que va por encima */
+function jefesAlto(t) {
+  const x = G.x,
+    j = G.jefe;
+  for (const s of x.sil) {
+    cx.globalAlpha = 0.5 * Math.min(1, s.l * 3);
+    cx.drawImage(red(SP.pombero, dpr * Z), s.x - SP.pombero.w / 2, s.y - SP.pombero.h / 2, SP.pombero.w, SP.pombero.h);
+  }
+  cx.globalAlpha = 1;
+  if (x.pin) {
+    const q = x.pin,
+      tapa = G.p.y < q.y && hyp(G.p.x - q.x, G.p.y - q.y) < 90;
+    cx.globalAlpha = (q.cd > 0 ? 0.45 : 1) * (tapa ? 0.6 : 1);
+    cx.drawImage(red(PINDO, dpr * Z), q.x - 55, q.y - 118, 110, 130);
+    cx.globalAlpha = 1;
+  }
+  if (x.bas) {
+    const b = x.bas,
+      y = b.y + (D.des ? 0 : Math.sin(t * 4) * 3);
+    cx.globalCompositeOperation = 'lighter';
+    halo(LUZ, b.x, b.y, 62, 0.9);
+    cx.globalAlpha = 1;
+    cx.globalCompositeOperation = 'source-over';
+    cx.drawImage(red(BASTON, dpr * Z), b.x - 20, y - 34, 40, 54);
+    cx.strokeStyle = '#ffd75e';
+    cx.lineWidth = 3;
+    cx.beginPath();
+    cx.arc(b.x, b.y, 32, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(b.l / 6.5, 0, 1));
+    cx.stroke();
+  }
+  if (!j || j.dead) return;
+  if (j.at > 0 || (j.cf === 3 && j.t === 'luison'))
+    for (let i = 0; i < 4; i++) {
+      const a = (D.des ? 0 : t * 4) + (i / 4) * TAU;
+      ov(cx, j.x + Math.cos(a) * j.r * 0.8, j.y - j.r - 14 + Math.sin(a) * 6, 3.4, 3.4, '#ffe09a');
+    }
+}
+/* se dibuja después de oscurecer: los ojos del Pombero se ven siempre */
+function ojosPombero(t) {
+  const j = G.jefe;
+  if (!NUEVO.jefes || !j || j.dead || j.t !== 'pombero' || !j.int) return;
+  cx.globalCompositeOperation = 'lighter';
+  halo(LUZR, j.x, j.y - 8, 34, 0.8);
+  cx.globalAlpha = 1;
+  cx.globalCompositeOperation = 'source-over';
+  for (const s of [-6, 6]) ov(cx, j.x + s, j.y - 8, 3.2, 3.2, '#ff8a5a');
+}
+/* los avisos de Teju se repiten por encima de los efectos (los llama encima(), en 12b) */
+function avisosTeju() {
+  const j = G.jefe;
+  if (j && !j.dead && j.av) {
+    cx.globalAlpha = 0.8;
+    cx.strokeStyle = '#ff8a5a';
+    cx.lineWidth = 3;
+    cx.beginPath();
+    cx.moveTo(j.x + Math.cos(j.aa - 0.56) * 240, j.y + Math.sin(j.aa - 0.56) * 240);
+    cx.lineTo(j.x, j.y);
+    cx.lineTo(j.x + Math.cos(j.aa + 0.56) * 240, j.y + Math.sin(j.aa + 0.56) * 240);
+    cx.stroke();
+  }
+  if (j && !j.dead && j.sf === 1) {
+    cx.globalAlpha = 0.85;
+    cx.strokeStyle = '#ff8a5a';
+    cx.lineWidth = 3;
+    cx.beginPath();
+    for (let i = 0; i < 7; i++) {
+      const a = j.sa + (i / 7) * TAU;
+      cx.moveTo(j.x + Math.cos(a) * j.r, j.y + Math.sin(a) * j.r);
+      cx.lineTo(j.x + Math.cos(a) * L_CABEZA, j.y + Math.sin(a) * L_CABEZA);
+    }
+    cx.stroke();
   }
 }
 
@@ -6720,8 +7843,9 @@ function paso1(dt) {
   }
   const im = hyp(ix, iy);
   if (im > 0.01) {
-    p.x += ix * G.S.vel * dt;
-    p.y += iy * G.S.vel * dt;
+    const kv = pasoJugador(dt);
+    p.x += ix * G.S.vel * kv * dt;
+    p.y += iy * G.S.vel * kv * dt;
     p.dx = ix / im;
     p.dy = iy / im;
     if (Math.abs(ix) > 0.1) p.fx = ix < 0 ? -1 : 1;
@@ -6856,6 +7980,8 @@ function paso1(dt) {
       if (hyp(h.x - p.x, h.y - p.y) < h.r + 6) dana(h.dm);
     }
   }
+  pasoX(dt);
+  if (modo !== 'juego' && !TEST) return;
   deja(G.hz, h => h.w > 0 || h.l > 0);
   if (G.rt > 0 && (G.rt -= dt) <= 0) G.racha = 0;
   for (const g of G.ge) {
@@ -7122,7 +8248,8 @@ function encuentros(dt) {
     p = G.p;
   if (G.paz > 0 && (G.paz -= dt) <= 0) {
     G.paz = 0;
-    aviso('El Pombero se fue');
+    if (G.x.pzt) G.x.pzt = 0;
+    else aviso('El Pombero se fue');
   }
   if (G.man > 0) {
     G.man = Math.max(0, G.man - dt);
@@ -7827,6 +8954,24 @@ const TEMAS = [
   ['El Pombero', 'tabaco', 'Una vez por noche puede venir a pedirte tabaco. Lo comprás en el almacén o sale de los cántaros. Si le das, las criaturas se alejan de vos por 20 segundos. Si no, te manda una manada por 10 segundos. Donde él es el último jefe, no viene a pedir.'],
   ["Ka'i ladrillo", 'kai', 'Muy de vez en cuando una criatura suelta un ka\'i ladrillo: por 3 segundos todas tus armas y objetos quedan al máximo. A veces también lo vende el almacén.'],
   ['Lugares', 'farol', 'Cada lugar tiene sus criaturas y tres jefes, que vienen de a uno: el siguiente no sale hasta que venzas al que está. Vencé al segundo jefe para abrir el siguiente. Al vencer al tercero amanece: podés seguir sin fin, pero las monedas rinden la tercera parte.'],
+  ['Lo propio de cada lugar', 'trebol', [
+    ['Estero', 'El agua baja te frena un poco y frena más a las criaturas que caminan.'],
+    ['Selva', 'Las copas tapan parte de la vista. En los claros con flores recuperás hasta 20 de vida; cada claro cura una sola vez.'],
+    ['Ruinas', 'Las columnas paran criaturas, balas y embestidas. Si un jefe choca al embestir, la rompe y queda mareado.'],
+    ['Chaco', 'Se marcan tres franjas en el suelo y por ahí pasa una estampida de tatúes. Parate entre dos franjas.'],
+    ['Cementerio', 'La tierra se marca y salen manos: si te agarran, te frenan y te sacan vida. También lastiman a las criaturas.']
+  ]],
+  ['Trucos de los jefes', 'corazon', [
+    ['', 'Cuando un jefe queda mareado o cansado, recibe 30 % más de daño.'],
+    ['Ao Ao', 'Aparece un pindó. Parate al lado cuando te viene a embestir y queda mareado.'],
+    ['Jasy Jateré', 'Se le cae el bastón. Si lo agarrás, pierde el poder por un momento.'],
+    ['Moñái', 'Te atrae hacia él y te roba semillas: alejate. Al caer las devuelve con algunas de más.'],
+    ['Kurupi', 'Marca cinco zonas de raíces alrededor tuyo. Salí por el medio de dos.'],
+    ['Luisón', 'Aúlla y sale a correrte, pero dobla mal. Después queda cansado.'],
+    ['Teju Jagua', 'Marca en rojo dónde va a tirar fuego. Con las siete líneas, quedate en el medio de dos: después descansa 2 segundos y podés acercarte. Si te alejás, se mete en su cueva y sale cerca tuyo, donde marca el círculo.'],
+    ["Mbói Tu'i", 'Al salir del agua levanta una ola con dos huecos marcados en verde. Pasá por uno.'],
+    ['Pombero', 'Apaga la luz y aparece entre dos sombras falsas. La línea roja marca al verdadero.']
+  ]],
   ['Ruta del alba', 'ruta', 'Una noche por departamento de Paraguay. Arrancás en Central y cada vez que amanece se abren los vecinos. Cada departamento da hasta tres estrellas: llegar al amanecer, no revivir (tampoco con la Promesa ni con un rosario) y cumplir su reto. Asunción pide 30 estrellas. Con cada departamento que ganás aclara un poco en el patio del menú, y con todos amanece.'],
   ['Zonas rojas', 'petardo', 'Si el suelo se marca en rojo, salí de ahí: en un instante cae un ataque fuerte. Una línea roja avisa que algo va a embestir.'],
   ['Desorientación', 'ojo', 'El grito de Mala Visión tuerce tu movimiento por un momento. Lo notás por los puntitos que giran sobre tu cabeza.'],
@@ -7839,7 +8984,10 @@ const TEMAS = [
 function guia() {
   const cajas = [];
   const filas = TEMAS.map(([t, ic, d], i) => {
-    const tx = h('p', { cl: 'tema-tx', hidden: true }, d),
+    // un tema es un párrafo o una lista de [nombre, texto]
+    const tx = Array.isArray(d)
+        ? h('div', { cl: 'tema-tx', hidden: true }, d.map(([n, x]) => h('p', {}, n ? h('b', {}, n + '. ') : null, x)))
+        : h('p', { cl: 'tema-tx', hidden: true }, d),
       b = h(
         'button',
         {
@@ -10614,17 +11762,19 @@ function dibuja(now) {
   pat = pat || cx.createPattern(suelo, 'repeat');
   cx.fillStyle = pat;
   cx.fillRect(ox - vw - 4, oy - vh - 4, vw * 2 + 8, vh * 2 + 8);
+  const lu = CON_ALGO.find(enLugar) || ''; // lugar con algo propio
+  if (lu) sueloLugar(ox - vw, oy - vh, ox + vw, oy + vh, t);
   for (let i = Math.floor((ox - vw - 40) / 92); i <= (ox + vw + 40) / 92; i++)
     for (let j = Math.floor((oy - vh - 40) / 92); j <= (oy + vh + 40) / 92; j++) {
       const q = hash(i, j),
         u = q % 11;
-      if (u > 7) continue;
+      if (u > 7 || (lu === 'ruinas' && (u === 5 || u === 6)) || (lu === 'chaco' && u > 3)) continue;
       const d = DECO[[0, 0, 0, 1, 1, 2, 3, 4][u]];
       cx.drawImage(red(d, dpr * Z), i * 92 + ((q >> 8) % 52) - 20, j * 92 + ((q >> 16) % 52) - 20, 40, 40);
     }
   cx.globalCompositeOperation = 'lighter';
   const tit = 1 + Math.sin(t * 9) * 0.012 + Math.sin(t * 23) * 0.008;
-  halo(LUZ, p.x, p.y, 210 * tit, 0.3 * (1 - G.alba));
+  halo(LUZ, p.x, p.y, 210 * tit, 0.3 * (1 - G.alba) * (1 - 0.85 * G.x.oscK));
   if (G.w.farol) {
     const L = G.kai > 0 ? 6 : G.w.farol,
       r = ARMAS.farol.lv[L - 1].ar * G.S.area;
@@ -10680,6 +11830,8 @@ function dibuja(now) {
   }
   cx.globalAlpha = 1;
   peligros(t);
+  if (lu === 'chaco') franjas();
+  jefesSuelo(t);
   const vis = (o, m = 60) => Math.abs(o.x - ox) < vw + m && Math.abs(o.y - oy) < vh + m;
   for (const g of G.ge)
     if (vis(g)) {
@@ -10713,20 +11865,7 @@ function dibuja(now) {
     cx.globalCompositeOperation = 'source-over';
     esc(v.t, v.x, v.y - (al ? 8 : Math.abs(Math.sin(v.f * 9)) * 3), al ? 1 : 0.75, v.mi || 1);
   }
-  /* avisos de embestida */
-  for (const e of G.en)
-    if (e.es === 1 && !e.dead) {
-      const l = e.jf ? 250 : 150;
-      cx.globalAlpha = D.des ? 0.45 : 0.35 + 0.2 * Math.sin(t * 30);
-      cx.strokeStyle = '#ff5a3c';
-      cx.lineWidth = e.r * 1.2;
-      cx.lineCap = 'round';
-      cx.beginPath();
-      cx.moveTo(e.x, e.y);
-      cx.lineTo(e.x + Math.cos(e.an) * l, e.y + Math.sin(e.an) * l);
-      cx.stroke();
-    }
-  cx.globalAlpha = 1;
+  avisosEmb(t);
   G.en.sort((a, b) => a.y - b.y);
   /* sombras de todas las criaturas en un solo trazo */
   cx.fillStyle = '#0005';
@@ -10745,19 +11884,22 @@ function dibuja(now) {
   cx.globalAlpha = 1;
   cx.globalCompositeOperation = 'source-over';
   let pj = false;
+  columnasVisibles(ox - vw, oy - vh, ox + vw, oy + vh);
   for (const e of G.en) {
     if (!pj && e.y > p.y) {
+      columnasHasta(p.y);
       jugador(t);
       pj = true;
     }
     if (!vis(e, 90)) continue;
+    if (colsVis.length) columnasHasta(e.y);
     let id = e.t,
       ro = 0,
       sy = 1,
       tx = 0,
       dy = 0;
-    if ((id === 'mboitui' && e.int) || (e.cab && e.cab.int)) {
-      if (!e.cab) {
+    if (((id === 'mboitui' || e.cv === 2) && e.int) || (e.cab && e.cab.int)) {
+      if (!e.cab && !e.cv) {
         cx.globalAlpha = 0.55;
         ov(cx, e.x, e.y + 6, 34, 15, '#06181c');
         cx.globalAlpha = 1;
@@ -10790,6 +11932,7 @@ function dibuja(now) {
     else ro = Math.sin(e.f * 9) * 0.06;
     if (e.int) cx.globalAlpha = e.t === 'jasy' ? clamp(e.cd / 0.45, 0.05, 1) : e.t === 'pora' ? 0.18 : 0.07;
     if (e.es === 1) tx = rnd(-2, 2);
+    if (e.cv) [sy, dy] = asomaX(e);
     esc(id, e.x + tx, e.y + dy, e.k, e.mi || 1, ro, e.fl > 0 && !D.des && destella(e), sy);
     cx.globalAlpha = 1;
     if (e.el) {
@@ -10799,7 +11942,16 @@ function dibuja(now) {
       cx.fillRect(e.x - 20, e.y - e.r * 1.9, 40 * Math.max(0, e.hp / e.mx), 5);
     }
   }
-  if (!pj) jugador(t);
+  if (!pj) {
+    columnasHasta(p.y);
+    jugador(t);
+  }
+  columnasHasta(1e9);
+  jefesAlto(t);
+  if (lu === 'selva') {
+    copasLugar(ox - vw, oy - vh, ox + vw, oy + vh);
+    avisosEmb(t);
+  }
   if (G.lu && G.w.luci) {
     cx.globalCompositeOperation = 'lighter';
     for (let i = 0; i < G.lu.length; i += 2) {
@@ -10955,6 +12107,13 @@ function dibuja(now) {
       cx.beginPath();
       cx.ellipse(e.x, e.y, e.r * (1.1 - k * 0.6), e.r * (1.1 - k * 0.6) * 0.75, 0, 0, TAU);
       cx.stroke();
+    } else if (e.t === 'ondita' || e.t === 'polvo') {
+      cx.globalAlpha = k * 0.7;
+      cx.strokeStyle = e.t === 'polvo' ? '#e6c58e' : '#cfeef2';
+      cx.lineWidth = e.t === 'polvo' ? 5 * k : 1.8;
+      cx.beginPath();
+      cx.ellipse(e.x, e.y, 5 + e.r * (1 - k), (5 + e.r * (1 - k)) * 0.5, 0, 0, TAU);
+      cx.stroke();
     } else if (e.t === 'sube') {
       cx.globalCompositeOperation = 'lighter';
       halo(LUZ, p.x, p.y, 170 * (1.2 - k), k * 0.7);
@@ -10978,6 +12137,10 @@ function dibuja(now) {
   cx.globalAlpha = 1;
   encima(t);
   noche(0.45);
+  if (G.x.oscK > 0.01) {
+    noche(G.x.oscK * 0.85);
+    ojosPombero(t);
+  }
   cx.textAlign = 'center';
   cx.lineWidth = 3;
   cx.strokeStyle = '#000a';
@@ -11044,6 +12207,13 @@ function dibuja(now) {
     if (G.jefe && !G.jefe.int) fl(G.jefe, '#ff5d45');
     if (G.vis) fl(G.vis, '#9fe08f');
     for (const o of G.ob) if (o.t === 'cofre') fl(o, '#ffc45e');
+    if (G.jefe && G.jefe.cv === 2) fl({ x: G.jefe.cx, y: G.jefe.cy }, '#ff5d45');
+    if (G.x.bas) fl(G.x.bas, '#ffe27a');
+    if (G.x.pin && G.x.pin.cd <= 0) fl(G.x.pin, '#9fe08f');
+    if (lu === 'selva' && p.hp < G.S.vida * 0.5) {
+      const l = claroCerca(p.x, p.y, 1);
+      if (l && l.d > l.c.r) fl(l.c, '#cfe89a');
+    }
     const j = IN.j;
     if (j) {
       cx.globalAlpha = 0.28;
@@ -11057,6 +12227,22 @@ function dibuja(now) {
       cx.globalAlpha = 1;
     }
   }
+}
+function avisosEmb(t) {
+  /* avisos de embestida */
+  for (const e of G.en)
+    if (e.es === 1 && !e.dead) {
+      const l = e.jf ? 250 : 150;
+      cx.globalAlpha = D.des ? 0.45 : 0.35 + 0.2 * Math.sin(t * 30);
+      cx.strokeStyle = '#ff5a3c';
+      cx.lineWidth = e.r * 1.2;
+      cx.lineCap = 'round';
+      cx.beginPath();
+      cx.moveTo(e.x, e.y);
+      cx.lineTo(e.x + Math.cos(e.an) * l, e.y + Math.sin(e.an) * l);
+      cx.stroke();
+    }
+  cx.globalAlpha = 1;
 }
 function llamas(f, k, t) {
   cx.globalAlpha = 0.5 * k;
@@ -11136,7 +12322,8 @@ function peligros(t) {
       cx.beginPath();
       cx.ellipse(h.x, h.y, h.r * u, h.r * 0.75 * u, 0, 0, TAU);
       cx.stroke();
-    } else if (h.k === 'agua') {
+    } else if (h.k === 'tumba' || h.k === 'raiz') zonaX(h, t);
+    else if (h.k === 'agua') {
       cx.globalAlpha = 0.7 * Math.min(1, h.l * 5);
       cx.fillStyle = '#9fe6f2';
       cx.beginPath();
@@ -11204,6 +12391,7 @@ function jugador(t) {
     p.mov ? 1 : 1 + Math.sin(t * 2.5) * 0.02
   );
   cx.globalAlpha = 1;
+  agarre(t);
   if (p.des > 0)
     for (let i = 0; i < 3; i++) {
       const a = t * 6 + i * 2.1;
@@ -11319,6 +12507,7 @@ function encima(t) {
       cx.lineTo(e.x + Math.cos(e.an) * l, e.y + Math.sin(e.an) * l);
       cx.stroke();
     }
+  avisosTeju();
   cx.globalAlpha = 1;
   if (evoluciones() || G.fu.length > 2) {
     OSCURO = OSCURO || brillo('#0a0c10', '#0a0c1000');
@@ -11365,7 +12554,7 @@ function franja(set) {
       $(id).textContent = v;
     };
   let e = '';
-  if (G.paz > 0) e = 'El Pombero te cuida: ' + Math.ceil(G.paz);
+  if (G.paz > 0) e = (G.x.pzt ? 'Teju descansa: ' : 'El Pombero te cuida: ') + Math.ceil(G.paz);
   else if (G.man > 0) e = '¡Manada! ' + Math.ceil(G.man);
   set('fe', e, v => {
     pon('#fr-e')(v);
@@ -11376,6 +12565,153 @@ function franja(set) {
 }
 /* un número de daño no se dibuja encima del personaje: ahí importan tu vida y lo que te toca */
 const sobreVos = o => o.num && !o.jf && Math.abs(o.x - G.p.x) < 30 && o.y > G.p.y - 46 && o.y < G.p.y + 30;
+
+// Suelo: raíces de Kurupi, manos del cementerio y preparación de los dibujos de lugares y jefes.
+/* rama que se afina, por una curva de tres puntos */
+function ramaX(g, x0, y0, xc, yc, x1, y1, w0, w1, col) {
+  const A = [],
+    B = [];
+  for (let i = 0; i <= 14; i++) {
+    const u = i / 14,
+      v = 1 - u,
+      x = v * v * x0 + 2 * v * u * xc + u * u * x1,
+      y = v * v * y0 + 2 * v * u * yc + u * u * y1,
+      dx = 2 * v * (xc - x0) + 2 * u * (x1 - xc),
+      dy = 2 * v * (yc - y0) + 2 * u * (y1 - yc),
+      d = Math.hypot(dx, dy) || 1,
+      w = w0 + (w1 - w0) * u;
+    A.push([x - (dy / d) * w, y + (dx / d) * w]);
+    B.unshift([x + (dy / d) * w, y - (dx / d) * w]);
+  }
+  g.fillStyle = col;
+  g.beginPath();
+  for (const [x, y] of A.concat(B)) g.lineTo(x, y);
+  g.closePath();
+  g.fill();
+}
+
+/* ───────── raíces de Kurupi ───────── */
+let RAIZ_S, MANO_S;
+const RAIZ_P = [
+  [[60, 76, 34, 70, 12, 26, 7], [62, 78, 88, 74, 104, 34, 7], [58, 80, 24, 92, 6, 66, 6], [64, 80, 100, 96, 116, 72, 6], [60, 78, 56, 40, 74, 8, 9]],
+  [[62, 76, 90, 60, 98, 16, 8], [58, 78, 30, 72, 22, 40, 7], [64, 80, 98, 90, 114, 62, 6], [57, 80, 22, 96, 8, 74, 6], [59, 78, 66, 42, 44, 10, 8]]
+];
+function figurasSuelo() {
+  if (RAIZ_S) return;
+  RAIZ_S = RAIZ_P.map((l, v) =>
+    lienzo(120, 104, 3, g => {
+      g.lineCap = 'round';
+      for (const [x0, y0, xc, yc, x1, y1, w] of l) {
+        ramaX(g, x0, y0 + 1, xc, yc + 1, x1, y1, w + 1.6, 1.2, '#24140b');
+        ramaX(g, x0, y0, xc, yc, x1, y1, w, 0.8, '#6b4526');
+        ramaX(g, x0 - w * 0.3, y0 - 1, xc - w * 0.25, yc - 1, x1, y1, w * 0.36, 0.3, '#a9773f');
+        // nudos y espinas
+        for (const u of [0.35, 0.55, 0.75]) {
+          const q = 1 - u,
+            x = q * q * x0 + 2 * q * u * xc + u * u * x1,
+            y = q * q * y0 + 2 * q * u * yc + u * u * y1,
+            s = (u * 20 + v) % 2 < 1 ? -1 : 1,
+            e = w * q + 5;
+          pa(g, `M${x - 2.6} ${y + 2}L${x + s * e} ${y - 5}L${x + 2.6} ${y + 1.5}Z`, '#e8c890');
+        }
+        ov(g, x1 + 3, y1 + 2, 4.4, 2.3, '#5f9a4a', 0.6);
+        ov(g, x1 - 3, y1 + 3, 4, 2, '#7fbf5a', -0.7);
+      }
+      // tierra levantada
+      for (const [x, y, r, c] of [[42, 84, 8, '#7a3d22'], [56, 90, 10, '#8f4a2a'], [72, 88, 9, '#7a3d22'], [82, 82, 6, '#a5603a'], [34, 78, 5, '#a5603a'], [62, 80, 8, '#5a2c18']])
+        pa(g, `M${x - r} ${y + r * 0.4}L${x - r * 0.5} ${y - r * 0.6}L${x + r * 0.4} ${y - r * 0.7}L${x + r} ${y + r * 0.3}L${x} ${y + r * 0.7}Z`, c);
+    })
+  );
+  // mano de hueso que sale del suelo
+  MANO_S = lienzo(34, 46, 3, g => {
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    for (const [c, w] of [['#2a1f33', 3], ['#e6dcf6', 0]]) {
+      li(g, 'M15 45L15.5 28M19.5 45L19 28', c, 3 + w);
+      li(g, 'M12 27L7 19L8 11M15 25L13.5 13L15 5M19 25L20 13L22 6M22 27L26 18L29 13M11 30L5 27L3 22', c, 2.6 + w);
+      ov(g, 17, 27, 6.4 + w / 2, 5 + w / 2, c);
+    }
+    for (const [x, y] of [[7, 19], [13.5, 13], [20, 13], [26, 18], [5, 27]]) ov(g, x, y, 1.9, 1.9, '#fff');
+    li(g, 'M14 25V30M17 25V31M20 25V30', '#8a78a8', 1);
+  });
+}
+/* mano que sale, se cierra y vuelve a bajar */
+function manoX(x, y, al, gi, k) {
+  cx.save();
+  cx.beginPath();
+  cx.rect(x - 24, y - 46, 48, 46);
+  cx.clip();
+  cx.globalAlpha = k;
+  cx.translate(x, y);
+  cx.rotate(gi);
+  cx.drawImage(red(MANO_S, dpr * Z), -14, -38 * al, 28, 38);
+  cx.restore();
+}
+function tumbaX(h, t) {
+  figurasSuelo();
+  const k = Math.min(1, h.l * 3);
+  cx.globalAlpha = 0.5 * k;
+  ov(cx, h.x, h.y, h.r * 1.08, h.r * 0.81, '#4a2f22');
+  cx.globalAlpha = 0.88 * k;
+  ov(cx, h.x, h.y, h.r, h.r * 0.75, '#1a1222');
+  cx.globalAlpha = 0.5 * k;
+  ov(cx, h.x, h.y + 3, h.r * 0.7, h.r * 0.48, '#5a3f8a');
+  cx.globalAlpha = k;
+  for (let i = 0; i < 12; i++) {
+    const a = i * 0.5236 + h.y;
+    ov(cx, h.x + Math.cos(a) * h.r, h.y + Math.sin(a) * h.r * 0.75, 4 + (i % 3), 3, i % 2 ? '#6b4632' : '#8a5a3e');
+  }
+  for (let i = 0; i < 7; i++) {
+    const a = i * 0.9 + h.x,
+      q = i ? 0.66 : 0,
+      s = D.des ? 0.85 : 0.72 + 0.28 * Math.sin(t * 4 + i * 1.7);
+    manoX(h.x + Math.cos(a) * h.r * q, h.y + Math.sin(a) * h.r * q * 0.68 + 7, s * k, D.des ? 0 : Math.sin(t * 6 + i * 2) * 0.16, k);
+  }
+  cx.globalAlpha = 1;
+}
+/* las manos te tienen: se ve sobre el personaje */
+function agarre(t) {
+  if (!(G.x && G.x.ag > 0)) return;
+  figurasSuelo();
+  const p = G.p;
+  for (const [d, g] of [[-13, 0.4], [0, 0], [13, -0.4]]) manoX(p.x + d, p.y + 25, 0.5, g + (D.des ? 0 : Math.sin(t * 14 + d) * 0.08), 1);
+}
+function raizX(h) {
+  figurasSuelo();
+  const u = Math.min(1, Math.max(0, (3 - h.l) / 0.22)),
+    v = Math.min(1, h.l / 0.35),
+    s = u < 1 ? u * (1.6 - 0.6 * u) : v, // salen de golpe y se hunden al final
+    w = h.r * 2.5,
+    al = w * 0.867;
+  cx.globalAlpha = 0.6 * v;
+  ov(cx, h.x, h.y, h.r, h.r * 0.75, '#2a150c');
+  cx.strokeStyle = '#ff8a5a';
+  cx.lineWidth = 1.6;
+  cx.beginPath();
+  cx.ellipse(h.x, h.y, h.r, h.r * 0.75, 0, 0, TAU);
+  cx.stroke();
+  // grietas
+  cx.strokeStyle = '#120804';
+  cx.lineWidth = 3;
+  cx.beginPath();
+  for (let i = 0; i < 7; i++) {
+    const a = i * 0.9 + h.y,
+      c = Math.cos(a) * h.r,
+      d = Math.sin(a) * h.r * 0.75;
+    cx.moveTo(h.x, h.y);
+    cx.lineTo(h.x + c * 0.5 + d * 0.12, h.y + d * 0.5 - c * 0.08);
+    cx.lineTo(h.x + c * 0.95, h.y + d * 0.95);
+  }
+  cx.stroke();
+  cx.globalAlpha = 1;
+  if (s > 0.03) cx.drawImage(red(RAIZ_S[Math.abs(h.x | 0) % 2], (dpr * Z * w) / 120), h.x - w / 2, h.y + 6 - al * 0.8 * s, w, al * s);
+}
+/* arma estos dibujos antes de que hagan falta, para que no se corte la primera vez */
+function preparaSuelo() {
+  figurasLugar();
+  figurasJefes();
+  figurasSuelo();
+}
 
 // Entrada: controles táctiles, teclado y botón atrás.
 /* ───────── entrada ───────── */
@@ -11520,6 +12856,7 @@ function calienta() {
     m = G.m.id + s;
   if (m !== calMapa) {
     calMapa = m;
+    preparaSuelo();
     const ts = new Set([G.m.banda, G.m.cerco, 'cantaro', ...G.m.el.flat(), ...G.m.jefes.map(j => j[1])]);
     for (const [, o] of G.m.olas) for (const t in o) ts.add(t);
     porHacer = [];
