@@ -75,7 +75,8 @@ function dibuja(now) {
     cx.arc(p.x, p.y, r, 0, TAU);
     cx.stroke();
   }
-  for (const f of G.fu) if (!f.k) halo(LUZF, f.x, f.y, f.r * 1.5, 0.6 * Math.min(1, f.l * 2));
+  prepCalma();
+  for (const f of G.fu) if (!f.k) halo(LUZF, f.x, f.y, f.r * 1.5, 0.6 * f.sv * f.sv * Math.min(1, f.l * 2));
   if (G.kai > 0) {
     // Aura dorada del ka'i ladrillo y anillo con el tiempo que queda.
     const pu = D.des ? 1 : 1 + Math.sin(t * 10) * 0.06;
@@ -93,7 +94,7 @@ function dibuja(now) {
   for (const f of G.fu) {
     const k = Math.min(1, f.l * 2, (f.m - f.l) * 6);
     if (f.k) {
-      charco(f, k, t);
+      charco(f, k * f.sv, t);
       continue;
     }
     cx.globalAlpha = 0.5 * k;
@@ -228,7 +229,7 @@ function dibuja(now) {
     else ro = Math.sin(e.f * 9) * 0.06;
     if (e.int) cx.globalAlpha = e.t === 'jasy' ? clamp(e.cd / 0.45, 0.05, 1) : e.t === 'pora' ? 0.18 : 0.07;
     if (e.es === 1) tx = rnd(-2, 2);
-    esc(id, e.x + tx, e.y + dy, e.k, e.mi || 1, ro, e.fl > 0 && !D.des, sy);
+    esc(id, e.x + tx, e.y + dy, e.k, e.mi || 1, ro, e.fl > 0 && !D.des && destella(e), sy);
     cx.globalAlpha = 1;
     if (e.el) {
       cx.fillStyle = '#0009';
@@ -241,7 +242,7 @@ function dibuja(now) {
   if (G.lu && G.w.luci) {
     cx.globalCompositeOperation = 'lighter';
     for (let i = 0; i < G.lu.length; i += 2) {
-      halo(LUZV, G.lu[i], G.lu[i + 1], 24, 0.75);
+      halo(LUZV, G.lu[i], G.lu[i + 1], 24, evoluciones() > 1 ? 0.45 : 0.75);
     }
     cx.globalAlpha = 1;
     cx.globalCompositeOperation = 'source-over';
@@ -414,34 +415,22 @@ function dibuja(now) {
     cx.fillRect(f.x - f.r, f.y - f.r, f.r * 2, f.r * 2);
   }
   cx.globalAlpha = 1;
+  encima(t);
   noche(0.45);
   cx.textAlign = 'center';
   cx.lineWidth = 3;
   cx.strokeStyle = '#000a';
   let fuente = '';
   for (const x of G.tx) {
+    if (sobreVos(x)) continue;
     cx.globalAlpha = Math.min(1, x.l * 3);
     const f = x.g ? FUENTE_G : FUENTE_C;
     if (f !== fuente) cx.font = fuente = f;
-    let tx = x.x,
-      ty = x.y;
-    if (x.ver) {
-      const m = W / 2 / Z - cx.measureText(x.s).width / 2 - 10;
-      tx = clamp(tx, p.x - m, p.x + m);
-      ty = clamp(ty, p.y + (190 - H / 2) / Z, p.y + (H / 2 - 30) / Z);
-    }
-    cx.strokeText(x.s, tx, ty);
+    cx.strokeText(x.s, x.x, x.y);
     cx.fillStyle = x.c;
-    cx.fillText(x.s, tx, ty);
+    cx.fillText(x.s, x.x, x.y);
   }
   cx.globalAlpha = 1;
-  if (G.paz > 0 || G.man > 0) {
-    const s = G.paz > 0 ? 'El Pombero te cuida: ' + Math.ceil(G.paz) : '¡Manada! ' + Math.ceil(G.man);
-    cx.font = FUENTE_G;
-    cx.strokeText(s, p.x, p.y - 44);
-    cx.fillStyle = G.paz > 0 ? '#9fe08f' : '#ff9a7a';
-    cx.fillText(s, p.x, p.y - 44);
-  }
   cx.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (modo === 'menu') {
     cx.globalCompositeOperation = 'lighter';

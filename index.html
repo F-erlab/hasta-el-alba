@@ -820,6 +820,31 @@ textarea {
   background: var(--panel2);
   color: var(--tenue);
 }
+/* celular acostado: hay poco alto y sobra ancho, así que el botón de salir va en una
+   columna a la derecha y no tapa el contenido */
+@media (orientation: landscape) and (max-height: 520px) and (pointer: coarse) {
+  .pant:has(.pie) {
+    --col: min(150px, calc(25vw / var(--zt, 1)));
+    padding-left: calc(env(safe-area-inset-left) + 18px);
+    padding-right: calc(env(safe-area-inset-right) + var(--col) + 36px);
+  }
+  .pie {
+    position: fixed;
+    right: calc(env(safe-area-inset-right) + 18px);
+    bottom: calc(env(safe-area-inset-bottom) + 20px);
+    width: var(--col);
+    margin: 0;
+    padding: 0;
+    background: none;
+  }
+  .pie .bt {
+    padding: 10px 8px;
+    font-size: 19px;
+  }
+  .pant:has(.pie) .ruta-mapa {
+    width: 100%;
+  }
+}
 .pers-ruta .cerrada > canvas,
 .lugar.cerrada canvas {
   filter: grayscale(1) brightness(0.55);
@@ -1987,6 +2012,65 @@ h3 .niv {
 .des-racha i:last-child:not(.si) {
   box-shadow: inset 0 0 0 2px var(--farol);
 }
+/* ───────── tarjetas claras ───────── */
+.clara { align-items: flex-start; }
+.tipo { font: 700 12px var(--ti); color: var(--tenue); }
+.pips { display: flex; gap: 4px; margin: 6px 0 2px; }
+.pips i { width: 18px; height: 5px; border-radius: 3px; background: #0b1518; }
+.pips .si { background: var(--verde); }
+.pips .va { background: var(--farol); }
+/* franja de carteles: chica, pegada al marcador */
+#franja { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 7px; }
+#franja p { max-width: 100%; padding: 4px 12px 5px; border-radius: 10px; background: #0b1518d0; font: 700 17px/1.15 var(--ti); color: var(--hueso); text-align: center; text-wrap: balance; }
+#franja #fr-e, #franja #fr-b { padding: 2px 10px 3px; font-size: 15px; }
+#franja #fr-e { color: #9fe08f; }
+#franja #fr-e.mal { color: #ff9a7a; }
+#franja #fr-b { color: var(--farol); }
+.grande #franja p { font-size: 20px; }
+.grande #franja #fr-e, .grande #franja #fr-b { font-size: 18px; }
+body:has(#ui > *) #franja { visibility: hidden; }
+/* en pantallas bajas el marcador casi llega al personaje: la franja va al borde de abajo */
+@media (max-height: 700px) { #franja { position: absolute; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 10px); } }
+/* celular acostado: hay unos 45 px entre el reloj y la cabeza del personaje. La barra del jefe va ahí, con el
+   nombre adentro y separada de los íconos. */
+@media (max-height: 520px) and (orientation: landscape) {
+  #jefe { position: absolute; left: 50%; top: calc(env(safe-area-inset-top) + 58px); transform: translateX(-50%); margin: 0; width: min(440px, calc(100% - 270px - env(safe-area-inset-left) - env(safe-area-inset-right))); }
+  #jefe div { height: 18px; margin: 0; border-radius: 6px; }
+  #jefe span { position: absolute; inset: 0; z-index: 1; font-size: 15px; line-height: 18px; text-shadow: 0 1px 2px #000, 0 0 4px #000; }
+  /* introducción: ocupa el lugar del reloj, que todavía no corre */
+  #intro { left: calc((env(safe-area-inset-left) + 92px) / var(--zt, 1)); right: calc((env(safe-area-inset-right) + 104px) / var(--zt, 1)); top: calc((env(safe-area-inset-top) + 24px) / var(--zt, 1)); padding: 5px 10px; }
+  #intro p { line-height: 1.2; }
+  #hud:has(#intro:not([hidden])) #reloj { visibility: hidden; }
+}
+/* celular acostado: las cartas de nivel van una al lado de la otra, para ver las tres antes de elegir */
+@media (max-height: 520px) and (orientation: landscape) {
+  .pant:has(> .caja > button.clara) { padding: calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 14px); }
+  .caja:has(> button.clara) { max-width: 860px; flex-flow: row wrap; align-items: stretch; gap: 10px; }
+  .caja:has(> button.clara):before { content: ''; order: 1; flex: 0 0 100%; margin-top: -10px; } /* corta el renglón: arriba el título y el cambio de cartas */
+  .caja:has(> button.clara) > * { order: 1; }
+  .caja:has(> button.clara) > h2 { order: 0; flex: 1 1 40%; align-self: center; font-size: 28px; }
+  .caja:has(> button.clara) > .bt { order: 0; flex: none; width: auto; min-height: 44px; padding: 6px 16px; font-size: 16px; }
+  .caja:has(> button.clara) > p { flex: 0 0 100%; font-size: 14.5px; }
+  .caja > button.clara { position: relative; order: 2; flex: 1 1 28%; width: auto; min-width: 0; padding: 11px; }
+  .caja > button.clara > canvas { position: absolute; left: 11px; top: 11px; width: 38px; height: 38px; }
+  .caja > button.clara .tipo, .caja > button.clara h3 { display: block; padding-left: 47px; }
+  .caja > button.clara h3 { min-height: 26px; font-size: 17px; }
+  .caja > button.clara h3 .niv { display: inline-block; margin-left: 0; font-size: 14px; }
+  .caja > button.clara p { margin-top: 3px; font-size: 14px; }
+}
+/* celular chico acostado: el nombre baja a todo el ancho de la carta */
+@media (max-height: 520px) and (max-width: 700px) and (orientation: landscape) {
+  .caja > button.clara > canvas { width: 28px; height: 28px; }
+  .caja > button.clara .tipo { padding-left: 36px; line-height: 28px; }
+  .caja > button.clara h3 { padding-left: 0; min-height: 0; margin-top: 4px; }
+  .pant:has(> .caja > button.clara) { padding-top: calc(env(safe-area-inset-top) + 8px); padding-bottom: calc(env(safe-area-inset-bottom) + 8px); }
+  .caja:has(> button.clara) { gap: 8px; }
+  .caja:has(> button.clara):before { margin-top: -8px; }
+  .caja > button.clara { padding: 8px 9px; }
+  .caja > button.clara > canvas { left: 9px; top: 8px; }
+  .caja > button.clara p { font-size: 13px; line-height: 1.28; margin-top: 2px; }
+  .caja > button.clara small { font-size: 12.5px; line-height: 1.25; }
+}
 
 </style>
 </head>
@@ -2003,6 +2087,7 @@ h3 .niv {
   <div id="activos" class="marcas"></div>
   <div id="intro" hidden><p role="status"></p><button>Saltar</button></div>
   <div id="jefe" hidden><span></span><div><i></i></div></div>
+  <div id="franja"><p id="fr-e" hidden></p><p id="fr-a" role="status" hidden></p><p id="fr-b" role="status" hidden></p></div>
 </div>
 <div id="ui"></div>
 <div id="aviso" role="status"></div>
@@ -5253,7 +5338,7 @@ function director(dt) {
   }
 }
 function chispas(x, y, c, n, v = 90) {
-  if (G.fx.length > 160) n = n >> 2;
+  n = menosChispas(n);
   for (let i = 0; i < n; i++) {
     const a = R() * TAU,
       q = rnd(0.3, 1) * v;
@@ -5320,19 +5405,7 @@ function pega(e, dm, kx = 0, ky = 0) {
     e.kx += kx * m * G.S.emp;
     e.ky += ky * m * G.S.emp;
   }
-  if (e.t !== 'cantaro') {
-    // Golpes seguidos a la misma criatura se suman en un solo número.
-    const n = Math.max(1, Math.round(dm)),
-      u = e.tn;
-    if (!cr && u && u.l > 0.45) {
-      u.s += n;
-      u.l = 0.7;
-      u.y = e.y - e.r * 1.3;
-    } else {
-      const o = texto(e.x, e.y - e.r * 1.3, n, cr ? '#ffc45e' : '#fff', cr ? 1 : 0);
-      if (!cr) e.tn = o;
-    }
-  }
+  if (e.t !== 'cantaro') numero(e, dm, cr);
   son('golpe', 0.05);
   if (e.hp <= 0) mata(e);
 }
@@ -5365,10 +5438,7 @@ function mata(e) {
   if (!G.demo && !G.intro) {
     const c = D.bes[e.t] || 0;
     D.bes[e.t] = c + 1;
-    if (!c && NOM[e.t]) {
-      const o = texto(e.x, e.y - e.r - 18, '¡Nueva en el bestiario!', '#ffc45e', 1);
-      o.ver = 1; // se dibuja siempre dentro de la pantalla y debajo del marcador
-    }
+    if (!c && NOM[e.t]) nuevaBes(e.t);
   }
   if (G.ps.rosario) cura(G.ps.rosario * 0.08);
   if (e.t === 'ataud') for (let i = 0; i < 3; i++) crea('calavera', e.x + rnd(-22, 22), e.y + rnd(-22, 22));
@@ -8056,13 +8126,44 @@ function pintaItems() {
   el.classList.toggle('quieto', !!D.des);
   el.replaceChildren(...filas.map(f => h('div', { cl: 'fila-it' }, f)));
 }
+/* lo que cambia de un nivel a otro, dicho en palabras */
+function enPalabras(a, b) {
+  const l = [],
+    pc = (x, y) => Math.round((y / x - 1) * 100);
+  if (b.dm > a.dm) l.push(`+${pc(a.dm, b.dm)} % de daño`);
+  if (b.n > a.n) l.push(b.n - a.n === 1 ? 'uno más por ataque' : `${b.n - a.n} más por ataque`);
+  if (b.cd < a.cd) l.push(`ataca ${Math.max(1, Math.round((a.cd / b.cd - 1) * 100))} % más seguido`);
+  if (b.ar > a.ar) l.push(`+${pc(a.ar, b.ar)} % de alcance`);
+  if (b.pi > a.pi) l.push(`atraviesa ${b.pi - a.pi} más`);
+  if (b.rb > a.rb) l.push(b.rb - a.rb === 1 ? 'un rebote más' : `${b.rb - a.rb} rebotes más`);
+  if (b.du > a.du) l.push(`dura ${String(+(b.du - a.du).toFixed(1)).replace('.', ',')} s más`);
+  if (!l.length) return '';
+  const s = l.join(', ');
+  return s[0].toUpperCase() + s.slice(1) + '.';
+}
 function cartaO(o, on) {
   const d = describe(o);
+  let tx = d.d,
+    pie = d.h;
+  if (o.a && o.l < 6) {
+    const w = ARMAS[o.k],
+      pn = PASIVOS[w.pas].n;
+    if (o.l > 1) tx = enPalabras(w.lv[o.l - 2], w.lv[o.l - 1]) || d.d;
+    pie = !G.ps[w.pas] ? `Evoluciona en nivel 5 con ${pn}` : o.l === 5 ? `Lista para evolucionar: ya tenés ${pn}` : `Evoluciona en nivel 5: ya tenés ${pn}`;
+  }
   return h(
     on ? 'button' : 'div',
-    { cl: 'carta' + (d.evo ? ' evo' : ''), ...(on ? { on } : {}) },
+    { cl: 'carta clara' + (d.evo ? ' evo' : ''), ...(on ? { on } : {}) },
     icono(d.i, d.evo),
-    h('div', {}, h('h3', {}, d.t + ' ', d.l > 1 ? niv(d.l - 1, d.l) : d.l ? h('b', { cl: 'niv nuevo' }, 'Nuevo') : null), h('p', {}, d.d), d.h ? h('small', {}, d.h) : null)
+    h(
+      'div',
+      {},
+      h('span', { cl: 'tipo' }, d.evo ? 'Evolución' : o.x ? 'Ayuda' : o.a ? 'Arma' : 'Objeto'),
+      h('h3', {}, d.t + ' ', d.l > 1 ? niv(d.l - 1, d.l) : d.l ? h('b', { cl: 'niv nuevo' }, 'Nuevo') : null),
+      h('p', {}, tx),
+      d.l ? h('span', { cl: 'pips', 'aria-hidden': 'true' }, [1, 2, 3, 4, 5].map(n => h('i', { cl: n < d.l ? 'si' : n === d.l ? 'si va' : '' }))) : null,
+      pie ? h('small', {}, pie) : null
+    )
   );
 }
 function subeNivel(re) {
@@ -8364,6 +8465,7 @@ function victoria() {
 }
 let avT;
 function aviso(s) {
+  if (avisoFranja(s)) return;
   const a = $('#aviso');
   a.textContent = s;
   a.style.opacity = 1;
@@ -8401,6 +8503,7 @@ function hud() {
     c.className = 'mon';
     c.setAttribute('aria-label', v + ' monedas');
   });
+  franja(set);
   const j = G.jefe;
   set('j', j ? j.nm : '', v => {
     $('#jefe').hidden = !v;
@@ -9899,7 +10002,8 @@ function dibuja(now) {
     cx.arc(p.x, p.y, r, 0, TAU);
     cx.stroke();
   }
-  for (const f of G.fu) if (!f.k) halo(LUZF, f.x, f.y, f.r * 1.5, 0.6 * Math.min(1, f.l * 2));
+  prepCalma();
+  for (const f of G.fu) if (!f.k) halo(LUZF, f.x, f.y, f.r * 1.5, 0.6 * f.sv * f.sv * Math.min(1, f.l * 2));
   if (G.kai > 0) {
     // Aura dorada del ka'i ladrillo y anillo con el tiempo que queda.
     const pu = D.des ? 1 : 1 + Math.sin(t * 10) * 0.06;
@@ -9917,7 +10021,7 @@ function dibuja(now) {
   for (const f of G.fu) {
     const k = Math.min(1, f.l * 2, (f.m - f.l) * 6);
     if (f.k) {
-      charco(f, k, t);
+      charco(f, k * f.sv, t);
       continue;
     }
     cx.globalAlpha = 0.5 * k;
@@ -10052,7 +10156,7 @@ function dibuja(now) {
     else ro = Math.sin(e.f * 9) * 0.06;
     if (e.int) cx.globalAlpha = e.t === 'jasy' ? clamp(e.cd / 0.45, 0.05, 1) : e.t === 'pora' ? 0.18 : 0.07;
     if (e.es === 1) tx = rnd(-2, 2);
-    esc(id, e.x + tx, e.y + dy, e.k, e.mi || 1, ro, e.fl > 0 && !D.des, sy);
+    esc(id, e.x + tx, e.y + dy, e.k, e.mi || 1, ro, e.fl > 0 && !D.des && destella(e), sy);
     cx.globalAlpha = 1;
     if (e.el) {
       cx.fillStyle = '#0009';
@@ -10065,7 +10169,7 @@ function dibuja(now) {
   if (G.lu && G.w.luci) {
     cx.globalCompositeOperation = 'lighter';
     for (let i = 0; i < G.lu.length; i += 2) {
-      halo(LUZV, G.lu[i], G.lu[i + 1], 24, 0.75);
+      halo(LUZV, G.lu[i], G.lu[i + 1], 24, evoluciones() > 1 ? 0.45 : 0.75);
     }
     cx.globalAlpha = 1;
     cx.globalCompositeOperation = 'source-over';
@@ -10238,34 +10342,22 @@ function dibuja(now) {
     cx.fillRect(f.x - f.r, f.y - f.r, f.r * 2, f.r * 2);
   }
   cx.globalAlpha = 1;
+  encima(t);
   noche(0.45);
   cx.textAlign = 'center';
   cx.lineWidth = 3;
   cx.strokeStyle = '#000a';
   let fuente = '';
   for (const x of G.tx) {
+    if (sobreVos(x)) continue;
     cx.globalAlpha = Math.min(1, x.l * 3);
     const f = x.g ? FUENTE_G : FUENTE_C;
     if (f !== fuente) cx.font = fuente = f;
-    let tx = x.x,
-      ty = x.y;
-    if (x.ver) {
-      const m = W / 2 / Z - cx.measureText(x.s).width / 2 - 10;
-      tx = clamp(tx, p.x - m, p.x + m);
-      ty = clamp(ty, p.y + (190 - H / 2) / Z, p.y + (H / 2 - 30) / Z);
-    }
-    cx.strokeText(x.s, tx, ty);
+    cx.strokeText(x.s, x.x, x.y);
     cx.fillStyle = x.c;
-    cx.fillText(x.s, tx, ty);
+    cx.fillText(x.s, x.x, x.y);
   }
   cx.globalAlpha = 1;
-  if (G.paz > 0 || G.man > 0) {
-    const s = G.paz > 0 ? 'El Pombero te cuida: ' + Math.ceil(G.paz) : '¡Manada! ' + Math.ceil(G.man);
-    cx.font = FUENTE_G;
-    cx.strokeText(s, p.x, p.y - 44);
-    cx.fillStyle = G.paz > 0 ? '#9fe08f' : '#ff9a7a';
-    cx.fillText(s, p.x, p.y - 44);
-  }
   cx.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (modo === 'menu') {
     cx.globalCompositeOperation = 'lighter';
@@ -10491,6 +10583,165 @@ function jugador(t) {
     cx.fillRect(p.x - 18, p.y + 26, 36 * k, 4);
   }
 }
+
+// Pantalla limpia: números juntos, menos chispas y destellos, lo importante por encima y los carteles en una franja, fuera de la pelea.
+// Solo cambia lo que se dibuja: el daño, la vida y la dificultad quedan igual.
+const evoluciones = () => {
+  if (G.kai > 0) return Object.keys(G.w).length;
+  let n = 0;
+  for (const k in G.w) if (G.w[k] > 5) n++;
+  return n;
+};
+/* los golpes cercanos se suman en un mismo número; como mucho hay ocho, más el del jefe */
+const TOPE_NUM = 8;
+function numero(e, dm, cr) {
+  const n = Math.max(1, Math.round(dm)),
+    y = e.y - e.r * 1.3;
+  let c = null,
+    cd = 64 * 64,
+    hay = 0;
+  for (const o of G.tx) {
+    if (!o.num || o.l <= 0.12) continue;
+    hay++;
+    if (e.jf || o.jf ? o.jf !== e : G.t - o.t0 > 1.1) continue;
+    const d = o.jf === e ? 0 : (o.x - e.x) ** 2 + (o.y - y) ** 2;
+    if (d < cd) {
+      cd = d;
+      c = o;
+    }
+  }
+  if (c) {
+    c.s += n;
+    c.l = Math.max(c.l, 0.45);
+    if (cr) c.c = '#ffc45e';
+    if (c.jf && G.t - c.t0 > 0.9) {
+      // el del jefe se renueva: así no queda un total eterno
+      c.s = n;
+      c.t0 = G.t;
+      c.y = y;
+      c.l = 0.7;
+    }
+    return;
+  }
+  if (hay >= TOPE_NUM && !e.jf) return;
+  G.tx.push({ x: e.x, y, s: n, c: cr ? '#ffc45e' : '#fff', l: 0.7, g: e.jf ? 1 : 0, num: 1, t0: G.t, jf: e.jf ? e : 0 });
+}
+/* cuantas más evoluciones, menos chispas por golpe */
+function menosChispas(n) {
+  const ev = evoluciones(),
+    tope = Math.max(45, 110 - ev * 20),
+    hay = G.fx.length;
+  if (hay > tope * 1.3) return 0;
+  if (hay > tope) return n >> 2;
+  return ev > 1 ? Math.ceil(n * 0.6) : n;
+}
+/* el destello blanco del golpe: una vez cada medio segundo por criatura y, en toda la pantalla,
+   como mucho tres criaturas nuevas cada cuarto de segundo. El jefe siempre responde. */
+const TOPE_BLA = 3,
+  VENT_BLA = 0.25;
+let ultBla = [];
+function destella(e) {
+  if (!(Math.abs(G.t - (e.bla ?? -9)) < 0.5)) {
+    e.bla = G.t;
+    if (!e.jf) {
+      ultBla = ultBla.filter(t => t <= G.t && G.t - t < VENT_BLA);
+      if (ultBla.length < TOPE_BLA) ultBla.push(G.t);
+      else e.bla -= 0.1; // sin lugar: este golpe no destella
+    }
+  }
+  return G.t - e.bla < 0.09;
+}
+/* de cada efecto evolucionado que queda en el suelo, los dos más nuevos van completos y el resto baja */
+function prepCalma() {
+  const c = {};
+  for (let i = G.fu.length - 1; i >= 0; i--) {
+    const f = G.fu[i],
+      k = f.k || 'fuego';
+    f.sv = (c[k] = (c[k] || 0) + 1) > 2 ? 0.4 : k === 'tela' ? 0.7 : 0.9;
+  }
+}
+let OSCURO;
+/* se dibuja después de todos los efectos: avisos de ataque y personaje */
+function encima(t) {
+  cx.globalCompositeOperation = 'source-over';
+  cx.lineCap = 'round';
+  for (const h of G.hz)
+    if (h.w > 0) {
+      cx.globalAlpha = 0.9;
+      cx.strokeStyle = '#ff6a4a';
+      cx.lineWidth = 2.5;
+      cx.beginPath();
+      cx.ellipse(h.x, h.y, h.r, h.r * 0.75, 0, 0, TAU);
+      cx.stroke();
+    }
+  for (const e of G.en)
+    if (e.es === 1 && !e.dead) {
+      const l = e.jf ? 250 : 150;
+      cx.globalAlpha = 0.75;
+      cx.strokeStyle = '#ff5a3c';
+      cx.lineWidth = 3;
+      cx.beginPath();
+      cx.moveTo(e.x + Math.cos(e.an) * e.r, e.y + Math.sin(e.an) * e.r);
+      cx.lineTo(e.x + Math.cos(e.an) * l, e.y + Math.sin(e.an) * l);
+      cx.stroke();
+    }
+  cx.globalAlpha = 1;
+  if (evoluciones() || G.fu.length > 2) {
+    OSCURO = OSCURO || brillo('#0a0c10', '#0a0c1000');
+    halo(OSCURO, G.p.x, G.p.y, 42, 0.36);
+    cx.globalAlpha = 1;
+    jugador(t);
+  }
+  cx.globalAlpha = 1;
+}
+/* ───────── franja de carteles ─────────
+   Debajo del marcador: cuánto queda de un estado, el anuncio del momento y lo nuevo del Bestiario.
+   Va con el reloj de la noche, así un cartel no se pierde detrás de una pantalla. */
+let FR = { g: null, a: '', ta: 0, b: [], tb: 0 };
+const T_FRA = 2.3;
+function franjaDe() {
+  if (FR.g !== G) FR = { g: G, a: '', ta: 0, b: [], tb: 0 };
+  return FR;
+}
+/* devuelve 1 si el anuncio va en la franja; en los menús sigue saliendo grande */
+function avisoFranja(s) {
+  if (!G || G.demo || $('#hud').hidden || $('#ui').firstChild) return 0;
+  const f = franjaDe();
+  f.a = s;
+  f.ta = G.t + T_FRA;
+  $('#aviso').style.opacity = 0;
+  return 1;
+}
+/* las criaturas nuevas que caen seguidas se juntan en un solo renglón */
+const viveFr = t => t > G.t && t - G.t <= T_FRA; // si el reloj vuelve a cero, el cartel viejo no queda pegado
+function nuevaBes(t) {
+  const f = franjaDe();
+  if (!viveFr(f.tb)) f.b = [];
+  f.b.push(NOM[t]);
+  f.tb = G.t + T_FRA;
+}
+function textoBes(l) {
+  if (!l.length) return '';
+  return l.length > 1 ? `${l.length} nuevas en el bestiario` : 'Nueva en el bestiario: ' + l[0];
+}
+function franja(set) {
+  const f = franjaDe(),
+    pon = id => v => {
+      $(id).hidden = !v;
+      $(id).textContent = v;
+    };
+  let e = '';
+  if (G.paz > 0) e = 'El Pombero te cuida: ' + Math.ceil(G.paz);
+  else if (G.man > 0) e = '¡Manada! ' + Math.ceil(G.man);
+  set('fe', e, v => {
+    pon('#fr-e')(v);
+    $('#fr-e').className = v[0] === '¡' ? 'mal' : '';
+  });
+  set('fa', viveFr(f.ta) ? f.a : '', pon('#fr-a'));
+  set('fb', viveFr(f.tb) ? textoBes(f.b) : '', pon('#fr-b'));
+}
+/* un número de daño no se dibuja encima del personaje: ahí importan tu vida y lo que te toca */
+const sobreVos = o => o.num && !o.jf && Math.abs(o.x - G.p.x) < 30 && o.y > G.p.y - 46 && o.y < G.p.y + 30;
 
 // Entrada: controles táctiles, teclado y botón atrás.
 /* ───────── entrada ───────── */

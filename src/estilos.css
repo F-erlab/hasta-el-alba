@@ -807,6 +807,31 @@ textarea {
   background: var(--panel2);
   color: var(--tenue);
 }
+/* celular acostado: hay poco alto y sobra ancho, así que el botón de salir va en una
+   columna a la derecha y no tapa el contenido */
+@media (orientation: landscape) and (max-height: 520px) and (pointer: coarse) {
+  .pant:has(.pie) {
+    --col: min(150px, calc(25vw / var(--zt, 1)));
+    padding-left: calc(env(safe-area-inset-left) + 18px);
+    padding-right: calc(env(safe-area-inset-right) + var(--col) + 36px);
+  }
+  .pie {
+    position: fixed;
+    right: calc(env(safe-area-inset-right) + 18px);
+    bottom: calc(env(safe-area-inset-bottom) + 20px);
+    width: var(--col);
+    margin: 0;
+    padding: 0;
+    background: none;
+  }
+  .pie .bt {
+    padding: 10px 8px;
+    font-size: 19px;
+  }
+  .pant:has(.pie) .ruta-mapa {
+    width: 100%;
+  }
+}
 .pers-ruta .cerrada > canvas,
 .lugar.cerrada canvas {
   filter: grayscale(1) brightness(0.55);
@@ -1973,4 +1998,63 @@ h3 .niv {
 }
 .des-racha i:last-child:not(.si) {
   box-shadow: inset 0 0 0 2px var(--farol);
+}
+/* ───────── tarjetas claras ───────── */
+.clara { align-items: flex-start; }
+.tipo { font: 700 12px var(--ti); color: var(--tenue); }
+.pips { display: flex; gap: 4px; margin: 6px 0 2px; }
+.pips i { width: 18px; height: 5px; border-radius: 3px; background: #0b1518; }
+.pips .si { background: var(--verde); }
+.pips .va { background: var(--farol); }
+/* franja de carteles: chica, pegada al marcador */
+#franja { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 7px; }
+#franja p { max-width: 100%; padding: 4px 12px 5px; border-radius: 10px; background: #0b1518d0; font: 700 17px/1.15 var(--ti); color: var(--hueso); text-align: center; text-wrap: balance; }
+#franja #fr-e, #franja #fr-b { padding: 2px 10px 3px; font-size: 15px; }
+#franja #fr-e { color: #9fe08f; }
+#franja #fr-e.mal { color: #ff9a7a; }
+#franja #fr-b { color: var(--farol); }
+.grande #franja p { font-size: 20px; }
+.grande #franja #fr-e, .grande #franja #fr-b { font-size: 18px; }
+body:has(#ui > *) #franja { visibility: hidden; }
+/* en pantallas bajas el marcador casi llega al personaje: la franja va al borde de abajo */
+@media (max-height: 700px) { #franja { position: absolute; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 10px); } }
+/* celular acostado: hay unos 45 px entre el reloj y la cabeza del personaje. La barra del jefe va ahí, con el
+   nombre adentro y separada de los íconos. */
+@media (max-height: 520px) and (orientation: landscape) {
+  #jefe { position: absolute; left: 50%; top: calc(env(safe-area-inset-top) + 58px); transform: translateX(-50%); margin: 0; width: min(440px, calc(100% - 270px - env(safe-area-inset-left) - env(safe-area-inset-right))); }
+  #jefe div { height: 18px; margin: 0; border-radius: 6px; }
+  #jefe span { position: absolute; inset: 0; z-index: 1; font-size: 15px; line-height: 18px; text-shadow: 0 1px 2px #000, 0 0 4px #000; }
+  /* introducción: ocupa el lugar del reloj, que todavía no corre */
+  #intro { left: calc((env(safe-area-inset-left) + 92px) / var(--zt, 1)); right: calc((env(safe-area-inset-right) + 104px) / var(--zt, 1)); top: calc((env(safe-area-inset-top) + 24px) / var(--zt, 1)); padding: 5px 10px; }
+  #intro p { line-height: 1.2; }
+  #hud:has(#intro:not([hidden])) #reloj { visibility: hidden; }
+}
+/* celular acostado: las cartas de nivel van una al lado de la otra, para ver las tres antes de elegir */
+@media (max-height: 520px) and (orientation: landscape) {
+  .pant:has(> .caja > button.clara) { padding: calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 14px); }
+  .caja:has(> button.clara) { max-width: 860px; flex-flow: row wrap; align-items: stretch; gap: 10px; }
+  .caja:has(> button.clara):before { content: ''; order: 1; flex: 0 0 100%; margin-top: -10px; } /* corta el renglón: arriba el título y el cambio de cartas */
+  .caja:has(> button.clara) > * { order: 1; }
+  .caja:has(> button.clara) > h2 { order: 0; flex: 1 1 40%; align-self: center; font-size: 28px; }
+  .caja:has(> button.clara) > .bt { order: 0; flex: none; width: auto; min-height: 44px; padding: 6px 16px; font-size: 16px; }
+  .caja:has(> button.clara) > p { flex: 0 0 100%; font-size: 14.5px; }
+  .caja > button.clara { position: relative; order: 2; flex: 1 1 28%; width: auto; min-width: 0; padding: 11px; }
+  .caja > button.clara > canvas { position: absolute; left: 11px; top: 11px; width: 38px; height: 38px; }
+  .caja > button.clara .tipo, .caja > button.clara h3 { display: block; padding-left: 47px; }
+  .caja > button.clara h3 { min-height: 26px; font-size: 17px; }
+  .caja > button.clara h3 .niv { display: inline-block; margin-left: 0; font-size: 14px; }
+  .caja > button.clara p { margin-top: 3px; font-size: 14px; }
+}
+/* celular chico acostado: el nombre baja a todo el ancho de la carta */
+@media (max-height: 520px) and (max-width: 700px) and (orientation: landscape) {
+  .caja > button.clara > canvas { width: 28px; height: 28px; }
+  .caja > button.clara .tipo { padding-left: 36px; line-height: 28px; }
+  .caja > button.clara h3 { padding-left: 0; min-height: 0; margin-top: 4px; }
+  .pant:has(> .caja > button.clara) { padding-top: calc(env(safe-area-inset-top) + 8px); padding-bottom: calc(env(safe-area-inset-bottom) + 8px); }
+  .caja:has(> button.clara) { gap: 8px; }
+  .caja:has(> button.clara):before { margin-top: -8px; }
+  .caja > button.clara { padding: 8px 9px; }
+  .caja > button.clara > canvas { left: 9px; top: 8px; }
+  .caja > button.clara p { font-size: 13px; line-height: 1.28; margin-top: 2px; }
+  .caja > button.clara small { font-size: 12.5px; line-height: 1.25; }
 }
