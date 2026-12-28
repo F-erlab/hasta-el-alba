@@ -75,8 +75,8 @@ function finIntro() {
 function pausaIntro() {
   const pr = G.intro.practica;
   pantPausa(
-    pr ? 'Práctica' : 'Introducción',
-    [h('p', { cl: 'pau-nota' }, pr ? 'Estás practicando: nada de esto cuenta.' : 'La noche todavía no empezó. Si salís, la introducción vuelve a salir la próxima vez.')],
+    [h('p', {}, pr ? 'Estás practicando: nada de esto cuenta.' : 'La noche todavía no empezó. Si salís, la introducción vuelve a salir la próxima vez.')],
+    null,
     pr ? null : bt('Saltar la introducción', () => {
       sigue();
       finIntro();
