@@ -2170,7 +2170,7 @@ body:has(#ui > *) #franja { visibility: hidden; }
     margin: auto 0;
   }
   #menu h1 {
-    font-size: calc(36px / var(--zt, 1));
+    font-size: calc(min(36px, 4.4vw) / var(--zt, 1));
   }
   .tit {
     flex: 1;
@@ -7648,7 +7648,7 @@ const TEMAS = [
   ['El Pombero', 'tabaco', 'Una vez por noche puede venir a pedirte tabaco. Lo comprás en el almacén o sale de los cántaros. Si le das, las criaturas se alejan de vos por 20 segundos. Si no, te manda una manada por 10 segundos. Donde él es el último jefe, no viene a pedir.'],
   ["Ka'i ladrillo", 'kai', 'Muy de vez en cuando una criatura suelta un ka\'i ladrillo: por 3 segundos todas tus armas y objetos quedan al máximo. A veces también lo vende el almacén.'],
   ['Lugares', 'farol', 'Cada lugar tiene sus criaturas y tres jefes, que vienen de a uno: el siguiente no sale hasta que venzas al que está. Vencé al segundo jefe para abrir el siguiente. Al vencer al tercero amanece: podés seguir sin fin, pero las monedas rinden la tercera parte.'],
-  ['Ruta del alba', 'ruta', 'Una noche por departamento de Paraguay. Arrancás en Central y cada vez que amanece se abren los vecinos. Cada departamento da hasta tres estrellas: llegar al amanecer, no revivir (tampoco con la Promesa ni con un rosario) y cumplir su reto. Asunción pide 30 estrellas.'],
+  ['Ruta del alba', 'ruta', 'Una noche por departamento de Paraguay. Arrancás en Central y cada vez que amanece se abren los vecinos. Cada departamento da hasta tres estrellas: llegar al amanecer, no revivir (tampoco con la Promesa ni con un rosario) y cumplir su reto. Asunción pide 30 estrellas. Con cada departamento que ganás aclara un poco en el patio del menú, y con todos amanece.'],
   ['Zonas rojas', 'petardo', 'Si el suelo se marca en rojo, salí de ahí: en un instante cae un ataque fuerte. Una línea roja avisa que algo va a embestir.'],
   ['Desorientación', 'ojo', 'El grito de Mala Visión tuerce tu movimiento por un momento. Lo notás por los puntitos que giran sobre tu cabeza.'],
   ['El Top', 'trofeo', 'Compará con otros jugadores quién aguantó más, quién venció más criaturas y quién ganó más plata. En Hoy está el top del desafío del día. Entrá en Top desde el menú y elegí un apodo para aparecer. Gastar monedas no te baja de puesto.'],
@@ -10028,6 +10028,17 @@ const subDes = () => {
   const o = reto(hoyPY());
   return `${MAPAS[o.m].n} con ${PERS[o.p].n} · ${jugoHoy() ? 'tu mejor: ' + fmt(mejorHoy()) : 'sin jugar'}`;
 };
+// cuánto amaneció en el patio: de 0 (ningún departamento ganado) a 1 (todos)
+const amanecer = () => Object.keys(DEPTOS).filter(k => (D.ruta[k] | 0) & 1).length / NDEP;
+// color intermedio de una lista que va de la noche al día
+function tono(l, q) {
+  const n = Math.min(l.length - 2, Math.floor(q * (l.length - 1))),
+    t = q * (l.length - 1) - n,
+    v = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)),
+    a = v(l[n]),
+    b = v(l[n + 1]);
+  return `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * t)).join()})`;
+}
 /* el dibujo del patio: rancho, árbol, mesa, tronco, poste y fogón */
 function patio(L) {
   const c = h('canvas', { cl: 'patio', 'aria-hidden': 'true' }),
@@ -10039,24 +10050,45 @@ function patio(L) {
   c.height = hh * k;
   g.scale(k, k);
   const Y = L.suelo,
+    q = amanecer(),
     f = g.createLinearGradient(0, 0, 0, Y);
-  f.addColorStop(0, '#071a24');
-  f.addColorStop(1, '#1f5560');
+  // cada altura del cielo: de noche, a mitad de la ruta y con todo ganado
+  f.addColorStop(0, tono(['#071a24', '#14284f', '#2b3f73'], q));
+  f.addColorStop(0.45, tono(['#123840', '#3a4775', '#8a5a86'], q));
+  f.addColorStop(0.78, tono(['#1a4b56', '#80587f', '#e8875a'], q));
+  f.addColorStop(1, tono(['#1f5560', '#c47a72', '#ffd07a'], q));
   g.fillStyle = f;
   g.fillRect(0, 0, w, hh);
   const r = semilla('patio');
+  // las estrellas y la luna se apagan a medida que aclara
   g.fillStyle = '#e8fff4';
   for (let i = 0; i < 60; i++) {
-    g.globalAlpha = 0.25 + r() * 0.6;
+    g.globalAlpha = (0.25 + r() * 0.6) * (1 - q);
     g.fillRect(r() * w, r() * Y * 0.8, 1.5, 1.5);
   }
-  g.globalAlpha = 1;
-  // luna
+  g.globalAlpha = Math.max(0, 1 - q * 1.35);
   ov(g, L.luna[0], L.luna[1], 21, 21, '#f6ecc8');
   ov(g, L.luna[0] - 6, L.luna[1] - 4, 4, 3, '#dccf9f');
   ov(g, L.luna[0] + 6, L.luna[1] + 6, 5, 4, '#dccf9f');
+  g.globalAlpha = 1;
+  if (q > 0) {
+    // el sol sube detrás del monte: primero la claridad, el disco asoma pasada la mitad
+    const sx = L.luna[0],
+      sy = Y - 34 * q + 22 * L.e * (2 - 3 * q),
+      R0 = (90 + 100 * q) * L.e,
+      s = g.createRadialGradient(sx, sy, 8, sx, sy, R0);
+    s.addColorStop(0, `rgba(255,236,170,${0.95 * q})`);
+    s.addColorStop(0.3, `rgba(255,205,120,${0.5 * q})`);
+    s.addColorStop(1, 'rgba(255,190,110,0)');
+    g.fillStyle = s;
+    g.fillRect(0, 0, w, Y);
+    ov(g, sx, sy, 30 * L.e, 30 * L.e, tono(['#e8703a', '#ffb45e', '#fff0b8'], q));
+    g.globalAlpha = q * 0.4;
+    for (const [x, y, a] of [[0.12, 0.42, 34], [0.24, 0.45, 24], [0.86, 0.3, 30], [0.72, 0.27, 20]]) ov(g, w * x, Y * y, a, 4, '#ffc9a0');
+    g.globalAlpha = 1;
+  }
   // monte de fondo
-  for (const [dy, col, a] of [[-26, '#174048', 20], [-8, '#0f2e35', 15]]) {
+  for (const [dy, col, a] of [[-26, tono(['#174048', '#3d4252', '#6d5a4e'], q), 20], [-8, tono(['#0f2e35', '#263a3a', '#3f4a38'], q), 15]]) {
     g.fillStyle = col;
     g.beginPath();
     g.moveTo(0, Y + 10);
@@ -10066,8 +10098,8 @@ function patio(L) {
   }
   // piso de tierra colorada
   const t = g.createLinearGradient(0, Y, 0, hh);
-  t.addColorStop(0, '#8a3f26');
-  t.addColorStop(1, '#3a1a14');
+  t.addColorStop(0, tono(['#8a3f26', '#a24d2e'], q));
+  t.addColorStop(1, tono(['#3a1a14', '#4d2219'], q));
   g.fillStyle = t;
   g.fillRect(0, Y, w, hh - Y);
   g.fillStyle = '#5a2618';
