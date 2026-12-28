@@ -282,5 +282,8 @@ function toma(o) {
   } else if (o.t === 'tabaco') {
     G.tab++;
     texto(G.p.x, G.p.y - 30, 'Tabaco', '#e0b070', 1);
-  } else G.cofre = (G.cofre || 0) + o.v; // si se juntan dos a la vez, se suman
+  } else {
+    G.cofre = (G.cofre || 0) + o.v; // si se juntan dos a la vez, se suman
+    anotaEnc('cof');
+  }
 }

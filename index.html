@@ -363,8 +363,7 @@ p {
   border: 2px solid var(--linea);
   min-height: 88px;
 }
-.carta canvas,
-.ico {
+.carta canvas {
   width: 54px;
   height: 54px;
   flex: none;
@@ -493,23 +492,6 @@ textarea {
 #menu {
   justify-content: space-between;
 }
-#menu .caja {
-  margin: 0 auto;
-  position: relative;
-}
-/* cielo del amanecer detrás del título */
-.cielo {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: min(52vh, 420px);
-  object-fit: cover;
-  object-position: center bottom;
-  pointer-events: none;
-  -webkit-mask-image: linear-gradient(#000 70%, #0000);
-  mask-image: linear-gradient(#000 70%, #0000);
-}
 .fichas {
   display: flex;
   justify-content: space-between;
@@ -528,49 +510,6 @@ textarea {
 }
 #menu h1 {
   text-shadow: 0 2px 0 #3a1a08, 0 0 30px #00000080;
-}
-#menu h1 + p {
-  text-shadow: 0 1px 6px #000;
-  color: var(--hueso);
-}
-.iconos {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  margin-top: 4px;
-  padding: 4px;
-  border-radius: 18px;
-  background: #0f1d21e6;
-  border: 1.5px solid var(--linea);
-}
-.ico {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  height: auto;
-  min-height: 74px;
-  padding: 6px 0;
-  line-height: 1.1;
-  border-radius: 12px;
-  font: 700 clamp(10.5px, 3.1vw, 14px) var(--ti);
-  color: var(--hueso);
-  white-space: nowrap;
-  width: 100%;
-  min-width: 0;
-}
-.ico canvas {
-  display: block;
-  flex: none;
-  width: 38px;
-  height: 38px;
-}
-.ico span {
-  flex: none;
-}
-.ico:active {
-  transform: scale(0.94);
-  background: var(--panel2);
 }
 .modo {
   min-height: 120px;
@@ -626,9 +565,6 @@ textarea {
   text-align: center;
 }
 @media (max-height: 520px) {
-  #menu {
-    gap: 16px;
-  }
   h1 {
     font-size: 54px;
   }
@@ -1459,25 +1395,6 @@ h3 .niv {
 }
 
 /* Top de jugadores */
-.iconos.seis {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-}
-/* con texto grande o pantalla angosta, dos filas para que los nombres no se toquen */
-.grande .iconos.seis {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-@media (max-width: 359px) {
-  .iconos.seis {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-.seis .ico {
-  font-size: clamp(10.5px, 2.75vw, 13px);
-}
-.seis .ico canvas {
-  width: 34px;
-  height: 34px;
-}
 .top-pest {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -1774,27 +1691,7 @@ h3 .niv {
   }
 }
 
-/* Menú con siete íconos: dos filas, la de abajo centrada */
-.iconos.siete {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-}
-.siete .ico {
-  width: 25%;
-}
-
 /* Desafío del día */
-.des-menu {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  border-color: #e0a83a;
-}
-.des-menu small {
-  font: 600 13px var(--tx, inherit);
-  opacity: 0.8;
-}
 .des-cab {
   display: flex;
   gap: 14px;
@@ -2070,6 +1967,225 @@ body:has(#ui > *) #franja { visibility: hidden; }
   .caja > button.clara > canvas { left: 9px; top: 8px; }
   .caja > button.clara p { font-size: 13px; line-height: 1.28; margin-top: 2px; }
   .caja > button.clara small { font-size: 12.5px; line-height: 1.25; }
+}
+
+/* ───── Menú principal: el patio (11i-patio.js) ───── */
+#menu {
+  overflow: hidden;
+  padding-left: calc(env(safe-area-inset-left) + 16px / var(--zt, 1));
+  padding-right: calc(env(safe-area-inset-right) + 16px / var(--zt, 1));
+}
+#menu > header,
+#menu > main {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+}
+#menu > main {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+#menu > main.junto {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.junto > .nota,
+.junto > .dos-r.pr {
+  grid-column: 1 / -1;
+}
+.junto > .bt {
+  padding: 8px 6px;
+  font-size: 18px;
+}
+.junto > .dos-r:not(.pr) small {
+  display: none;
+}
+#menu h1 {
+  font-size: min(calc(9.4vw / var(--zt, 1)), 46px);
+  line-height: 1.1;
+  white-space: nowrap;
+}
+#menu .nota {
+  color: var(--hueso);
+  text-shadow: 0 1px 4px #000;
+}
+#menu .bt:not(.pr) {
+  background: #f4e8d0;
+  color: #3a1a10;
+}
+.tit {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.chis {
+  display: flex;
+  flex: none;
+  gap: 6px;
+}
+@media (max-width: 370px) {
+  #menu h1 {
+    font-size: calc(8vw / var(--zt, 1));
+  }
+  .tit {
+    gap: 6px;
+  }
+  .chis {
+    gap: calc(4px / var(--zt, 1));
+  }
+}
+/* con texto grande el botón no crece: el nombre lo dice el lector de pantalla */
+.ico {
+  position: relative;
+  width: calc(46px / var(--zt, 1));
+  height: calc(46px / var(--zt, 1));
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #071a24c0;
+}
+.ico canvas {
+  width: 60%;
+  height: 60%;
+}
+.ico span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.dos-r {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  line-height: 1.15;
+}
+.dos-r small {
+  font: 600 13.5px/1.2 var(--tx);
+  opacity: 0.85;
+  text-wrap: balance;
+}
+.patio {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+/* la luz del fogón respira despacio */
+.brasa {
+  position: absolute;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(#ffba6066, #ff963c00 68%);
+  pointer-events: none;
+  animation: brasa 2.6s ease-in-out infinite alternate;
+}
+@keyframes brasa {
+  from {
+    opacity: 0.25;
+  }
+}
+.quieto .brasa {
+  animation: none;
+}
+.lug {
+  position: absolute;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+  border-radius: 14px;
+}
+.lug span {
+  flex: none;
+  padding: 3px 10px 4px;
+  border-radius: 7px;
+  background: #f4e8d0;
+  color: #3a1a10;
+  font: 700 var(--lf, 15px)/1.15 var(--ti);
+  white-space: nowrap;
+  box-shadow: 0 2px #3a1a1099;
+}
+.lug.listo span {
+  background: #ffcf5e;
+  box-shadow:
+    0 0 0 2px #7a3a10,
+    0 0 14px #ffcf5e;
+}
+.lug:active,
+.ico:active {
+  transform: scale(0.95);
+}
+/* encargos del día */
+.enc {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+}
+.enc > canvas {
+  flex: none;
+  width: 46px;
+  height: 46px;
+}
+.enc > div {
+  flex: 1;
+  min-width: 0;
+}
+.enc b {
+  display: block;
+  font: 700 17px/1.2 var(--ti);
+}
+.enc ~ .nota {
+  margin-top: 6px;
+}
+.enc small {
+  color: var(--tenue);
+  font-size: 13px;
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  #menu {
+    align-items: flex-end;
+    padding: calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 18px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 18px);
+  }
+  #menu > header {
+    max-width: none;
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  #menu > main {
+    width: 34%;
+    min-width: 220px;
+    margin: auto 0;
+  }
+  #menu h1 {
+    font-size: calc(36px / var(--zt, 1));
+  }
+  .tit {
+    flex: 1;
+    justify-content: flex-start;
+    gap: 16px;
+  }
+  #menu .fichas {
+    flex: none;
+    gap: 16px;
+    align-items: center;
+    margin: 0;
+  }
+  .dos-r {
+    padding: 6px;
+  }
 }
 
 </style>
@@ -2785,6 +2901,7 @@ const BASE = () => ({
   lg: {}, // logros ganados (11f-logros.js)
   lc: {}, // lo que hace falta anotar para algunos logros
   dsf: {}, // desafío del día (11e-desafio.js)
+  enc: {}, // encargos del día (11h-encargos.js)
   pd: '', // personaje elegido mientras se juega el desafío con otro
   vj: 3, // reglas con que se compraron las mejoras (ver ajustaMejoras en 11d-tienda.js)
   her: {}, // herrería: nivel de cada arma
@@ -2846,6 +2963,7 @@ function cargarCodigo(s) {
   if (b.pd && !b.pers.includes(b.pd)) b.pd = 'jacinta';
   if (!b.pd && !b.pers.includes(b.p)) b.p = 'jacinta';
   for (const k of ['lg', 'lc', 'dsf']) if (!b[k] || Array.isArray(b[k])) b[k] = {};
+  if (![b.enc, b.enc && b.enc.v, b.enc && b.enc.c].every(x => x && typeof x === 'object' && !Array.isArray(x)) || !/^\d{4}-\d\d-\d\d$/.test(b.enc.d)) b.enc = {};
   b.txt = clamp(b.txt | 0, 0, 2);
   b.max = clamp(b.max | 0, 0, 4);
   if (!MAPAS[b.mapa]) b.mapa = 'monte';
@@ -2993,6 +3111,7 @@ function guardaPartida() {
   guardar();
   return partidaOk;
 }
+const dondeGuardada = o => (o.dsf ? 'Desafío del día' : o.ruta && DEPTOS[o.ruta] ? DEPTOS[o.ruta].n : (MAPAS[o.m] || MAPAS.monte).n);
 function borraPartida() {
   try {
     localStorage.removeItem('hasta_el_alba_partida');
@@ -3057,10 +3176,9 @@ function cierraGuardada() {
 function alEmpezar(f) {
   const o = leePartida();
   if (!o) return f();
-  const donde = o.dsf ? 'Desafío del día' : o.ruta && DEPTOS[o.ruta] ? DEPTOS[o.ruta].n : (MAPAS[o.m] || MAPAS.monte).n;
   pant([
     h('h2', {}, 'Tenés una noche guardada'),
-    h('p', {}, `${donde} con ${PERS[o.q].n}: ${fmt(o.t)}, nivel ${o.lv}.`),
+    h('p', {}, `${dondeGuardada(o)} con ${PERS[o.q].n}: ${fmt(o.t)}, nivel ${o.lv}.`),
     h('p', { cl: 'nota' }, 'Si empezás otra, esa se termina y cobrás las monedas que juntaste.'),
     bt('Continuar la guardada', retomar, 'pr'),
     bt('Terminarla y empezar otra', () => {
@@ -5425,6 +5543,7 @@ function mata(e) {
   chispas(e.x, e.y, COLM[e.t], e.jf ? 60 : e.el ? 24 : 6, e.jf ? 240 : 100);
   if (e.t === 'cantaro') {
     son('muere');
+    anotaEnc('can');
     const q = R();
     if (!G.demo && !G.tab && vienePombero() && R() < 0.12) {
       objeto('tabaco', e.x, e.y);
@@ -5434,6 +5553,8 @@ function mata(e) {
     return;
   }
   G.kills++;
+  anotaEnc('cri');
+  if (e.jf) anotaEnc('jefe');
   son('muere', 0.05);
   if (!G.demo && !G.intro) {
     const c = D.bes[e.t] || 0;
@@ -6657,7 +6778,10 @@ function toma(o) {
   } else if (o.t === 'tabaco') {
     G.tab++;
     texto(G.p.x, G.p.y - 30, 'Tabaco', '#e0b070', 1);
-  } else G.cofre = (G.cofre || 0) + o.v; // si se juntan dos a la vez, se suman
+  } else {
+    G.cofre = (G.cofre || 0) + o.v; // si se juntan dos a la vez, se suman
+    anotaEnc('cof');
+  }
 }
 
 // Mejoras: cartas de subida de nivel y evoluciones.
@@ -6703,6 +6827,7 @@ function aplica(o) {
     G.w[o.k] = o.l;
     if (o.l > 5) {
       son('evo');
+      anotaEnc('evo');
       aviso(ARMAS[o.k].evo);
       explota(260, 40);
       G.flash = 0.6;
@@ -7290,57 +7415,7 @@ function menu() {
   restauraPers();
   revisaLogros();
   nueva(1);
-  const est = totalEst(),
-    tope = Object.keys(DEPTOS).length * 3,
-    hay = leePartida();
-  pant(
-    [
-      cielo(est / tope),
-      h(
-        'div',
-        { cl: 'caja' },
-        h(
-          'div',
-          { cl: 'fichas' },
-          h('span', { 'aria-label': `${est} de ${tope} estrellas` }, '★ ' + est + '/' + tope),
-          chipRacha(),
-          h('span', { cl: 'mon', 'aria-label': D.mon + ' monedas' }, moneda(), String(D.mon))
-        ),
-        h('h1', {}, 'Hasta el alba'),
-        h(
-          'p',
-          {},
-          est >= tope
-            ? 'Amaneció en todo el Paraguay.'
-            : est
-              ? 'Cada estrella que ganás en la ruta acerca el amanecer.'
-              : 'El farol está prendido y algo se mueve en el monte. Aguantá la noche.'
-        )
-      ),
-      h(
-        'div',
-        { cl: 'caja' },
-        hay ? bt('Continuar partida', retomar, 'pr') : null,
-        bt('Jugar', jugar, hay ? '' : 'pr'),
-        jugoHoy()
-          ? null
-          : h('button', { cl: 'bt des-menu', on: desafio }, h('span', {}, 'Desafío del día'), h('small', {}, `${MAPAS[reto(hoyPY()).m].n} con ${PERS[reto(hoyPY()).p].n} · sin jugar`)),
-        h(
-          'nav',
-          { cl: 'iconos' + (NUBE.url ? ' siete' : ' seis') },
-          ico('Tienda', 'mej', abreTienda),
-          ico('Bestiario', 'bes', bestiario),
-          ico('Habilidades', 'hab', habilidades),
-          ico('Logros', 'log', logros),
-          NUBE.url ? ico('Top', 'top', top10) : null,
-          ico('Guía', 'gui', guia),
-          ico('Ajustes', 'aju', ajustes)
-        ),
-        D.part ? null : h('p', { cl: 'nota' }, (tactil() ? 'Mové con un dedo.' : 'Movete con las flechas o WASD.') + ' Las armas atacan solas.')
-      )
-    ],
-    { cl: '', id: 'menu', crudo: 1, raiz: 1 }
-  );
+  menuPatio();
   if (D.aj) avisaAjuste();
   else if (nuevosLogros.length) avisaLogros();
 }
@@ -7380,134 +7455,6 @@ const ico = (t, k, on) => {
   c.setAttribute('aria-hidden', 'true');
   return h('button', { cl: 'ico', on }, c, h('span', {}, t));
 };
-/* Cielo del menú: el sol sube detrás del monte a medida que se juntan estrellas en la ruta. */
-function cielo(p) {
-  const c = document.createElement('canvas'),
-    w = 360,
-    hh = 300,
-    k = Math.min(2, devicePixelRatio || 1);
-  c.width = w * k;
-  c.height = hh * k;
-  c.className = 'cielo';
-  c.setAttribute('aria-hidden', 'true');
-  const g = c.getContext('2d');
-  g.scale(k, k);
-  const mx = (a, b, t) => {
-    const x = parseInt(a.slice(1), 16),
-      y = parseInt(b.slice(1), 16);
-    let s = '#';
-    for (const d of [16, 8, 0]) s += Math.round(((x >> d) & 255) + (((y >> d) & 255) - ((x >> d) & 255)) * t).toString(16).padStart(2, '0');
-    return s;
-  };
-  const q = Math.min(1, p),
-    hz = 232;
-  const f = g.createLinearGradient(0, 0, 0, hz);
-  f.addColorStop(0, mx('#060d1a', '#2a5a8a', q));
-  f.addColorStop(0.6, mx('#0c1a2e', '#e8925a', q * q));
-  f.addColorStop(1, mx('#1a2236', '#ffcf7a', q));
-  g.fillStyle = f;
-  g.fillRect(0, 0, w, hh);
-  // estrellas que se apagan cuando aclara
-  let sd = 7;
-  const rn = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
-  g.fillStyle = '#ffffff';
-  for (let i = 0; i < 60; i++) {
-    g.globalAlpha = (1 - q) * (0.3 + rn() * 0.6);
-    g.fillRect(rn() * w, rn() * hz * 0.85, 1.4, 1.4);
-  }
-  g.globalAlpha = 1;
-  // sol: arranca escondido bajo el horizonte y sube con el progreso
-  const sy = hz + 26 - q * 120,
-    sx = w * 0.62;
-  const hal = g.createRadialGradient(sx, sy, 10, sx, sy, 90 + q * 60);
-  hal.addColorStop(0, `rgba(255,200,110,${0.25 + q * 0.45})`);
-  hal.addColorStop(1, 'rgba(255,170,80,0)');
-  g.fillStyle = hal;
-  g.fillRect(0, 0, w, hh);
-  g.fillStyle = mx('#e8703a', '#ffe08a', q);
-  g.beginPath();
-  g.arc(sx, sy, 24, 0, TAU);
-  g.fill();
-  // cerros y palmeras en silueta
-  const sil = mx('#081013', '#3a2a2a', q * 0.5);
-  g.fillStyle = mx('#0e1a20', '#6a4a42', q * 0.6);
-  g.beginPath();
-  g.moveTo(0, hz - 8);
-  g.quadraticCurveTo(70, hz - 46, 150, hz - 14);
-  g.quadraticCurveTo(230, hz - 40, 300, hz - 18);
-  g.quadraticCurveTo(340, hz - 30, w, hz - 22);
-  g.lineTo(w, hh);
-  g.lineTo(0, hh);
-  g.fill();
-  g.fillStyle = sil;
-  g.beginPath();
-  g.moveTo(0, hz + 6);
-  g.quadraticCurveTo(90, hz - 18, 180, hz + 2);
-  g.quadraticCurveTo(270, hz - 14, w, hz + 4);
-  g.lineTo(w, hh);
-  g.lineTo(0, hh);
-  g.fill();
-  // pindó: tronco que se afina y se curva, hojas arqueadas que caen con hojitas a los costados
-  const palma = (x, y, s, lado = 1) => {
-    const bx = x + 9 * s * lado,
-      tx = x + 7 * s * lado,
-      ty = y - 60 * s;
-    g.fillStyle = g.strokeStyle = sil;
-    g.beginPath();
-    g.moveTo(x - 2.6 * s, y);
-    g.quadraticCurveTo(bx - 2.6 * s, y - 30 * s, tx - 1.4 * s, ty);
-    g.lineTo(tx + 1.4 * s, ty);
-    g.quadraticCurveTo(bx + 2.6 * s, y - 30 * s, x + 2.6 * s, y);
-    g.fill();
-    g.lineCap = 'round';
-    // hojas: [ángulo de salida, largo, cuánto caen]
-    const hojas = [
-      [-1.75, 30, 6],
-      [-1.25, 32, 10],
-      [-2.2, 31, 12],
-      [-0.75, 34, 20],
-      [-2.65, 33, 22],
-      [-0.25, 30, 28],
-      [-3.0, 29, 28],
-      [-1.5, 22, 2]
-    ];
-    for (const [a0, l0, c0] of hojas) {
-      const a = lado < 0 ? -Math.PI - a0 : a0,
-        l = l0 * s,
-        cx = tx + Math.cos(a) * l * 0.55,
-        cy = ty + Math.sin(a) * l * 0.55 - 6 * s,
-        ex = tx + Math.cos(a) * l,
-        ey = ty + Math.sin(a) * l + c0 * s;
-      g.lineWidth = 1.6 * s;
-      g.beginPath();
-      g.moveTo(tx, ty);
-      g.quadraticCurveTo(cx, cy, ex, ey);
-      g.stroke();
-      // hojitas a los dos lados, más cortas hacia la punta e inclinadas hacia abajo
-      g.lineWidth = 0.9 * s;
-      for (let t = 0.14; t < 0.98; t += 0.07) {
-        const px = (1 - t) * (1 - t) * tx + 2 * (1 - t) * t * cx + t * t * ex,
-          py = (1 - t) * (1 - t) * ty + 2 * (1 - t) * t * cy + t * t * ey,
-          dx = 2 * (1 - t) * (cx - tx) + 2 * t * (ex - cx),
-          dy = 2 * (1 - t) * (cy - ty) + 2 * t * (ey - cy),
-          m = Math.hypot(dx, dy) || 1,
-          ux = dx / m,
-          uy = dy / m,
-          lh = (1 - t * 0.7) * 7 * s;
-        for (const sg of [1, -1]) {
-          g.beginPath();
-          g.moveTo(px, py);
-          g.lineTo(px + (-uy * sg * 0.8 + ux * 0.5) * lh, py + (ux * sg * 0.8 + uy * 0.5) * lh + lh * 0.45);
-          g.stroke();
-        }
-      }
-    }
-  };
-  palma(78, hz + 6, 1, -1);
-  palma(100, hz + 4, 0.72, 1);
-  palma(292, hz + 6, 0.9, 1);
-  return c;
-}
 // mapa chico de la ruta: solo colores, el departamento elegido en dorado
 function miniRuta() {
   const c = h('canvas', { cl: 'mini-ruta', 'aria-hidden': 'true' }),
@@ -7707,6 +7654,7 @@ const TEMAS = [
   ['El Top', 'trofeo', 'Compará con otros jugadores quién aguantó más, quién venció más criaturas y quién ganó más plata. En Hoy está el top del desafío del día. Entrá en Top desde el menú y elegí un apodo para aparecer. Gastar monedas no te baja de puesto.'],
   ['Logros', 'medalla', 'Medallas por lo que vas haciendo: ganar noches, juntar estrellas, vencer criaturas, evolucionar armas y más. Cada una da monedas una sola vez. Lo que ya habías hecho antes también cuenta. Están en Logros, en el menú, con lo que te falta para cada una.'],
   ['Desafío del día', 'calendario', 'Todos los días hay una noche nueva, igual para todos: el mismo lugar, el mismo personaje y las mismas variantes. Se juega sin mejoras, sin herrería y sin provista, así gana el que mejor juega. Vale lo que aguantes y podés intentarlo todas las veces que quieras. La primera vez de cada día que aguantás 1 minuto da monedas. Si lo jugás días seguidos sumás racha (la llama de arriba en el menú): cada 3 días te da un premio extra que crece, de 100 hasta 300 monedas. Si un día no lo jugás, la racha vuelve a cero. Cambia a la medianoche de Paraguay.'],
+  ['Encargos', 'cartas', 'En el cartel del patio hay tres pedidos por día. Los de vencer, romper, abrir o evolucionar suman en todas las noches del día, también en el desafío; los que dicen «en una noche» valen por la mejor. Cuando cumplís uno, tocá el cartel y cobrá. Si te olvidás, se cobra solo al otro día. Cambian a la medianoche de Paraguay.'],
   ['Pausa', 'terere', 'Con el botón de arriba a la derecha, o Esc en computadora.']
 ];
 function guia() {
@@ -8412,6 +8360,7 @@ function perder() {
     tabla(),
     abrio(),
     bloqueLogros(),
+    bloqueEnc(),
     avG(),
     rev,
     bt('Otra vez', empezar, rev && D.mon >= costoRev() ? '' : 'pr'),
@@ -8441,6 +8390,7 @@ function victoria() {
       tabla(),
       abrio(),
       bloqueLogros(),
+      bloqueEnc(),
       avG(),
       bt(
         'Seguir sin fin',
@@ -9742,6 +9692,7 @@ function anotaLogro(k, suma) {
 function logrosVivo(dt) {
   if ((G.lgT = (G.lgT || 0) + dt) < 1) return;
   G.lgT = 0;
+  encVivo();
   if (G.ta) D.lc.sf = Math.max(lc('sf'), (G.t - G.ta) | 0);
   const ev = (D.lc.ev = D.lc.ev || {});
   for (const k in G.w) if (G.w[k] > 5) ev[k] = 1;
@@ -9924,6 +9875,384 @@ function practicar() {
   empezar();
 }
 $('#intro button').addEventListener('click', () => modo === 'juego' && G.intro && finIntro());
+
+// Encargos: tres pedidos por día que dan monedas.
+/* ───────── encargos ─────────
+   Cada personaje tiene dos pedidos que se turnan un día cada uno, así mañana nunca se repite uno de hoy.
+   El día va por la hora de Paraguay, como el desafío.
+   k: nombre en el guardado, q: quién pide, t: texto, e: qué se cuenta, m: meta, p: premio.
+   «min» y «niv» valen por el mejor de una sola noche; lo demás se suma en todo el día.
+   D.enc = { d: día, v: avance de cada uno, c: cobrados, a: lo de otro día que se cobró solo } */
+const ENCARGOS = [
+  { k: 'cri', q: 'tomasa', t: 'Vencé 1.500 criaturas', e: 'cri', m: 1500, p: 20 },
+  { k: 'can', q: 'tomasa', t: 'Rompé 20 cántaros', e: 'can', m: 20, p: 20 },
+  { k: 'jefe', q: 'blas', t: 'Vencé a un jefe', e: 'jefe', m: 1, p: 30 },
+  { k: 'jefes', q: 'blas', t: 'Vencé a 2 jefes', e: 'jefe', m: 2, p: 40 },
+  { k: 'evo', q: 'ramon', t: 'Evolucioná un arma', e: 'evo', m: 1, p: 40 },
+  { k: 'cof', q: 'ramon', t: 'Abrí 3 cofres', e: 'cof', m: 3, p: 20 },
+  { k: 'min', q: 'jacinta', t: 'Aguantá 6 minutos en una noche', e: 'min', m: 6, p: 20 },
+  { k: 'niv', q: 'jacinta', t: 'Llegá al nivel 15 en una noche', e: 'niv', m: 15, p: 20 }
+];
+function encargosDe(dia) {
+  const n = Math.round(Date.parse(dia) / DIA);
+  return baraja(Object.keys(PERS), semilla('encargos' + dia))
+    .slice(0, 3)
+    .map(q => {
+      const l = ENCARGOS.filter(o => o.q === q);
+      return l[(n + Object.keys(PERS).indexOf(q)) % l.length];
+    });
+}
+const encV = o => Math.min(o.m, D.enc.v[o.k] | 0);
+const encListo = o => encV(o) >= o.m && !D.enc.c[o.k];
+let encHoy = [], // los tres de D.enc.d
+  encDia = '';
+/* pone al día los encargos. Lo cumplido y sin cobrar de un día que ya pasó se cobra solo.
+   Si el teléfono tenía el reloj adelantado y ya cobró, hoy no se vuelve a pagar. */
+function alDiaEnc() {
+  const hoy = hoyPY(),
+    e = D.enc;
+  if (e.d !== hoy || !e.v || !e.c) {
+    const c = {};
+    let a = 0;
+    if (e.d && e.v && e.c) {
+      if (e.d < hoy) for (const o of encargosDe(e.d)) a += encListo(o) ? o.p : 0;
+      else if (Object.keys(e.c).length) for (const o of encargosDe(hoy)) c[o.k] = 1;
+    }
+    D.mon += a;
+    D.gan += a;
+    D.enc = { d: hoy, v: {}, c, a };
+    guardar();
+  }
+  if (encDia !== hoy) {
+    encDia = hoy;
+    encHoy = encargosDe(hoy);
+  }
+}
+/* anota algo que pasó en la noche. En la introducción, la práctica y la escena del menú no cuenta. */
+function anotaEnc(e, n = 1) {
+  if (G.demo || G.intro) return;
+  if (!D.enc.d || !encDia) alDiaEnc();
+  for (const o of encHoy) {
+    if (o.e !== e) continue;
+    const v = D.enc.v[o.k] | 0,
+      x = e === 'min' || e === 'niv' ? Math.max(v, n) : v + n;
+    if (v >= o.m || x === v) continue;
+    D.enc.v[o.k] = x;
+    if (x < o.m || D.enc.c[o.k]) continue;
+    G.cola.push({ t: Math.max(G.t + 0.3, ...G.cola.map(c => c.t + 2.2)), s: `Encargo cumplido: +${o.p} monedas en el menú` });
+    son('evo');
+  }
+}
+/* una vez por segundo: el cambio de día y lo que se mide sobre la marcha */
+function encVivo() {
+  alDiaEnc();
+  anotaEnc('min', Math.floor(G.t / 60));
+  anotaEnc('niv', G.lv);
+}
+function cobraEnc(o) {
+  alDiaEnc();
+  if (!encHoy.includes(o) || !encListo(o)) return false;
+  D.enc.c[o.k] = 1;
+  D.mon += o.p;
+  D.gan += o.p;
+  guardar();
+  return true;
+}
+function encargos() {
+  alDiaEnc();
+  const cierra = () => {
+      quitaHoja(f);
+      menu();
+    },
+    a = D.enc.a,
+    f = h(
+      'div',
+      { cl: 'hoja-fondo', on: e => e.target === f && cierra() },
+      h(
+        'div',
+        { cl: 'hoja', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Encargos de hoy' },
+        h('button', { cl: 'cerrar', on: cierra, 'aria-label': 'Cerrar' }, '✕'),
+        h('h3', {}, 'Encargos de hoy'),
+        encHoy.map(o => {
+          const v = encV(o);
+          return h(
+            'div',
+            { cl: 'enc' },
+            cara(o.q),
+            h(
+              'div',
+              {},
+              h('small', {}, PERS[o.q].n + ' te pide'),
+              h('b', {}, o.t),
+              h('div', { cl: 'barrita', role: 'img', 'aria-label': `${v} de ${o.m}` }, h('i', { style: `width:${(v / o.m) * 100}%` }), h('span', {}, `${v} / ${o.m}`))
+            ),
+            h(
+              'button',
+              {
+                cl: 'precio',
+                disabled: !encListo(o),
+                on(e) {
+                  cobraEnc(o);
+                  e.currentTarget.disabled = true;
+                  e.currentTarget.textContent = D.enc.c[o.k] ? 'Cobrado' : `+${o.p}`;
+                }
+              },
+              D.enc.c[o.k] ? 'Cobrado' : encListo(o) ? `Cobrar ${o.p}` : `+${o.p}`
+            )
+          );
+        }),
+        h('p', { cl: 'nota' }, (a ? `Te quedaron ${a} monedas sin cobrar del último día: ya las tenés. ` : '') + 'Mañana hay tres nuevos.')
+      )
+    );
+  ponHoja(f);
+}
+/* en la pantalla final: los cumplidos que esperan en el menú */
+function bloqueEnc() {
+  const l = encHoy.filter(encListo);
+  return l.length ? h('p', { cl: 'mon' }, `${l.length > 1 ? 'Encargos cumplidos' : 'Encargo cumplido'}: cobrá ${l.reduce((s, o) => s + o.p, 0)} monedas en el menú`) : null;
+}
+
+// Menú principal: el patio de un rancho, donde cada cosa abre una pantalla.
+/* ───────── el patio ───────── */
+const acostado = () => matchMedia('(max-height:520px) and (orientation:landscape)').matches;
+const fichas = () =>
+  h(
+    'div',
+    { cl: 'fichas' },
+    h('span', { 'aria-label': `${totalEst()} de ${NDEP * 3} estrellas` }, `★ ${totalEst()}/${NDEP * 3}`),
+    chipRacha(),
+    h('span', { cl: 'mon', 'aria-label': D.mon + ' monedas' }, moneda(), miles(D.mon))
+  );
+const dosR = (t, s, on, cl = '') => h('button', { cl: 'bt dos-r ' + cl, on }, h('span', {}, t), h('small', {}, s));
+const subDes = () => {
+  const o = reto(hoyPY());
+  return `${MAPAS[o.m].n} con ${PERS[o.p].n} · ${jugoHoy() ? 'tu mejor: ' + fmt(mejorHoy()) : 'sin jugar'}`;
+};
+/* el dibujo del patio: rancho, árbol, mesa, tronco, poste y fogón */
+function patio(L) {
+  const c = h('canvas', { cl: 'patio', 'aria-hidden': 'true' }),
+    k = Math.min(2, devicePixelRatio || 1),
+    w = innerWidth,
+    hh = innerHeight,
+    g = c.getContext('2d');
+  c.width = w * k;
+  c.height = hh * k;
+  g.scale(k, k);
+  const Y = L.suelo,
+    f = g.createLinearGradient(0, 0, 0, Y);
+  f.addColorStop(0, '#071a24');
+  f.addColorStop(1, '#1f5560');
+  g.fillStyle = f;
+  g.fillRect(0, 0, w, hh);
+  const r = semilla('patio');
+  g.fillStyle = '#e8fff4';
+  for (let i = 0; i < 60; i++) {
+    g.globalAlpha = 0.25 + r() * 0.6;
+    g.fillRect(r() * w, r() * Y * 0.8, 1.5, 1.5);
+  }
+  g.globalAlpha = 1;
+  // luna
+  ov(g, L.luna[0], L.luna[1], 21, 21, '#f6ecc8');
+  ov(g, L.luna[0] - 6, L.luna[1] - 4, 4, 3, '#dccf9f');
+  ov(g, L.luna[0] + 6, L.luna[1] + 6, 5, 4, '#dccf9f');
+  // monte de fondo
+  for (const [dy, col, a] of [[-26, '#174048', 20], [-8, '#0f2e35', 15]]) {
+    g.fillStyle = col;
+    g.beginPath();
+    g.moveTo(0, Y + 10);
+    for (let x = -10; x <= w + 20; x += 22) g.arc(x, Y + dy, a + r() * 9, Math.PI, 0);
+    g.lineTo(w, Y + 10);
+    g.fill();
+  }
+  // piso de tierra colorada
+  const t = g.createLinearGradient(0, Y, 0, hh);
+  t.addColorStop(0, '#8a3f26');
+  t.addColorStop(1, '#3a1a14');
+  g.fillStyle = t;
+  g.fillRect(0, Y, w, hh - Y);
+  g.fillStyle = '#5a2618';
+  for (let i = 0; i < 46; i++) ov(g, r() * w, Y + 6 + r() * (hh - Y), 2 + r() * 5, 1 + r() * 1.6, '#5a261880');
+  const luz = (x, y, R0, a) => {
+    const q = g.createRadialGradient(x, y, 2, x, y, R0);
+    q.addColorStop(0, `rgba(255,186,96,${a})`);
+    q.addColorStop(1, 'rgba(255,150,60,0)');
+    g.fillStyle = q;
+    g.fillRect(x - R0, y - R0, R0 * 2, R0 * 2);
+  };
+  const en = (p, dib) => {
+    g.save();
+    g.translate(p[0], p[1]);
+    g.scale(L.e, L.e);
+    dib();
+    g.restore();
+  };
+  const som = (x, y, a) => ov(g, x, y, a, a * 0.2, '#2a100a90');
+  // rancho: pared de adobe, puerta con luz y techo de paja
+  en(L.rancho, () => {
+    som(0, 2, 92);
+    pa(g, 'M-74 0V-62H74V0Z', '#c98a5a');
+    pa(g, 'M30 0V-62H74V0Z', '#a86a44');
+    for (let i = 0; i < 9; i++) li(g, `M${-70 + i * 17} ${-12 - (i % 3) * 17}h9`, '#9a5f3c', 1.6);
+    pa(g, 'M-22 0V-46H14V0Z', '#5a2f1c');
+    pa(g, 'M-18 0V-42H10V0Z', '#ffd27a');
+    pa(g, 'M-18 -16H10V-12H-18Z', '#7a4526');
+    pa(g, 'M-62 -44H-38V-24H-62Z', '#5a2f1c');
+    pa(g, 'M-59 -41H-41V-27H-59Z', '#ffd27a');
+    li(g, 'M-50 -41V-27', '#5a2f1c', 2);
+    pa(g, 'M-94 -54L-58 -104H58L94 -54Z', '#b8924e');
+    pa(g, 'M22 -104H58L94 -54H40Z', '#8f6c36');
+    for (let i = 0; i < 17; i++) li(g, `M${-56 + i * 7} -103L${-90 + i * 11.2} -55`, i % 2 ? '#d3ae66' : '#8a6632', 1.4);
+    pa(g, 'M-61 -107H61V-100H-61Z', '#7a5426');
+    li(g, 'M-84 -54V0M84 -54V0', '#5a3420', 5);
+    g.drawImage(IS.farol, 46, -56, 26, 26);
+  });
+  luz(L.rancho[0] - 4 * L.e, L.rancho[1] - 14 * L.e, 95 * L.e, 0.5);
+  // lapacho en flor, con las medallas colgadas
+  en(L.arbol, () => {
+    som(0, 2, 44);
+    pa(g, 'M-9 0Q-5 -40 -14 -76L-4 -70Q0 -90 4 -70L16 -80Q6 -40 10 0Z', '#4a2a1e');
+    const fl = [[-34, -92, 26], [0, -112, 32], [34, -94, 27], [-14, -84, 23], [18, -82, 23]];
+    for (const [x, y, a] of fl) ov(g, x, y + 4, a, a * 0.85, '#8a3563');
+    for (const [x, y, a] of fl) ov(g, x - 3, y - 2, a * 0.88, a * 0.7, '#c9588f');
+    for (let i = 0; i < 34; i++) ov(g, -52 + r() * 104, -132 + r() * 60, 2.6, 2.2, '#f29ac0');
+    for (const [x, y] of [[-34, -66], [0, -60], [32, -66]]) {
+      li(g, `M${x} ${y - 14}V${y}`, '#e8d9b0', 1.2);
+      g.drawImage(IS.medalla, x - 12, y - 4, 24, 24);
+    }
+  });
+  // mesa con el libro
+  en(L.mesa, () => {
+    som(0, 2, 40);
+    li(g, 'M-28 -26L-32 0M28 -26L32 0', '#4a2a1a', 5);
+    pa(g, 'M-40 -34H40V-25H-40Z', '#9a6238');
+    pa(g, 'M-40 -28H40V-25H-40Z', '#6a3f22');
+    g.drawImage(IS.libro, -28, -68, 40, 40);
+    g.drawImage(IS.terere, 10, -60, 27, 27);
+  });
+  // tronco con el machete clavado
+  en(L.tronco, () => {
+    som(0, 2, 34);
+    pa(g, 'M-25 -24V-4Q0 8 25 -4V-24Z', '#6a4028');
+    ov(g, 0, -24, 25, 8, '#c08a54');
+    ov(g, 0, -24, 15, 4.6, '#a06c3c');
+    ov(g, 0, -24, 6, 2, '#c08a54');
+    g.save();
+    g.translate(2, -44);
+    g.rotate(2.45);
+    g.drawImage(IS.machete, -24, -24, 48, 48);
+    g.restore();
+  });
+  // cartel con los encargos
+  en(L.cartel, () => {
+    som(0, 2, 40);
+    li(g, 'M-30 -20V0M30 -20V0', '#4a2a1a', 6);
+    pa(g, 'M-48 -78H48V-18H-48Z', '#6a4028');
+    pa(g, 'M-43 -73H43V-23H-43Z', '#8a5a34');
+    encHoy.forEach((o, i) => {
+      g.save();
+      g.translate(-27 + i * 27, -49);
+      g.rotate([-0.06, 0.04, -0.03][i]);
+      pa(g, 'M-11 -17H11V17H-11Z', encListo(o) ? '#ffd27a' : '#f4e8d0');
+      li(g, 'M-7 -6H7M-7 0H7M-7 6H3', '#7a5a40', 1.8);
+      ov(g, 0, -15, 2.4, 2.4, '#b4452c');
+      g.restore();
+    });
+  });
+  // fogón
+  luz(L.fogon[0], L.fogon[1] - 10, 170 * L.e, 0.55);
+  en(L.fogon, () => {
+    som(0, 4, 36);
+    for (let i = 0; i < 8; i++) ov(g, Math.cos(i * 0.785) * 25, Math.sin(i * 0.785) * 8, 6, 4.4, i % 2 ? '#7a6a62' : '#94847a');
+    li(g, 'M-16 1L16 -6M-16 -6L16 1', '#4a2a1a', 6);
+    pa(g, 'M-15 -3Q-22 -22 -8 -32Q-9 -20 -2 -24Q-4 -42 8 -52Q5 -36 14 -28Q22 -16 14 -3Z', '#ff8a30');
+    pa(g, 'M-8 -3Q-11 -15 -3 -20Q1 -30 5 -32Q4 -20 9 -14Q11 -6 7 -3Z', '#ffd86a');
+  });
+  en(L.pj, () => {
+    som(0, 0, 24);
+    g.drawImage(SP[D.p], -SP[D.p].width / 4, -74, SP[D.p].width / 2, SP[D.p].height / 2);
+  });
+  luz(L.fogon[0], L.fogon[1] - 20, 80 * L.e, 0.3);
+  return c;
+}
+function menuPatio() {
+  const hay = leePartida();
+  alDiaEnc();
+  pant(
+    [
+      h(
+        'header',
+        {},
+        fichas(),
+        h(
+          'div',
+          { cl: 'tit' },
+          h('h1', {}, 'Hasta el alba'),
+          h('div', { cl: 'chis' }, NUBE.url ? ico('Top', 'top', top10) : null, ico('Guía', 'gui', guia), ico('Ajustes', 'aju', ajustes))
+        )
+      ),
+      h(
+        'main',
+        {},
+        D.part ? null : h('p', { cl: 'nota' }, (tactil() ? 'Mové con un dedo.' : 'Movete con las flechas o WASD.') + ' Las armas atacan solas.'),
+        hay ? dosR('Continuar', `${dondeGuardada(hay)} con ${PERS[hay.q].n} · ${fmt(hay.t)}`, retomar, 'pr') : null,
+        bt('Jugar', jugar, hay ? '' : 'pr'),
+        dosR('Desafío del día', subDes(), desafio)
+      )
+    ],
+    { cl: '', id: 'menu', crudo: 1, raiz: 1 }
+  );
+  ponPatio();
+}
+/* dibuja el patio en lo que queda libre entre el título y los botones, y pone encima lo que se toca */
+function ponPatio() {
+  const p = $('#menu');
+  if (!p) return;
+  p.querySelectorAll('.patio,.brasa,.lug').forEach(e => e.remove());
+  const m = p.querySelector('main'),
+    zt = TXT[D.txt] || 1,
+    a = acostado(),
+    y0 = p.querySelector('header').getBoundingClientRect().bottom,
+    alto = () => (a ? innerHeight : m.getBoundingClientRect().top) - y0;
+  // con poco lugar, Jugar y Desafío van en el mismo renglón
+  m.classList.remove('junto');
+  if (!a && alto() < 340) m.classList.add('junto');
+  const al = alto() - (a ? 0 : 12 * zt), // el nombre de abajo no toca los botones
+    e = a ? Math.min(1, m.getBoundingClientRect().left / 560, al / 300) : Math.min(1.5, innerWidth / 375, al / 500),
+    // en pantallas anchas las cosas quedan juntas, al medio
+    w = a ? m.getBoundingClientRect().left : Math.min(innerWidth, Math.max(620 * e, 340)),
+    x0 = a ? 0 : (innerWidth - w) / 2,
+    P = (x, y) => [x0 + w * x, y0 + al * y],
+    L = {
+      e,
+      suelo: P(0, a ? 0.4 : 0.42)[1],
+      ...(a
+        ? { luna: P(0.55, 0.1), rancho: P(0.22, 0.52), cartel: P(0.55, 0.5), arbol: P(0.84, 0.5), mesa: P(0.14, 0.89), fogon: P(0.42, 0.87), pj: P(0.57, 0.9), tronco: P(0.84, 0.89) }
+        : { luna: P(0.55, 0.12), rancho: P(0.29, 0.5), arbol: P(0.79, 0.485), cartel: P(0.77, 0.73), mesa: P(0.18, 0.715), tronco: P(0.18, 0.92), fogon: P(0.44, 0.88), pj: P(0.61, 0.905) })
+    },
+    px = v => (v / zt).toFixed(1) + 'px',
+    // cada lugar ocupa lo que mide su dibujo; el nombre va al pie
+    lugar = ([x, y], an, al, t, on, cl = '') => {
+      const lw = Math.max(46, an * e),
+        lh = Math.max(46, al * e + 22 * zt);
+      return h('button', { cl: 'lug ' + cl, on, style: `left:${px(x - lw / 2)};top:${px(y + 22 * zt - lh)};width:${px(lw)};height:${px(lh)}` }, h('span', {}, t));
+    },
+    listo = encHoy.some(encListo);
+  p.style.setProperty('--lf', px(Math.max(14, Math.min(15 * zt, w * (a ? 0.042 : 0.05))))); // los nombres, sin pasarse del lugar que hay
+  p.prepend(patio(L), h('i', { cl: 'brasa', style: `left:${px(L.fogon[0])};top:${px(L.fogon[1] - 20 * e)};width:${px(190 * e)}` }));
+  m.before(
+    lugar(L.rancho, 160, 100, 'Tienda', abreTienda),
+    lugar(L.arbol, 110, 130, 'Logros', logros),
+    lugar(L.mesa, 100, 66, 'Bestiario', bestiario),
+    lugar(L.tronco, 100, 66, 'Habilidades', habilidades),
+    lugar(L.cartel, 104, 78, !listo ? 'Encargos' : e < 0.9 || zt > 1 ? 'Cobrar' : 'Cobrá tu encargo', encargos, listo ? 'listo' : '')
+  );
+}
+// al girar el teléfono se acomoda sin rearmar la pantalla: una ficha abierta queda como está
+let giro = 0;
+addEventListener('resize', () => {
+  cancelAnimationFrame(giro);
+  giro = requestAnimationFrame(ponPatio);
+});
 
 // Escena: dibujo de la escena en cada cuadro.
 /* ───────── dibujo de la escena ───────── */
@@ -10917,8 +11246,8 @@ function ciclo(now) {
   }
   if (modo !== 'juego' || G.t < 0.5) calienta();
   musica();
-  // detrás de un menú la escena casi no se ve: alcanza con pocos cuadros
-  const cada = modo === 'juego' ? 0 : enMenu ? 30 : 250;
+  // detrás de un menú la escena casi no se ve (el patio la tapa entera): alcanza con pocos cuadros
+  const cada = modo === 'juego' ? 0 : 250;
   if (!ultDib || now - ultDib >= cada) dibuja(now);
 }
 if (TEST)

@@ -17,6 +17,8 @@ El código fuente está en `src/`. El archivo `index.html` se genera a partir de
 | `src/js/11d-tienda.js` | Tienda del menú: Mejoras, Herrería y Provista, con sus precios |
 | `src/js/11b-ruta.js` | Ruta del alba: departamentos, retos y estrellas |
 | `src/js/11c-top.js` | Top de jugadores en línea |
+| `src/js/11h-encargos.js` | Encargos del día: pedidos, metas y premios |
+| `src/js/11i-patio.js` | Menú principal: el patio del rancho |
 | `supabase/top.sql` | Tabla y funciones del Top en Supabase |
 | `sw.js` | Guarda el juego en el teléfono para usarlo sin conexión |
 | `manifest.webmanifest` | Nombre, íconos y capturas para instalar la app |

@@ -42,8 +42,8 @@ function ciclo(now) {
   }
   if (modo !== 'juego' || G.t < 0.5) calienta();
   musica();
-  // detrás de un menú la escena casi no se ve: alcanza con pocos cuadros
-  const cada = modo === 'juego' ? 0 : enMenu ? 30 : 250;
+  // detrás de un menú la escena casi no se ve (el patio la tapa entera): alcanza con pocos cuadros
+  const cada = modo === 'juego' ? 0 : 250;
   if (!ultDib || now - ultDib >= cada) dibuja(now);
 }
 if (TEST)

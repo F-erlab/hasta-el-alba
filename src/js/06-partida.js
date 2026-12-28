@@ -424,6 +424,7 @@ function mata(e) {
   chispas(e.x, e.y, COLM[e.t], e.jf ? 60 : e.el ? 24 : 6, e.jf ? 240 : 100);
   if (e.t === 'cantaro') {
     son('muere');
+    anotaEnc('can');
     const q = R();
     if (!G.demo && !G.tab && vienePombero() && R() < 0.12) {
       objeto('tabaco', e.x, e.y);
@@ -433,6 +434,8 @@ function mata(e) {
     return;
   }
   G.kills++;
+  anotaEnc('cri');
+  if (e.jf) anotaEnc('jefe');
   son('muere', 0.05);
   if (!G.demo && !G.intro) {
     const c = D.bes[e.t] || 0;
