@@ -925,36 +925,6 @@ function cofreAnimado() {
     h('div', { cl: 'cofre-tapa' }, pieza(0, 22.5))
   );
 }
-function pausa() {
-  if (modo !== 'juego' || G.fin > 0) return;
-  modo = 'pausa';
-  sueltaJ();
-  if (G.intro) return pausaIntro();
-  pant([
-    h('h2', {}, 'En pausa'),
-    bt('Seguir', sigue, 'pr'),
-    ...Object.keys(G.w).map(k => cartaO2(k)),
-    llevas(),
-    bt('Guardar y salir al menú', guardaYSale),
-    bt('Abandonar la noche', confirma)
-  ]);
-}
-const cartaO2 = k => {
-  const l = G.w[k],
-    w = ARMAS[k];
-  return h(
-    'div',
-    { cl: 'carta' + (l > 5 ? ' evo' : '') },
-    icono(k, l > 5),
-    h(
-      'div',
-      {},
-      h('h3', {}, (l > 5 ? w.evo : w.n) + ' ', l < 6 ? niv(l) : null),
-      h('p', {}, l > 5 ? w.ed : 'Evoluciona con: ' + PASIVOS[w.pas].n + (G.ps[w.pas] ? ' (ya lo tenés)' : '')),
-      hj(k) ? h('small', {}, textoHerr(k)) : null
-    )
-  );
-};
 function cuentas() {
   borraPartida();
   const seg = G.ta ? G.ta + (G.t - G.ta) * SINFIN : G.t,

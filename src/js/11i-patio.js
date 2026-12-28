@@ -25,10 +25,9 @@ function tono(l, q) {
     b = v(l[n + 1]);
   return `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * t)).join()})`;
 }
-/* el piso: pasto, con la tierra colorada solo donde se pisa. Los colores siguen al cielo (q) */
-function pisoPatio(g, L, w, hh, q) {
-  const r = semilla('suelo'),
-    e = L.e,
+/* el pasto, desde el horizonte (L.suelo) hasta abajo. Los colores siguen al cielo (q) */
+function pastoPatio(g, L, w, hh, q, r) {
+  const e = L.e,
     Y = L.suelo,
     t = g.createLinearGradient(0, Y, 0, hh);
   t.addColorStop(0, tono(['#23503a', '#3a5c3e', '#7c9446'], q));
@@ -50,6 +49,13 @@ function pisoPatio(g, L, w, hh, q) {
     const v = r();
     pasto(r() * w, Y + 8 + v * (hh - Y - 8), (0.6 + v * 0.7) * Math.max(0.7, e));
   }
+}
+/* el piso: pasto, con la tierra colorada solo donde se pisa */
+function pisoPatio(g, L, w, hh, q) {
+  const r = semilla('suelo'),
+    e = L.e,
+    Y = L.suelo;
+  pastoPatio(g, L, w, hh, q, r);
   // tierra pisada: un caminito de la puerta al fogón, que se ensancha al acercarse, y un claro bajo cada cosa
   const [fx, fy] = L.fogon,
     px = L.rancho[0] - 4 * e,
@@ -104,18 +110,9 @@ function gallina(g, [x, y], e) {
   }
   g.restore();
 }
-/* el dibujo del patio: rancho, árbol, mesa, tronco, poste y fogón */
-function patio(L) {
-  const c = h('canvas', { cl: 'patio', 'aria-hidden': 'true' }),
-    k = Math.min(2, devicePixelRatio || 1),
-    w = innerWidth,
-    hh = innerHeight,
-    g = c.getContext('2d');
-  c.width = w * k;
-  c.height = hh * k;
-  g.scale(k, k);
+/* el cielo y el monte de fondo: q va de 0 (noche) a 1 (amanecer) */
+function cieloPatio(g, L, w, hh, q, r) {
   const Y = L.suelo,
-    q = amanecer(),
     f = g.createLinearGradient(0, 0, 0, Y);
   // cada altura del cielo: de noche, a mitad de la ruta y con todo ganado
   f.addColorStop(0, tono(['#071a24', '#14284f', '#2b3f73'], q));
@@ -124,7 +121,6 @@ function patio(L) {
   f.addColorStop(1, tono(['#1f5560', '#c47a72', '#ffd07a'], q));
   g.fillStyle = f;
   g.fillRect(0, 0, w, hh);
-  const r = semilla('patio');
   // las estrellas y la luna se apagan a medida que aclara
   g.fillStyle = '#e8fff4';
   for (let i = 0; i < 60; i++) {
@@ -161,14 +157,36 @@ function patio(L) {
     g.lineTo(w, Y + 10);
     g.fill();
   }
+}
+function luzPatio(g, x, y, R0, a) {
+  const q = g.createRadialGradient(x, y, 2, x, y, R0);
+  q.addColorStop(0, `rgba(255,186,96,${a})`);
+  q.addColorStop(1, 'rgba(255,150,60,0)');
+  g.fillStyle = q;
+  g.fillRect(x - R0, y - R0, R0 * 2, R0 * 2);
+}
+/* las piedras, los leños y la llama del fogón */
+function fuegoPatio(g) {
+  for (let i = 0; i < 8; i++) ov(g, Math.cos(i * 0.785) * 25, Math.sin(i * 0.785) * 8, 6, 4.4, i % 2 ? '#7a6a62' : '#94847a');
+  li(g, 'M-16 1L16 -6M-16 -6L16 1', '#4a2a1a', 6);
+  pa(g, 'M-15 -3Q-22 -22 -8 -32Q-9 -20 -2 -24Q-4 -42 8 -52Q5 -36 14 -28Q22 -16 14 -3Z', '#ff8a30');
+  pa(g, 'M-8 -3Q-11 -15 -3 -20Q1 -30 5 -32Q4 -20 9 -14Q11 -6 7 -3Z', '#ffd86a');
+}
+/* el dibujo del patio: rancho, árbol, mesa, tronco, poste y fogón */
+function patio(L) {
+  const c = h('canvas', { cl: 'patio', 'aria-hidden': 'true' }),
+    k = Math.min(2, devicePixelRatio || 1),
+    w = innerWidth,
+    hh = innerHeight,
+    g = c.getContext('2d');
+  c.width = w * k;
+  c.height = hh * k;
+  g.scale(k, k);
+  const q = amanecer(),
+    r = semilla('patio');
+  cieloPatio(g, L, w, hh, q, r);
   pisoPatio(g, L, w, hh, q);
-  const luz = (x, y, R0, a) => {
-    const q = g.createRadialGradient(x, y, 2, x, y, R0);
-    q.addColorStop(0, `rgba(255,186,96,${a})`);
-    q.addColorStop(1, 'rgba(255,150,60,0)');
-    g.fillStyle = q;
-    g.fillRect(x - R0, y - R0, R0 * 2, R0 * 2);
-  };
+  const luz = (...a) => luzPatio(g, ...a);
   const en = (p, dib) => {
     g.save();
     g.translate(p[0], p[1]);
@@ -259,10 +277,7 @@ function patio(L) {
   luz(L.fogon[0], L.fogon[1] - 10, 170 * L.e, 0.55);
   en(L.fogon, () => {
     som(0, 4, 36);
-    for (let i = 0; i < 8; i++) ov(g, Math.cos(i * 0.785) * 25, Math.sin(i * 0.785) * 8, 6, 4.4, i % 2 ? '#7a6a62' : '#94847a');
-    li(g, 'M-16 1L16 -6M-16 -6L16 1', '#4a2a1a', 6);
-    pa(g, 'M-15 -3Q-22 -22 -8 -32Q-9 -20 -2 -24Q-4 -42 8 -52Q5 -36 14 -28Q22 -16 14 -3Z', '#ff8a30');
-    pa(g, 'M-8 -3Q-11 -15 -3 -20Q1 -30 5 -32Q4 -20 9 -14Q11 -6 7 -3Z', '#ffd86a');
+    fuegoPatio(g);
   });
   en(L.pj, () => {
     som(0, 0, 24);
@@ -348,5 +363,8 @@ function ponPatio() {
 let giro = 0;
 addEventListener('resize', () => {
   cancelAnimationFrame(giro);
-  giro = requestAnimationFrame(ponPatio);
+  giro = requestAnimationFrame(() => {
+    ponPatio();
+    ponPausa();
+  });
 });

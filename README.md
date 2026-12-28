@@ -19,6 +19,7 @@ El código fuente está en `src/`. El archivo `index.html` se genera a partir de
 | `src/js/11c-top.js` | Top de jugadores en línea |
 | `src/js/11h-encargos.js` | Encargos del día: pedidos, metas y premios |
 | `src/js/11i-patio.js` | Menú principal: el patio del rancho |
+| `src/js/11j-pausa.js` | Pausa: el descanso junto al fogón |
 | `supabase/top.sql` | Tabla y funciones del Top en Supabase |
 | `sw.js` | Guarda el juego en el teléfono para usarlo sin conexión |
 | `manifest.webmanifest` | Nombre, íconos y capturas para instalar la app |

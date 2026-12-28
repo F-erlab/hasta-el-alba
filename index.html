@@ -2188,6 +2188,211 @@ body:has(#ui > *) #franja { visibility: hidden; }
   }
 }
 
+/* ───── Pausa: descanso junto al fogón (11j-pausa.js) ───── */
+#pausa {
+  --lado: calc(16px / var(--zt, 1));
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) auto;
+  grid-template-areas: 'tit fogon' 'cuerpo cuerpo' 'pie pie';
+  align-items: stretch;
+  gap: 0 10px;
+  /* en pantallas anchas todo queda en una columna, al medio */
+  padding: calc(env(safe-area-inset-top) + 14px) max(calc(env(safe-area-inset-right) + var(--lado)), calc(50% - 260px)) calc(env(safe-area-inset-bottom) + 18px) max(calc(env(safe-area-inset-left) + var(--lado)), calc(50% - 260px));
+  overflow: hidden;
+  background: var(--noche);
+}
+#pausa > :not(.patio) {
+  position: relative;
+}
+#pausa > header {
+  grid-area: tit;
+  align-self: center;
+}
+#pausa h2 {
+  color: var(--farol);
+  font-size: min(40px, calc(11.5vw / var(--zt, 1)));
+  white-space: nowrap;
+  text-shadow: 0 2px 0 #3a1a08, 0 0 24px #000a;
+}
+#pausa > header p {
+  color: var(--hueso);
+  font-weight: 600;
+  text-shadow: 0 1px 4px #000;
+}
+.pau-fogon {
+  grid-area: fogon;
+  width: calc(136px / var(--zt, 1));
+  height: calc(min(118px, 17vh) / var(--zt, 1));
+}
+.pau-cuerpo {
+  grid-area: cuerpo;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  /* se desvanece en los bordes: se nota que hay más para deslizar */
+  mask-image: linear-gradient(#0000, #000 12px calc(100% - 22px), #0000);
+  -webkit-mask-image: linear-gradient(#0000, #000 12px calc(100% - 22px), #0000);
+}
+.pau-cuerpo > * {
+  flex: none;
+}
+.pau-datos {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px 7px;
+  text-align: center;
+  border-radius: 12px;
+  background: #071a24d8;
+  font-size: 13px;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.pau-datos b {
+  display: block;
+  color: var(--farol);
+  font: 700 20px/1.15 var(--ti);
+}
+.pau-nota {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #071a24d8;
+  color: var(--hueso);
+}
+.pau-armas {
+  display: grid;
+  gap: 6px;
+}
+#pausa .carta {
+  min-height: 58px;
+  gap: 11px;
+  padding: 6px 10px;
+  border-radius: 13px;
+  background: #0d2027ee;
+}
+#pausa .carta.evo {
+  background: #3a2a10f2;
+}
+#pausa .carta canvas {
+  width: 42px;
+  height: 42px;
+}
+#pausa .carta h3 {
+  font-size: 18px;
+}
+#pausa .carta p {
+  font-size: 13.5px;
+  line-height: 1.25;
+}
+#pausa .carta .tiene {
+  color: #9fe08f;
+}
+#pausa .llevas {
+  gap: 6px;
+}
+#pausa .llevas h3 {
+  text-shadow: 0 1px 4px #000;
+}
+#pausa .llevas span {
+  background: #0d2027ee;
+}
+#pausa > footer {
+  grid-area: pie;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding-top: 8px;
+}
+#pausa footer .bt:not(.pr) {
+  padding: 8px 6px;
+  background: #f4e8d0;
+  color: #3a1a10;
+  font-size: 18px;
+}
+#pausa footer .pr {
+  grid-column: 1 / -1;
+  min-height: 68px;
+  font-size: 26px;
+}
+#pausa footer .bt:first-child:nth-last-child(2) {
+  grid-column: 1 / -1;
+}
+/* celular chico con texto grande: los botones no crecen, para dejarle lugar a la lista */
+@media (max-width: 370px) {
+  .pau-datos {
+    font-size: calc(13px / var(--zt, 1));
+  }
+  #pausa > header p {
+    font-size: calc(16px / var(--zt, 1));
+  }
+  #pausa footer .bt:not(.pr) {
+    min-height: calc(50px / var(--zt, 1));
+    font-size: calc(18px / var(--zt, 1));
+  }
+  #pausa footer .pr {
+    min-height: calc(66px / var(--zt, 1));
+  }
+}
+/* acostado: lo que se lee a la izquierda y los botones a la derecha, bajo el pulgar */
+@media (max-height: 520px) and (orientation: landscape) {
+  #pausa {
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) calc(max(210px, 29vw) / var(--zt, 1));
+    grid-template-areas: 'tit fogon' 'cuerpo fogon' 'cuerpo pie';
+    gap: 0 18px;
+    padding: calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 18px) calc(env(safe-area-inset-bottom) + 14px) calc(env(safe-area-inset-left) + 18px);
+  }
+  #pausa > header {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  #pausa h2 {
+    font-size: 30px;
+    white-space: nowrap;
+  }
+  .pau-fogon {
+    width: auto;
+    height: auto;
+    min-height: 0;
+  }
+  .pau-cuerpo {
+    padding-bottom: 16px;
+  }
+  .pau-armas {
+    grid-template-columns: 1fr 1fr;
+  }
+  #pausa .carta canvas {
+    width: 34px;
+    height: 34px;
+  }
+  #pausa .carta h3 {
+    font-size: 16.5px;
+  }
+  #pausa .carta h3 .niv {
+    margin-left: 0;
+    font-size: 14px;
+  }
+  #pausa .carta p {
+    font-size: 13px;
+  }
+  #pausa > footer {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  #pausa footer .bt:not(.pr) {
+    min-height: calc(46px / var(--zt, 1));
+    padding: 4px 6px;
+  }
+  #pausa footer .pr {
+    min-height: calc(66px / var(--zt, 1));
+  }
+}
+
 </style>
 </head>
 <body>
@@ -8217,36 +8422,6 @@ function cofreAnimado() {
     h('div', { cl: 'cofre-tapa' }, pieza(0, 22.5))
   );
 }
-function pausa() {
-  if (modo !== 'juego' || G.fin > 0) return;
-  modo = 'pausa';
-  sueltaJ();
-  if (G.intro) return pausaIntro();
-  pant([
-    h('h2', {}, 'En pausa'),
-    bt('Seguir', sigue, 'pr'),
-    ...Object.keys(G.w).map(k => cartaO2(k)),
-    llevas(),
-    bt('Guardar y salir al menú', guardaYSale),
-    bt('Abandonar la noche', confirma)
-  ]);
-}
-const cartaO2 = k => {
-  const l = G.w[k],
-    w = ARMAS[k];
-  return h(
-    'div',
-    { cl: 'carta' + (l > 5 ? ' evo' : '') },
-    icono(k, l > 5),
-    h(
-      'div',
-      {},
-      h('h3', {}, (l > 5 ? w.evo : w.n) + ' ', l < 6 ? niv(l) : null),
-      h('p', {}, l > 5 ? w.ed : 'Evoluciona con: ' + PASIVOS[w.pas].n + (G.ps[w.pas] ? ' (ya lo tenés)' : '')),
-      hj(k) ? h('small', {}, textoHerr(k)) : null
-    )
-  );
-};
 function cuentas() {
   borraPartida();
   const seg = G.ta ? G.ta + (G.t - G.ta) * SINFIN : G.t,
@@ -9857,16 +10032,15 @@ function finIntro() {
 /* pausa durante la introducción o la práctica: salir no cuenta como noche ni paga */
 function pausaIntro() {
   const pr = G.intro.practica;
-  pant([
-    h('h2', {}, 'En pausa'),
-    h('p', {}, pr ? 'Estás practicando: nada de esto cuenta.' : 'La noche todavía no empezó. Si salís, la introducción vuelve a salir la próxima vez.'),
-    bt('Seguir', sigue, 'pr'),
+  pantPausa(
+    pr ? 'Práctica' : 'Introducción',
+    [h('p', { cl: 'pau-nota' }, pr ? 'Estás practicando: nada de esto cuenta.' : 'La noche todavía no empezó. Si salís, la introducción vuelve a salir la próxima vez.')],
     pr ? null : bt('Saltar la introducción', () => {
       sigue();
       finIntro();
     }),
     bt(pr ? 'Terminar la práctica' : 'Salir al menú', menu)
-  ]);
+  );
 }
 function practicar() {
   restauraPers();
@@ -10039,10 +10213,9 @@ function tono(l, q) {
     b = v(l[n + 1]);
   return `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * t)).join()})`;
 }
-/* el piso: pasto, con la tierra colorada solo donde se pisa. Los colores siguen al cielo (q) */
-function pisoPatio(g, L, w, hh, q) {
-  const r = semilla('suelo'),
-    e = L.e,
+/* el pasto, desde el horizonte (L.suelo) hasta abajo. Los colores siguen al cielo (q) */
+function pastoPatio(g, L, w, hh, q, r) {
+  const e = L.e,
     Y = L.suelo,
     t = g.createLinearGradient(0, Y, 0, hh);
   t.addColorStop(0, tono(['#23503a', '#3a5c3e', '#7c9446'], q));
@@ -10064,6 +10237,13 @@ function pisoPatio(g, L, w, hh, q) {
     const v = r();
     pasto(r() * w, Y + 8 + v * (hh - Y - 8), (0.6 + v * 0.7) * Math.max(0.7, e));
   }
+}
+/* el piso: pasto, con la tierra colorada solo donde se pisa */
+function pisoPatio(g, L, w, hh, q) {
+  const r = semilla('suelo'),
+    e = L.e,
+    Y = L.suelo;
+  pastoPatio(g, L, w, hh, q, r);
   // tierra pisada: un caminito de la puerta al fogón, que se ensancha al acercarse, y un claro bajo cada cosa
   const [fx, fy] = L.fogon,
     px = L.rancho[0] - 4 * e,
@@ -10118,18 +10298,9 @@ function gallina(g, [x, y], e) {
   }
   g.restore();
 }
-/* el dibujo del patio: rancho, árbol, mesa, tronco, poste y fogón */
-function patio(L) {
-  const c = h('canvas', { cl: 'patio', 'aria-hidden': 'true' }),
-    k = Math.min(2, devicePixelRatio || 1),
-    w = innerWidth,
-    hh = innerHeight,
-    g = c.getContext('2d');
-  c.width = w * k;
-  c.height = hh * k;
-  g.scale(k, k);
+/* el cielo y el monte de fondo: q va de 0 (noche) a 1 (amanecer) */
+function cieloPatio(g, L, w, hh, q, r) {
   const Y = L.suelo,
-    q = amanecer(),
     f = g.createLinearGradient(0, 0, 0, Y);
   // cada altura del cielo: de noche, a mitad de la ruta y con todo ganado
   f.addColorStop(0, tono(['#071a24', '#14284f', '#2b3f73'], q));
@@ -10138,7 +10309,6 @@ function patio(L) {
   f.addColorStop(1, tono(['#1f5560', '#c47a72', '#ffd07a'], q));
   g.fillStyle = f;
   g.fillRect(0, 0, w, hh);
-  const r = semilla('patio');
   // las estrellas y la luna se apagan a medida que aclara
   g.fillStyle = '#e8fff4';
   for (let i = 0; i < 60; i++) {
@@ -10175,14 +10345,36 @@ function patio(L) {
     g.lineTo(w, Y + 10);
     g.fill();
   }
+}
+function luzPatio(g, x, y, R0, a) {
+  const q = g.createRadialGradient(x, y, 2, x, y, R0);
+  q.addColorStop(0, `rgba(255,186,96,${a})`);
+  q.addColorStop(1, 'rgba(255,150,60,0)');
+  g.fillStyle = q;
+  g.fillRect(x - R0, y - R0, R0 * 2, R0 * 2);
+}
+/* las piedras, los leños y la llama del fogón */
+function fuegoPatio(g) {
+  for (let i = 0; i < 8; i++) ov(g, Math.cos(i * 0.785) * 25, Math.sin(i * 0.785) * 8, 6, 4.4, i % 2 ? '#7a6a62' : '#94847a');
+  li(g, 'M-16 1L16 -6M-16 -6L16 1', '#4a2a1a', 6);
+  pa(g, 'M-15 -3Q-22 -22 -8 -32Q-9 -20 -2 -24Q-4 -42 8 -52Q5 -36 14 -28Q22 -16 14 -3Z', '#ff8a30');
+  pa(g, 'M-8 -3Q-11 -15 -3 -20Q1 -30 5 -32Q4 -20 9 -14Q11 -6 7 -3Z', '#ffd86a');
+}
+/* el dibujo del patio: rancho, árbol, mesa, tronco, poste y fogón */
+function patio(L) {
+  const c = h('canvas', { cl: 'patio', 'aria-hidden': 'true' }),
+    k = Math.min(2, devicePixelRatio || 1),
+    w = innerWidth,
+    hh = innerHeight,
+    g = c.getContext('2d');
+  c.width = w * k;
+  c.height = hh * k;
+  g.scale(k, k);
+  const q = amanecer(),
+    r = semilla('patio');
+  cieloPatio(g, L, w, hh, q, r);
   pisoPatio(g, L, w, hh, q);
-  const luz = (x, y, R0, a) => {
-    const q = g.createRadialGradient(x, y, 2, x, y, R0);
-    q.addColorStop(0, `rgba(255,186,96,${a})`);
-    q.addColorStop(1, 'rgba(255,150,60,0)');
-    g.fillStyle = q;
-    g.fillRect(x - R0, y - R0, R0 * 2, R0 * 2);
-  };
+  const luz = (...a) => luzPatio(g, ...a);
   const en = (p, dib) => {
     g.save();
     g.translate(p[0], p[1]);
@@ -10273,10 +10465,7 @@ function patio(L) {
   luz(L.fogon[0], L.fogon[1] - 10, 170 * L.e, 0.55);
   en(L.fogon, () => {
     som(0, 4, 36);
-    for (let i = 0; i < 8; i++) ov(g, Math.cos(i * 0.785) * 25, Math.sin(i * 0.785) * 8, 6, 4.4, i % 2 ? '#7a6a62' : '#94847a');
-    li(g, 'M-16 1L16 -6M-16 -6L16 1', '#4a2a1a', 6);
-    pa(g, 'M-15 -3Q-22 -22 -8 -32Q-9 -20 -2 -24Q-4 -42 8 -52Q5 -36 14 -28Q22 -16 14 -3Z', '#ff8a30');
-    pa(g, 'M-8 -3Q-11 -15 -3 -20Q1 -30 5 -32Q4 -20 9 -14Q11 -6 7 -3Z', '#ffd86a');
+    fuegoPatio(g);
   });
   en(L.pj, () => {
     som(0, 0, 24);
@@ -10362,8 +10551,115 @@ function ponPatio() {
 let giro = 0;
 addEventListener('resize', () => {
   cancelAnimationFrame(giro);
-  giro = requestAnimationFrame(ponPatio);
+  giro = requestAnimationFrame(() => {
+    ponPatio();
+    ponPausa();
+  });
 });
+
+// Pausa: un descanso junto al fogón. «Seguir» va siempre abajo, al alcance del pulgar.
+/* ───────── pausa ───────── */
+function pausa() {
+  if (modo !== 'juego' || G.fin > 0) return;
+  modo = 'pausa';
+  sueltaJ();
+  if (G.intro) return pausaIntro();
+  const donde = dondeGuardada({ ...G, m: G.m.id }),
+    dato = (n, t) => h('span', {}, h('b', {}, n), ' ', t),
+    ps = Object.keys(G.ps);
+  pantPausa(
+    G.dsf || G.ruta ? donde : `${donde} · Noche ${G.n + 1}`,
+    [
+      h(
+        'div',
+        { cl: 'pau-datos' },
+        G.gano ? dato(fmt(G.t), 'aguantados') : G.t < FIN ? dato(fmt(Math.ceil(FIN - G.t)), 'al último jefe') : dato('¡Ya!', 'último jefe'),
+        dato(G.lv, 'nivel'),
+        dato(miles(G.kills), G.kills === 1 ? 'vencida' : 'vencidas'),
+        dato(miles(Math.round(G.mon)), Math.round(G.mon) === 1 ? 'moneda' : 'monedas')
+      ),
+      h('div', { cl: 'pau-armas' }, Object.keys(G.w).map(cartaO2)),
+      ps.length
+        ? h('div', { cl: 'llevas' }, h('h3', {}, 'Objetos'), ps.map(k => h('span', {}, dibujo(k, 60), PASIVOS[k].n + ' ', h('b', { cl: 'niv', 'aria-label': 'nivel ' + G.ps[k] }, String(G.ps[k])))))
+        : null,
+      llevas()
+    ],
+    bt('Guardar y salir', guardaYSale),
+    bt('Abandonar', confirma)
+  );
+}
+const cartaO2 = k => {
+  const l = G.w[k],
+    w = ARMAS[k],
+    tiene = G.ps[w.pas];
+  return h(
+    'div',
+    { cl: 'carta' + (l > 5 ? ' evo' : '') },
+    icono(k, l > 5),
+    h(
+      'div',
+      {},
+      h('h3', {}, (l > 5 ? w.evo : w.n) + ' ', l < 6 ? niv(l) : null),
+      h('p', { cl: l < 6 && tiene ? 'tiene' : '' }, l > 5 ? w.ed : (tiene ? '✓ Evoluciona con: ' : 'Evoluciona con: ') + PASIVOS[w.pas].n),
+      hj(k) ? h('small', {}, textoHerr(k)) : null
+    )
+  );
+};
+/* arriba el título y el fogón, al medio lo que se lee (se desliza) y abajo los botones, siempre a la vista */
+function pantPausa(sub, cuerpo, ...otros) {
+  pant(
+    [
+      h('header', {}, h('h2', {}, 'En pausa'), h('p', {}, sub)),
+      h('div', { cl: 'pau-fogon', 'aria-hidden': 'true' }),
+      h('div', { cl: 'pau-cuerpo' }, cuerpo),
+      h('footer', {}, otros, bt('Seguir', sigue, 'pr'))
+    ],
+    { cl: '', id: 'pausa', crudo: 1 }
+  );
+  ponPausa();
+}
+/* el fondo: el mismo monte del patio. El cielo aclara a medida que pasa la noche */
+function ponPausa() {
+  const p = $('#pausa');
+  if (!p) return;
+  p.querySelectorAll('.patio').forEach(e => e.remove());
+  const c = h('canvas', { cl: 'patio', 'aria-hidden': 'true' }),
+    k = Math.min(2, devicePixelRatio || 1),
+    w = innerWidth,
+    hh = innerHeight,
+    g = c.getContext('2d'),
+    f = p.querySelector('.pau-fogon').getBoundingClientRect(),
+    e = Math.min(1.25, f.height / 88, f.width / 118),
+    y = f.bottom - 8 * e,
+    x = f.left + f.width / 2,
+    q = G.gano || G.intro ? 0 : Math.min(1, G.t / FIN) * 0.5,
+    L = { e, suelo: Math.max(24, y - 26 * e), luna: acostado() ? [w * 0.93, 34] : [w * 0.54, Math.max(26, y - 80 * e)] },
+    en = (dx, dib) => {
+      g.save();
+      g.translate(x + dx * e, y);
+      g.scale(e, e);
+      dib();
+      g.restore();
+    };
+  c.width = w * k;
+  c.height = hh * k;
+  g.scale(k, k);
+  cieloPatio(g, L, w, hh, q, semilla('pausa'));
+  pastoPatio(g, L, w, hh, q, semilla('descanso'));
+  ov(g, x, y + 2 * e, 66 * e, 13 * e, tono(['#6e3a28', '#86462e', '#ad6640'], q));
+  luzPatio(g, x - 24 * e, y - 10 * e, 150 * e, 0.5);
+  en(-26, () => {
+    ov(g, 0, 4, 36, 7, '#2a100a90');
+    fuegoPatio(g);
+  });
+  en(32, () => {
+    const s = SP[D.p];
+    ov(g, 0, 0, 24, 5, '#2a100a90');
+    g.drawImage(s, -s.width / 4, -74, s.width / 2, s.height / 2);
+  });
+  luzPatio(g, x - 26 * e, y - 20 * e, 70 * e, 0.3);
+  p.prepend(c);
+}
 
 // Escena: dibujo de la escena en cada cuadro.
 /* ───────── dibujo de la escena ───────── */

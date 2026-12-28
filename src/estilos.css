@@ -2174,3 +2174,208 @@ body:has(#ui > *) #franja { visibility: hidden; }
     padding: 6px;
   }
 }
+
+/* ───── Pausa: descanso junto al fogón (11j-pausa.js) ───── */
+#pausa {
+  --lado: calc(16px / var(--zt, 1));
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) auto;
+  grid-template-areas: 'tit fogon' 'cuerpo cuerpo' 'pie pie';
+  align-items: stretch;
+  gap: 0 10px;
+  /* en pantallas anchas todo queda en una columna, al medio */
+  padding: calc(env(safe-area-inset-top) + 14px) max(calc(env(safe-area-inset-right) + var(--lado)), calc(50% - 260px)) calc(env(safe-area-inset-bottom) + 18px) max(calc(env(safe-area-inset-left) + var(--lado)), calc(50% - 260px));
+  overflow: hidden;
+  background: var(--noche);
+}
+#pausa > :not(.patio) {
+  position: relative;
+}
+#pausa > header {
+  grid-area: tit;
+  align-self: center;
+}
+#pausa h2 {
+  color: var(--farol);
+  font-size: min(40px, calc(11.5vw / var(--zt, 1)));
+  white-space: nowrap;
+  text-shadow: 0 2px 0 #3a1a08, 0 0 24px #000a;
+}
+#pausa > header p {
+  color: var(--hueso);
+  font-weight: 600;
+  text-shadow: 0 1px 4px #000;
+}
+.pau-fogon {
+  grid-area: fogon;
+  width: calc(136px / var(--zt, 1));
+  height: calc(min(118px, 17vh) / var(--zt, 1));
+}
+.pau-cuerpo {
+  grid-area: cuerpo;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  /* se desvanece en los bordes: se nota que hay más para deslizar */
+  mask-image: linear-gradient(#0000, #000 12px calc(100% - 22px), #0000);
+  -webkit-mask-image: linear-gradient(#0000, #000 12px calc(100% - 22px), #0000);
+}
+.pau-cuerpo > * {
+  flex: none;
+}
+.pau-datos {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px 7px;
+  text-align: center;
+  border-radius: 12px;
+  background: #071a24d8;
+  font-size: 13px;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.pau-datos b {
+  display: block;
+  color: var(--farol);
+  font: 700 20px/1.15 var(--ti);
+}
+.pau-nota {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #071a24d8;
+  color: var(--hueso);
+}
+.pau-armas {
+  display: grid;
+  gap: 6px;
+}
+#pausa .carta {
+  min-height: 58px;
+  gap: 11px;
+  padding: 6px 10px;
+  border-radius: 13px;
+  background: #0d2027ee;
+}
+#pausa .carta.evo {
+  background: #3a2a10f2;
+}
+#pausa .carta canvas {
+  width: 42px;
+  height: 42px;
+}
+#pausa .carta h3 {
+  font-size: 18px;
+}
+#pausa .carta p {
+  font-size: 13.5px;
+  line-height: 1.25;
+}
+#pausa .carta .tiene {
+  color: #9fe08f;
+}
+#pausa .llevas {
+  gap: 6px;
+}
+#pausa .llevas h3 {
+  text-shadow: 0 1px 4px #000;
+}
+#pausa .llevas span {
+  background: #0d2027ee;
+}
+#pausa > footer {
+  grid-area: pie;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding-top: 8px;
+}
+#pausa footer .bt:not(.pr) {
+  padding: 8px 6px;
+  background: #f4e8d0;
+  color: #3a1a10;
+  font-size: 18px;
+}
+#pausa footer .pr {
+  grid-column: 1 / -1;
+  min-height: 68px;
+  font-size: 26px;
+}
+#pausa footer .bt:first-child:nth-last-child(2) {
+  grid-column: 1 / -1;
+}
+/* celular chico con texto grande: los botones no crecen, para dejarle lugar a la lista */
+@media (max-width: 370px) {
+  .pau-datos {
+    font-size: calc(13px / var(--zt, 1));
+  }
+  #pausa > header p {
+    font-size: calc(16px / var(--zt, 1));
+  }
+  #pausa footer .bt:not(.pr) {
+    min-height: calc(50px / var(--zt, 1));
+    font-size: calc(18px / var(--zt, 1));
+  }
+  #pausa footer .pr {
+    min-height: calc(66px / var(--zt, 1));
+  }
+}
+/* acostado: lo que se lee a la izquierda y los botones a la derecha, bajo el pulgar */
+@media (max-height: 520px) and (orientation: landscape) {
+  #pausa {
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) calc(max(210px, 29vw) / var(--zt, 1));
+    grid-template-areas: 'tit fogon' 'cuerpo fogon' 'cuerpo pie';
+    gap: 0 18px;
+    padding: calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 18px) calc(env(safe-area-inset-bottom) + 14px) calc(env(safe-area-inset-left) + 18px);
+  }
+  #pausa > header {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  #pausa h2 {
+    font-size: 30px;
+    white-space: nowrap;
+  }
+  .pau-fogon {
+    width: auto;
+    height: auto;
+    min-height: 0;
+  }
+  .pau-cuerpo {
+    padding-bottom: 16px;
+  }
+  .pau-armas {
+    grid-template-columns: 1fr 1fr;
+  }
+  #pausa .carta canvas {
+    width: 34px;
+    height: 34px;
+  }
+  #pausa .carta h3 {
+    font-size: 16.5px;
+  }
+  #pausa .carta h3 .niv {
+    margin-left: 0;
+    font-size: 14px;
+  }
+  #pausa .carta p {
+    font-size: 13px;
+  }
+  #pausa > footer {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  #pausa footer .bt:not(.pr) {
+    min-height: calc(46px / var(--zt, 1));
+    padding: 4px 6px;
+  }
+  #pausa footer .pr {
+    min-height: calc(66px / var(--zt, 1));
+  }
+}
