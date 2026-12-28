@@ -111,6 +111,7 @@ $('#bpausa').addEventListener('click', pausa);
 addEventListener('popstate', () => {
   if (ignorar) {
     ignorar = 0;
+    if (modo === 'menu' && !enMenu) guarda(); // se abrió algo mientras se volvía al menú
     return;
   }
   if (modo === 'juego') {
@@ -123,7 +124,7 @@ addEventListener('popstate', () => {
     return;
   }
   if (modo === 'fin' || (modo === 'menu' && !enMenu)) {
-    const a = $('.atras'); // en la Tienda vuelve a la pantalla de donde se entró
+    const a = $('.atras') || $('#menu .hoja :is(.cerrar,.bt.pr)'); // en la Tienda vuelve a la pantalla de donde se entró
     a ? a.click() : menu();
   }
 });

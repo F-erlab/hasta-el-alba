@@ -92,7 +92,10 @@ function avisaLogros() {
   const l = nuevosLogros;
   nuevosLogros = [];
   const m = l.reduce((s, x) => s + x.m, 0),
-    cierra = () => quitaHoja(fondo);
+    cierra = () => {
+      quitaHoja(fondo);
+      menu();
+    };
   const fondo = h(
     'div',
     { cl: 'hoja-fondo', on: e => e.target === fondo && cierra() },
