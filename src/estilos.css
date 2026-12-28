@@ -1531,29 +1531,6 @@ h3 .niv {
   border-color: var(--farol);
 }
 
-.llevas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.llevas h3 {
-  width: 100%;
-}
-.llevas span {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 11px 5px 7px;
-  border-radius: 12px;
-  background: var(--panel);
-  border: 2px solid var(--linea);
-  font-size: 14.5px;
-}
-.llevas canvas {
-  width: 26px;
-  height: 26px;
-}
-
 /* Encuentros: almacén, tragamonedas y Pombero */
 .velo.oscuro {
   background: #081013f6;
@@ -2172,5 +2149,207 @@ body:has(#ui > *) #franja { visibility: hidden; }
   }
   .dos-r {
     padding: 6px;
+  }
+}
+
+/* ───── Pausa: tablero que sube desde abajo (11j-pausa.js) ───── */
+#pausa {
+  justify-content: flex-end;
+  padding: calc(env(safe-area-inset-top) + 78px / var(--zt, 1)) calc(env(safe-area-inset-right) + 10px / var(--zt, 1)) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 10px / var(--zt, 1));
+  overflow: hidden;
+  background: linear-gradient(#08101340, #081013a0);
+}
+/* los íconos del marcador ya están en el tablero */
+body:has(#pausa) :is(#items, #intro) {
+  visibility: hidden;
+}
+.tablero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 460px;
+  min-height: 0;
+  max-height: 100%;
+  padding: 0 11px 11px;
+  border-radius: 18px;
+  background: repeating-linear-gradient(#0000 0 46px, #4a2a1a66 46px 48px), #8a5a34;
+  border: 5px solid #6a4028;
+  box-shadow: 0 6px 24px #000a;
+  animation: sube 0.2s ease-out;
+}
+.quieto .tablero {
+  animation: none;
+}
+/* el cartelito con el título, clavado en el borde de arriba */
+.tablero h2 {
+  flex: none;
+  align-self: center;
+  margin-top: -20px;
+  padding: 5px 22px 7px;
+  border-radius: 9px;
+  background: #ffcf5e;
+  color: #3a1a10;
+  font-size: 25px;
+  box-shadow: 0 3px #6a4028;
+}
+.papel,
+.dice-pau {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 9px 11px 10px;
+  border-radius: 6px;
+  background: #f4e8d0;
+  color: #3a1a10;
+  box-shadow: 0 2px 5px #0006;
+}
+.papel h3 {
+  margin: 0 0 5px;
+  font-size: 15px;
+  color: #7a4526;
+}
+.papel p,
+.dice-pau p {
+  color: #3a1a10;
+}
+.fila-pau {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(46px / var(--zt, 1)), 1fr));
+  gap: 6px;
+}
+.fila-pau:not(:last-child) {
+  margin-bottom: 9px;
+}
+.fila-pau button {
+  position: relative;
+  justify-self: start;
+  width: calc(46px / var(--zt, 1));
+  height: calc(46px / var(--zt, 1));
+  padding: 0;
+  border-radius: 12px;
+}
+.fila-pau canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 11px;
+}
+.fila-pau .suelto {
+  background: var(--noche);
+}
+.fila-pau [aria-pressed='true'] {
+  box-shadow:
+    0 0 0 2px #f4e8d0,
+    0 0 0 5px #b4452c;
+}
+.fila-pau b {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  min-width: 18px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: #3a1a10;
+  color: var(--hueso);
+  font: 700 12px/18px var(--tx);
+  text-align: center;
+}
+.fila-pau b.lleno {
+  background: var(--farol);
+  color: #2a1705;
+}
+.dice-pau {
+  flex: none;
+  min-height: 66px;
+}
+.dice-pau strong {
+  font: 700 18px/1.2 var(--ti);
+}
+.dice-pau p {
+  font-size: 14.5px;
+  line-height: 1.3;
+}
+.dice-pau .tiene {
+  color: #2f6a34;
+  font-weight: 600;
+}
+.tablero footer {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+.tablero footer .bt:not(.pr) {
+  min-height: calc(48px / var(--zt, 1));
+  padding: 6px;
+  background: #5a3420;
+  color: #f4e8d0;
+  font-size: calc(18px / var(--zt, 1));
+}
+.tablero footer .pr {
+  grid-column: 1 / -1;
+  min-height: calc(68px / var(--zt, 1));
+  font-size: 26px;
+}
+/* la hora: solo donde el tablero tapa el reloj */
+.pau-hora {
+  display: none;
+  margin-left: 10px;
+  color: #8a3a20;
+  font: inherit;
+}
+/* acostado: el tablero va a la derecha, bajo el pulgar, y la noche se ve a la izquierda */
+@media (max-height: 520px) and (orientation: landscape) {
+  #pausa {
+    align-items: flex-end;
+    padding-top: calc(env(safe-area-inset-top) + 24px);
+    background: linear-gradient(90deg, #08101330, #081013a0);
+  }
+  .tablero {
+    width: 66%;
+    max-width: none;
+    display: grid;
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) calc(max(150px, 21vw) / var(--zt, 1));
+    gap: 8px 11px;
+    height: 100%;
+  }
+  .tablero h2 {
+    grid-column: 1 / -1;
+    justify-self: center;
+    font-size: 22px;
+    padding: 3px 18px 5px;
+  }
+  .papel:nth-last-child(2) {
+    grid-row: 2 / 4;
+  }
+  .dice-pau {
+    grid-area: 3 / 1;
+    min-height: 0;
+  }
+  .fila-pau {
+    gap: calc(5px / var(--zt, 1));
+  }
+  .pau-hora {
+    display: inline;
+  }
+  .tablero footer {
+    grid-template: auto auto 1fr / 1fr;
+    grid-area: 2 / 2 / 4;
+  }
+}
+@media (max-width: 370px) {
+  .papel {
+    padding: 7px 8px 9px;
+  }
+  .fila-pau {
+    grid-template-columns: repeat(auto-fill, minmax(calc(44px / var(--zt, 1)), 1fr));
+    gap: calc(5px / var(--zt, 1));
+  }
+  .fila-pau button {
+    width: calc(44px / var(--zt, 1));
+    height: calc(44px / var(--zt, 1));
   }
 }

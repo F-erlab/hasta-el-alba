@@ -387,7 +387,7 @@ function tragamonedas(e) {
   pinta();
 }
 /* en la pausa: lo que llevás encima y no se ve en el marcador */
-function llevas() {
+function loQueLlevas() {
   const l = [];
   if (G.tab) l.push(['tabaco', 'Tabaco']);
   if (G.rev) l.push(['rosario', G.ros ? 'Rosario bendito' : 'Promesa']);
@@ -396,7 +396,7 @@ function llevas() {
   if (G.xv) l.push(['chipa', `+${G.xv} de vida`]);
   if (G.cam) l.push(['cartas', G.cam === 1 ? '1 cambio de cartas' : G.cam + ' cambios de cartas']);
   for (const k in G.bu) l.push([k, `${COSAS[k].n}: ${Math.ceil(G.bu[k])} s`]);
-  return l.length ? h('div', { cl: 'llevas' }, h('h3', {}, 'Llevás'), l.map(([i, t]) => h('span', {}, dibujo(i, 60), t))) : null;
+  return l;
 }
 /* refuerzos activos, con los segundos que les quedan */
 function pintaActivos() {

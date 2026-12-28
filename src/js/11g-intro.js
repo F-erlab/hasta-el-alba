@@ -74,16 +74,15 @@ function finIntro() {
 /* pausa durante la introducción o la práctica: salir no cuenta como noche ni paga */
 function pausaIntro() {
   const pr = G.intro.practica;
-  pant([
-    h('h2', {}, 'En pausa'),
-    h('p', {}, pr ? 'Estás practicando: nada de esto cuenta.' : 'La noche todavía no empezó. Si salís, la introducción vuelve a salir la próxima vez.'),
-    bt('Seguir', sigue, 'pr'),
+  pantPausa(
+    [h('p', {}, pr ? 'Estás practicando: nada de esto cuenta.' : 'La noche todavía no empezó. Si salís, la introducción vuelve a salir la próxima vez.')],
+    null,
     pr ? null : bt('Saltar la introducción', () => {
       sigue();
       finIntro();
     }),
     bt(pr ? 'Terminar la práctica' : 'Salir al menú', menu)
-  ]);
+  );
 }
 function practicar() {
   restauraPers();
