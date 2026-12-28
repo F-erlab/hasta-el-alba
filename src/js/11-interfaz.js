@@ -56,6 +56,11 @@ function ponHoja(f) {
   const antes = document.activeElement;
   f.vuelve = () => antes && antes.isConnected && antes.focus({ preventScroll: true });
   $('.pant').append(f);
+  // sobre el menú, «atrás» del teléfono cierra la ficha, no el juego. Esas fichas se cierran con menu()
+  if (enMenu) {
+    guarda();
+    enMenu = 0;
+  }
   const b = f.querySelector('.cerrar,.bt.pr');
   if (b) b.focus();
 }

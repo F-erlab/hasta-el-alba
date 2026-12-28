@@ -127,9 +127,6 @@ function encargos() {
       )
     );
   ponHoja(f);
-  // con «atrás» del teléfono se cierra la ficha, no el juego
-  guarda();
-  enMenu = 0;
 }
 /* en la pantalla final: los cumplidos que esperan en el menú */
 function bloqueEnc() {
