@@ -959,13 +959,44 @@ function pintaItems() {
   el.classList.toggle('quieto', !!D.des);
   el.replaceChildren(...filas.map(f => h('div', { cl: 'fila-it' }, f)));
 }
+/* lo que cambia de un nivel a otro, dicho en palabras */
+function enPalabras(a, b) {
+  const l = [],
+    pc = (x, y) => Math.round((y / x - 1) * 100);
+  if (b.dm > a.dm) l.push(`+${pc(a.dm, b.dm)} % de daño`);
+  if (b.n > a.n) l.push(b.n - a.n === 1 ? 'uno más por ataque' : `${b.n - a.n} más por ataque`);
+  if (b.cd < a.cd) l.push(`ataca ${Math.max(1, Math.round((a.cd / b.cd - 1) * 100))} % más seguido`);
+  if (b.ar > a.ar) l.push(`+${pc(a.ar, b.ar)} % de alcance`);
+  if (b.pi > a.pi) l.push(`atraviesa ${b.pi - a.pi} más`);
+  if (b.rb > a.rb) l.push(b.rb - a.rb === 1 ? 'un rebote más' : `${b.rb - a.rb} rebotes más`);
+  if (b.du > a.du) l.push(`dura ${String(+(b.du - a.du).toFixed(1)).replace('.', ',')} s más`);
+  if (!l.length) return '';
+  const s = l.join(', ');
+  return s[0].toUpperCase() + s.slice(1) + '.';
+}
 function cartaO(o, on) {
   const d = describe(o);
+  let tx = d.d,
+    pie = d.h;
+  if (o.a && o.l < 6) {
+    const w = ARMAS[o.k],
+      pn = PASIVOS[w.pas].n;
+    if (o.l > 1) tx = enPalabras(w.lv[o.l - 2], w.lv[o.l - 1]) || d.d;
+    pie = !G.ps[w.pas] ? `Evoluciona en nivel 5 con ${pn}` : o.l === 5 ? `Lista para evolucionar: ya tenés ${pn}` : `Evoluciona en nivel 5: ya tenés ${pn}`;
+  }
   return h(
     on ? 'button' : 'div',
-    { cl: 'carta' + (d.evo ? ' evo' : ''), ...(on ? { on } : {}) },
+    { cl: 'carta clara' + (d.evo ? ' evo' : ''), ...(on ? { on } : {}) },
     icono(d.i, d.evo),
-    h('div', {}, h('h3', {}, d.t + ' ', d.l > 1 ? niv(d.l - 1, d.l) : d.l ? h('b', { cl: 'niv nuevo' }, 'Nuevo') : null), h('p', {}, d.d), d.h ? h('small', {}, d.h) : null)
+    h(
+      'div',
+      {},
+      h('span', { cl: 'tipo' }, d.evo ? 'Evolución' : o.x ? 'Ayuda' : o.a ? 'Arma' : 'Objeto'),
+      h('h3', {}, d.t + ' ', d.l > 1 ? niv(d.l - 1, d.l) : d.l ? h('b', { cl: 'niv nuevo' }, 'Nuevo') : null),
+      h('p', {}, tx),
+      d.l ? h('span', { cl: 'pips', 'aria-hidden': 'true' }, [1, 2, 3, 4, 5].map(n => h('i', { cl: n < d.l ? 'si' : n === d.l ? 'si va' : '' }))) : null,
+      pie ? h('small', {}, pie) : null
+    )
   );
 }
 function subeNivel(re) {
@@ -1267,6 +1298,7 @@ function victoria() {
 }
 let avT;
 function aviso(s) {
+  if (avisoFranja(s)) return;
   const a = $('#aviso');
   a.textContent = s;
   a.style.opacity = 1;
@@ -1304,6 +1336,7 @@ function hud() {
     c.className = 'mon';
     c.setAttribute('aria-label', v + ' monedas');
   });
+  franja(set);
   const j = G.jefe;
   set('j', j ? j.nm : '', v => {
     $('#jefe').hidden = !v;

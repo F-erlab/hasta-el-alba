@@ -337,7 +337,7 @@ function director(dt) {
   }
 }
 function chispas(x, y, c, n, v = 90) {
-  if (G.fx.length > 160) n = n >> 2;
+  n = menosChispas(n);
   for (let i = 0; i < n; i++) {
     const a = R() * TAU,
       q = rnd(0.3, 1) * v;
@@ -404,19 +404,7 @@ function pega(e, dm, kx = 0, ky = 0) {
     e.kx += kx * m * G.S.emp;
     e.ky += ky * m * G.S.emp;
   }
-  if (e.t !== 'cantaro') {
-    // Golpes seguidos a la misma criatura se suman en un solo número.
-    const n = Math.max(1, Math.round(dm)),
-      u = e.tn;
-    if (!cr && u && u.l > 0.45) {
-      u.s += n;
-      u.l = 0.7;
-      u.y = e.y - e.r * 1.3;
-    } else {
-      const o = texto(e.x, e.y - e.r * 1.3, n, cr ? '#ffc45e' : '#fff', cr ? 1 : 0);
-      if (!cr) e.tn = o;
-    }
-  }
+  if (e.t !== 'cantaro') numero(e, dm, cr);
   son('golpe', 0.05);
   if (e.hp <= 0) mata(e);
 }
@@ -449,10 +437,7 @@ function mata(e) {
   if (!G.demo && !G.intro) {
     const c = D.bes[e.t] || 0;
     D.bes[e.t] = c + 1;
-    if (!c && NOM[e.t]) {
-      const o = texto(e.x, e.y - e.r - 18, '¡Nueva en el bestiario!', '#ffc45e', 1);
-      o.ver = 1; // se dibuja siempre dentro de la pantalla y debajo del marcador
-    }
+    if (!c && NOM[e.t]) nuevaBes(e.t);
   }
   if (G.ps.rosario) cura(G.ps.rosario * 0.08);
   if (e.t === 'ataud') for (let i = 0; i < 3; i++) crea('calavera', e.x + rnd(-22, 22), e.y + rnd(-22, 22));
