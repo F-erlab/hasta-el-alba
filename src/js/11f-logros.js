@@ -73,6 +73,7 @@ function anotaLogro(k, suma) {
 function logrosVivo(dt) {
   if ((G.lgT = (G.lgT || 0) + dt) < 1) return;
   G.lgT = 0;
+  encVivo();
   if (G.ta) D.lc.sf = Math.max(lc('sf'), (G.t - G.ta) | 0);
   const ev = (D.lc.ev = D.lc.ev || {});
   for (const k in G.w) if (G.w[k] > 5) ev[k] = 1;

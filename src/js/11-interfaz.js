@@ -123,57 +123,7 @@ function menu() {
   restauraPers();
   revisaLogros();
   nueva(1);
-  const est = totalEst(),
-    tope = Object.keys(DEPTOS).length * 3,
-    hay = leePartida();
-  pant(
-    [
-      cielo(est / tope),
-      h(
-        'div',
-        { cl: 'caja' },
-        h(
-          'div',
-          { cl: 'fichas' },
-          h('span', { 'aria-label': `${est} de ${tope} estrellas` }, '★ ' + est + '/' + tope),
-          chipRacha(),
-          h('span', { cl: 'mon', 'aria-label': D.mon + ' monedas' }, moneda(), String(D.mon))
-        ),
-        h('h1', {}, 'Hasta el alba'),
-        h(
-          'p',
-          {},
-          est >= tope
-            ? 'Amaneció en todo el Paraguay.'
-            : est
-              ? 'Cada estrella que ganás en la ruta acerca el amanecer.'
-              : 'El farol está prendido y algo se mueve en el monte. Aguantá la noche.'
-        )
-      ),
-      h(
-        'div',
-        { cl: 'caja' },
-        hay ? bt('Continuar partida', retomar, 'pr') : null,
-        bt('Jugar', jugar, hay ? '' : 'pr'),
-        jugoHoy()
-          ? null
-          : h('button', { cl: 'bt des-menu', on: desafio }, h('span', {}, 'Desafío del día'), h('small', {}, `${MAPAS[reto(hoyPY()).m].n} con ${PERS[reto(hoyPY()).p].n} · sin jugar`)),
-        h(
-          'nav',
-          { cl: 'iconos' + (NUBE.url ? ' siete' : ' seis') },
-          ico('Tienda', 'mej', abreTienda),
-          ico('Bestiario', 'bes', bestiario),
-          ico('Habilidades', 'hab', habilidades),
-          ico('Logros', 'log', logros),
-          NUBE.url ? ico('Top', 'top', top10) : null,
-          ico('Guía', 'gui', guia),
-          ico('Ajustes', 'aju', ajustes)
-        ),
-        D.part ? null : h('p', { cl: 'nota' }, (tactil() ? 'Mové con un dedo.' : 'Movete con las flechas o WASD.') + ' Las armas atacan solas.')
-      )
-    ],
-    { cl: '', id: 'menu', crudo: 1, raiz: 1 }
-  );
+  menuPatio();
   if (D.aj) avisaAjuste();
   else if (nuevosLogros.length) avisaLogros();
 }
@@ -213,134 +163,6 @@ const ico = (t, k, on) => {
   c.setAttribute('aria-hidden', 'true');
   return h('button', { cl: 'ico', on }, c, h('span', {}, t));
 };
-/* Cielo del menú: el sol sube detrás del monte a medida que se juntan estrellas en la ruta. */
-function cielo(p) {
-  const c = document.createElement('canvas'),
-    w = 360,
-    hh = 300,
-    k = Math.min(2, devicePixelRatio || 1);
-  c.width = w * k;
-  c.height = hh * k;
-  c.className = 'cielo';
-  c.setAttribute('aria-hidden', 'true');
-  const g = c.getContext('2d');
-  g.scale(k, k);
-  const mx = (a, b, t) => {
-    const x = parseInt(a.slice(1), 16),
-      y = parseInt(b.slice(1), 16);
-    let s = '#';
-    for (const d of [16, 8, 0]) s += Math.round(((x >> d) & 255) + (((y >> d) & 255) - ((x >> d) & 255)) * t).toString(16).padStart(2, '0');
-    return s;
-  };
-  const q = Math.min(1, p),
-    hz = 232;
-  const f = g.createLinearGradient(0, 0, 0, hz);
-  f.addColorStop(0, mx('#060d1a', '#2a5a8a', q));
-  f.addColorStop(0.6, mx('#0c1a2e', '#e8925a', q * q));
-  f.addColorStop(1, mx('#1a2236', '#ffcf7a', q));
-  g.fillStyle = f;
-  g.fillRect(0, 0, w, hh);
-  // estrellas que se apagan cuando aclara
-  let sd = 7;
-  const rn = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
-  g.fillStyle = '#ffffff';
-  for (let i = 0; i < 60; i++) {
-    g.globalAlpha = (1 - q) * (0.3 + rn() * 0.6);
-    g.fillRect(rn() * w, rn() * hz * 0.85, 1.4, 1.4);
-  }
-  g.globalAlpha = 1;
-  // sol: arranca escondido bajo el horizonte y sube con el progreso
-  const sy = hz + 26 - q * 120,
-    sx = w * 0.62;
-  const hal = g.createRadialGradient(sx, sy, 10, sx, sy, 90 + q * 60);
-  hal.addColorStop(0, `rgba(255,200,110,${0.25 + q * 0.45})`);
-  hal.addColorStop(1, 'rgba(255,170,80,0)');
-  g.fillStyle = hal;
-  g.fillRect(0, 0, w, hh);
-  g.fillStyle = mx('#e8703a', '#ffe08a', q);
-  g.beginPath();
-  g.arc(sx, sy, 24, 0, TAU);
-  g.fill();
-  // cerros y palmeras en silueta
-  const sil = mx('#081013', '#3a2a2a', q * 0.5);
-  g.fillStyle = mx('#0e1a20', '#6a4a42', q * 0.6);
-  g.beginPath();
-  g.moveTo(0, hz - 8);
-  g.quadraticCurveTo(70, hz - 46, 150, hz - 14);
-  g.quadraticCurveTo(230, hz - 40, 300, hz - 18);
-  g.quadraticCurveTo(340, hz - 30, w, hz - 22);
-  g.lineTo(w, hh);
-  g.lineTo(0, hh);
-  g.fill();
-  g.fillStyle = sil;
-  g.beginPath();
-  g.moveTo(0, hz + 6);
-  g.quadraticCurveTo(90, hz - 18, 180, hz + 2);
-  g.quadraticCurveTo(270, hz - 14, w, hz + 4);
-  g.lineTo(w, hh);
-  g.lineTo(0, hh);
-  g.fill();
-  // pindó: tronco que se afina y se curva, hojas arqueadas que caen con hojitas a los costados
-  const palma = (x, y, s, lado = 1) => {
-    const bx = x + 9 * s * lado,
-      tx = x + 7 * s * lado,
-      ty = y - 60 * s;
-    g.fillStyle = g.strokeStyle = sil;
-    g.beginPath();
-    g.moveTo(x - 2.6 * s, y);
-    g.quadraticCurveTo(bx - 2.6 * s, y - 30 * s, tx - 1.4 * s, ty);
-    g.lineTo(tx + 1.4 * s, ty);
-    g.quadraticCurveTo(bx + 2.6 * s, y - 30 * s, x + 2.6 * s, y);
-    g.fill();
-    g.lineCap = 'round';
-    // hojas: [ángulo de salida, largo, cuánto caen]
-    const hojas = [
-      [-1.75, 30, 6],
-      [-1.25, 32, 10],
-      [-2.2, 31, 12],
-      [-0.75, 34, 20],
-      [-2.65, 33, 22],
-      [-0.25, 30, 28],
-      [-3.0, 29, 28],
-      [-1.5, 22, 2]
-    ];
-    for (const [a0, l0, c0] of hojas) {
-      const a = lado < 0 ? -Math.PI - a0 : a0,
-        l = l0 * s,
-        cx = tx + Math.cos(a) * l * 0.55,
-        cy = ty + Math.sin(a) * l * 0.55 - 6 * s,
-        ex = tx + Math.cos(a) * l,
-        ey = ty + Math.sin(a) * l + c0 * s;
-      g.lineWidth = 1.6 * s;
-      g.beginPath();
-      g.moveTo(tx, ty);
-      g.quadraticCurveTo(cx, cy, ex, ey);
-      g.stroke();
-      // hojitas a los dos lados, más cortas hacia la punta e inclinadas hacia abajo
-      g.lineWidth = 0.9 * s;
-      for (let t = 0.14; t < 0.98; t += 0.07) {
-        const px = (1 - t) * (1 - t) * tx + 2 * (1 - t) * t * cx + t * t * ex,
-          py = (1 - t) * (1 - t) * ty + 2 * (1 - t) * t * cy + t * t * ey,
-          dx = 2 * (1 - t) * (cx - tx) + 2 * t * (ex - cx),
-          dy = 2 * (1 - t) * (cy - ty) + 2 * t * (ey - cy),
-          m = Math.hypot(dx, dy) || 1,
-          ux = dx / m,
-          uy = dy / m,
-          lh = (1 - t * 0.7) * 7 * s;
-        for (const sg of [1, -1]) {
-          g.beginPath();
-          g.moveTo(px, py);
-          g.lineTo(px + (-uy * sg * 0.8 + ux * 0.5) * lh, py + (ux * sg * 0.8 + uy * 0.5) * lh + lh * 0.45);
-          g.stroke();
-        }
-      }
-    }
-  };
-  palma(78, hz + 6, 1, -1);
-  palma(100, hz + 4, 0.72, 1);
-  palma(292, hz + 6, 0.9, 1);
-  return c;
-}
 // mapa chico de la ruta: solo colores, el departamento elegido en dorado
 function miniRuta() {
   const c = h('canvas', { cl: 'mini-ruta', 'aria-hidden': 'true' }),
@@ -540,6 +362,7 @@ const TEMAS = [
   ['El Top', 'trofeo', 'Compará con otros jugadores quién aguantó más, quién venció más criaturas y quién ganó más plata. En Hoy está el top del desafío del día. Entrá en Top desde el menú y elegí un apodo para aparecer. Gastar monedas no te baja de puesto.'],
   ['Logros', 'medalla', 'Medallas por lo que vas haciendo: ganar noches, juntar estrellas, vencer criaturas, evolucionar armas y más. Cada una da monedas una sola vez. Lo que ya habías hecho antes también cuenta. Están en Logros, en el menú, con lo que te falta para cada una.'],
   ['Desafío del día', 'calendario', 'Todos los días hay una noche nueva, igual para todos: el mismo lugar, el mismo personaje y las mismas variantes. Se juega sin mejoras, sin herrería y sin provista, así gana el que mejor juega. Vale lo que aguantes y podés intentarlo todas las veces que quieras. La primera vez de cada día que aguantás 1 minuto da monedas. Si lo jugás días seguidos sumás racha (la llama de arriba en el menú): cada 3 días te da un premio extra que crece, de 100 hasta 300 monedas. Si un día no lo jugás, la racha vuelve a cero. Cambia a la medianoche de Paraguay.'],
+  ['Encargos', 'cartas', 'En el cartel del patio hay tres pedidos por día. Los de vencer, romper, abrir o evolucionar suman en todas las noches del día, también en el desafío; los que dicen «en una noche» valen por la mejor. Cuando cumplís uno, tocá el cartel y cobrá. Si te olvidás, se cobra solo al otro día. Cambian a la medianoche de Paraguay.'],
   ['Pausa', 'terere', 'Con el botón de arriba a la derecha, o Esc en computadora.']
 ];
 function guia() {
@@ -1245,6 +1068,7 @@ function perder() {
     tabla(),
     abrio(),
     bloqueLogros(),
+    bloqueEnc(),
     avG(),
     rev,
     bt('Otra vez', empezar, rev && D.mon >= costoRev() ? '' : 'pr'),
@@ -1274,6 +1098,7 @@ function victoria() {
       tabla(),
       abrio(),
       bloqueLogros(),
+      bloqueEnc(),
       avG(),
       bt(
         'Seguir sin fin',

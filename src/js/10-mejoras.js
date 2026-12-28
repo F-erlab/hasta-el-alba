@@ -41,6 +41,7 @@ function aplica(o) {
     G.w[o.k] = o.l;
     if (o.l > 5) {
       son('evo');
+      anotaEnc('evo');
       aviso(ARMAS[o.k].evo);
       explota(260, 40);
       G.flash = 0.6;

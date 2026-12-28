@@ -17,6 +17,7 @@ const BASE = () => ({
   lg: {}, // logros ganados (11f-logros.js)
   lc: {}, // lo que hace falta anotar para algunos logros
   dsf: {}, // desafío del día (11e-desafio.js)
+  enc: {}, // encargos del día (11h-encargos.js)
   pd: '', // personaje elegido mientras se juega el desafío con otro
   vj: 3, // reglas con que se compraron las mejoras (ver ajustaMejoras en 11d-tienda.js)
   her: {}, // herrería: nivel de cada arma
@@ -78,6 +79,7 @@ function cargarCodigo(s) {
   if (b.pd && !b.pers.includes(b.pd)) b.pd = 'jacinta';
   if (!b.pd && !b.pers.includes(b.p)) b.p = 'jacinta';
   for (const k of ['lg', 'lc', 'dsf']) if (!b[k] || Array.isArray(b[k])) b[k] = {};
+  if (![b.enc, b.enc && b.enc.v, b.enc && b.enc.c].every(x => x && typeof x === 'object' && !Array.isArray(x)) || !/^\d{4}-\d\d-\d\d$/.test(b.enc.d)) b.enc = {};
   b.txt = clamp(b.txt | 0, 0, 2);
   b.max = clamp(b.max | 0, 0, 4);
   if (!MAPAS[b.mapa]) b.mapa = 'monte';
@@ -225,6 +227,7 @@ function guardaPartida() {
   guardar();
   return partidaOk;
 }
+const dondeGuardada = o => (o.dsf ? 'Desafío del día' : o.ruta && DEPTOS[o.ruta] ? DEPTOS[o.ruta].n : (MAPAS[o.m] || MAPAS.monte).n);
 function borraPartida() {
   try {
     localStorage.removeItem('hasta_el_alba_partida');
@@ -289,10 +292,9 @@ function cierraGuardada() {
 function alEmpezar(f) {
   const o = leePartida();
   if (!o) return f();
-  const donde = o.dsf ? 'Desafío del día' : o.ruta && DEPTOS[o.ruta] ? DEPTOS[o.ruta].n : (MAPAS[o.m] || MAPAS.monte).n;
   pant([
     h('h2', {}, 'Tenés una noche guardada'),
-    h('p', {}, `${donde} con ${PERS[o.q].n}: ${fmt(o.t)}, nivel ${o.lv}.`),
+    h('p', {}, `${dondeGuardada(o)} con ${PERS[o.q].n}: ${fmt(o.t)}, nivel ${o.lv}.`),
     h('p', { cl: 'nota' }, 'Si empezás otra, esa se termina y cobrás las monedas que juntaste.'),
     bt('Continuar la guardada', retomar, 'pr'),
     bt('Terminarla y empezar otra', () => {
