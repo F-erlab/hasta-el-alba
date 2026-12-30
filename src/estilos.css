@@ -2089,19 +2089,16 @@ body:has(#ui > *) #franja { visibility: hidden; }
 .ico:active {
   transform: scale(0.95);
 }
-/* firma del estudio: chica y apagada, en la esquina de abajo, sin ocupar lugar */
+/* firma del estudio: chica y apagada, debajo del nombre del juego */
 .firma {
-  position: absolute;
-  z-index: 1;
-  right: calc(env(safe-area-inset-right) + 12px);
-  bottom: calc(env(safe-area-inset-bottom) + 3px);
   display: flex;
   align-items: center;
   gap: 4px;
-  height: 14px;
+  height: calc(14px / var(--zt, 1));
+  margin-top: calc(2px / var(--zt, 1));
   font: 600 calc(11px / var(--zt, 1)) var(--tx);
   color: var(--hueso);
-  opacity: 0.6;
+  opacity: 0.75;
   pointer-events: none;
 }
 .firma:before {
