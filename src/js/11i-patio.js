@@ -314,6 +314,11 @@ function ponPatio() {
   // con poco lugar, Jugar y Desafío van en el mismo renglón
   m.classList.remove('junto');
   if (!a && alto() < 340) m.classList.add('junto');
+  // con poco alto, la firma se esconde antes que quedar encima de un botón
+  const fi = p.querySelector('.firma'),
+    rf = fi.getBoundingClientRect(),
+    rm = m.getBoundingClientRect();
+  fi.style.visibility = rm.bottom > rf.top && rm.right > rf.left ? 'hidden' : '';
   const al = alto() - (a ? 0 : 12 * zt), // el nombre de abajo no toca los botones
     e = a ? Math.min(1, m.getBoundingClientRect().left / 560, al / 300) : Math.min(1.5, innerWidth / 375, al / 500),
     // en pantallas anchas las cosas quedan juntas, al medio
