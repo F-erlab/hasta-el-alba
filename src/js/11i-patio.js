@@ -294,7 +294,8 @@ function menuPatio() {
         hay ? dosR('Continuar', `${dondeGuardada(hay)} con ${PERS[hay.q].n} · ${fmt(hay.t)}`, retomar, 'pr') : null,
         bt('Jugar', jugar, hay ? '' : 'pr'),
         dosR('Desafío del día', subDes(), desafio)
-      )
+      ),
+      h('p', { cl: 'firma' }, 'Kure Games')
     ],
     { cl: '', id: 'menu', crudo: 1, raiz: 1 }
   );
