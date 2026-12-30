@@ -283,7 +283,7 @@ function menuPatio() {
         h(
           'div',
           { cl: 'tit' },
-          h('h1', {}, 'Hasta el alba'),
+          h('div', { cl: 'nom' }, h('h1', {}, 'Hasta el alba'), h('p', { cl: 'firma' }, 'Kure Games')),
           h('div', { cl: 'chis' }, NUBE.url ? ico('Top', 'top', top10) : null, ico('Guía', 'gui', guia), ico('Ajustes', 'aju', ajustes))
         )
       ),
@@ -294,8 +294,7 @@ function menuPatio() {
         hay ? dosR('Continuar', `${dondeGuardada(hay)} con ${PERS[hay.q].n} · ${fmt(hay.t)}`, retomar, 'pr') : null,
         bt('Jugar', jugar, hay ? '' : 'pr'),
         dosR('Desafío del día', subDes(), desafio)
-      ),
-      h('p', { cl: 'firma' }, 'Kure Games')
+      )
     ],
     { cl: '', id: 'menu', crudo: 1, raiz: 1 }
   );
